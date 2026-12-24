@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"io/fs"
 	"os"
@@ -496,7 +497,10 @@ func TestAPlaintextHoldsAtMost512KiB(t *testing.T) {
 }
 
 func TestAWriterRefusesWhatAReaderWould(t *testing.T) {
-	good := platform.BookCard{ID: "x"}
+	good := platform.BookCard{ID: "x", Emails: slices.Repeat([]string{"a"}, 500), Phones: slices.Repeat([]platform.BookPhone{{Raw: "a"}}, 500)}
+	if _, err := platform.EncodeBookChunk([]platform.BookCard{good}); err != nil {
+		t.Fatalf("the card every other is made of: %v", err)
+	}
 	card := func(change func(*platform.BookCard)) platform.BookCard {
 		c := good
 		change(&c)
@@ -514,7 +518,8 @@ func TestAWriterRefusesWhatAReaderWould(t *testing.T) {
 		"501 emails":          card(func(c *platform.BookCard) { c.Emails = slices.Repeat([]string{"a"}, 501) }),
 		"501 phones":          card(func(c *platform.BookCard) { c.Phones = slices.Repeat([]platform.BookPhone{{Raw: "a"}}, 501) }),
 	} {
-		if _, err := platform.EncodeBookChunk([]platform.BookCard{good, c}); !errors.Is(err, platform.ErrBookPlaintext) {
+		// Alone: beside another of its id, it would be refused for that.
+		if _, err := platform.EncodeBookChunk([]platform.BookCard{c}); !errors.Is(err, platform.ErrBookPlaintext) {
 			t.Errorf("a card with %s: %v", name, err)
 		}
 	}
@@ -538,6 +543,57 @@ func TestAWriterRefusesWhatAReaderWould(t *testing.T) {
 	} {
 		if _, err := platform.EncodeBookRecord(r); !errors.Is(err, platform.ErrBookPlaintext) {
 			t.Errorf("a record of %s: %v", name, err)
+		}
+	}
+}
+
+// The two bounds no vector can hold: a manifest of 1024 chunks, and a public
+// key a sealer must refuse before it seals to it.
+func TestASnapshotHasAtMost1024ChunksAndACheckedPublicKey(t *testing.T) {
+	b := platform.SnapshotBinding{Sub: bookSub, BookID: bookIDOne, SourceID: bookSrcA, Seq: 1}
+	hashes := slices.Repeat([][]byte{make([]byte, 32)}, platform.MaxSnapshotChunks+1)
+	if _, err := platform.SnapshotManifest(b, hashes[1:]); err != nil {
+		t.Errorf("1024 hashes: %v", err)
+	}
+	if _, err := platform.SnapshotManifest(b, hashes); !errors.Is(err, platform.ErrAddressBook) {
+		t.Errorf("1025 hashes: %v", err)
+	}
+	_, pub, err := platform.BookKey(bytes.Repeat([]byte{7}, 32), bookSub, bookIDOne)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pub[31] |= 0x80
+	if _, err := platform.SealSnapshot(pub, bytes.Repeat([]byte{1}, 32), b, nil); !errors.Is(err, platform.ErrAddressBook) {
+		t.Errorf("a pk_b with bit 255 set: %v", err)
+	}
+}
+
+func TestARefusedSourceLeavesNoPlaintextBehind(t *testing.T) {
+	_, pub, err := platform.BookKey(bytes.Repeat([]byte{7}, 32), bookSub, bookIDOne)
+	if err != nil {
+		t.Fatal(err)
+	}
+	texts := platform.KeepBookTexts(t)
+	b := platform.SnapshotBinding{Sub: bookSub, BookID: bookIDOne, SourceID: bookSrcA, Seq: 1}
+	var cards []platform.BookCard
+	for i := range 300 {
+		cards = append(cards, platform.BookCard{ID: fmt.Sprint(i), Name: strings.Repeat("SECRET", 600)})
+	}
+	for name, bad := range map[string]platform.BookCard{
+		"a card outside its bounds": {ID: strings.Repeat("a", 1025)},
+		"a card over a chunk":       {ID: "big", Emails: slices.Repeat([]string{strings.Repeat("a", 1024)}, 500), Phones: slices.Repeat([]platform.BookPhone{{Raw: strings.Repeat("b", 1024)}}, 500)},
+	} {
+		*texts = nil
+		if _, err := platform.SealSnapshot(pub, bytes.Repeat([]byte{1}, 32), b, append(slices.Clone(cards), bad)); !errors.Is(err, platform.ErrBookPlaintext) {
+			t.Fatalf("%s: %v", name, err)
+		}
+		if len(*texts) < 2 {
+			t.Fatalf("%s: %d chunks begun", name, len(*texts))
+		}
+		for i, text := range *texts {
+			if bytes.Contains(text[:cap(text)], []byte("SECRET")) {
+				t.Errorf("%s: chunk %d still holds its text", name, i)
+			}
 		}
 	}
 }

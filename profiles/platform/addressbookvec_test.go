@@ -477,12 +477,17 @@ func generateBookContents() bookContentsFile {
 		}
 		return strings.Replace(bookCardAna, from, to, 1)
 	}
+	card500 := card(`{"raw":"ramal 23"}`, `{"raw":"a"}`+strings.Repeat(`,{"raw":"a"}`, 498))
+	card500 = strings.Replace(card500, `"ana@example.com"`, `"a"`+strings.Repeat(`,"a"`, 498), 1)
 	full := chunkText(card(`"Loja Exemplo"`, `""`))
 	full = strings.Replace(full, `"emails":[`, `"emails":["`+strings.Repeat("a", 1000)+`",`, 1)
 	for len(full)+1003 <= 16384 {
 		full = strings.Replace(full, `"emails":[`, `"emails":["`+strings.Repeat("a", 1000)+`",`, 1)
 	}
 	full = strings.Replace(full, `"company":""`, `"company":"`+strings.Repeat("b", 16384-len(full))+`"`, 1)
+	chunk("a card with an id and an email of 1024 bytes in 512 letters, and a name of 4096 bytes in 2048",
+		chunkText(strings.NewReplacer(`people/c1001`, strings.Repeat("é", 512), `ana@example.com`, strings.Repeat("é", 512), `Ana Exemplo`, strings.Repeat("é", 2048)).Replace(bookCardAna)))
+	chunk("a card with 500 phones and 500 emails", chunkText(card500))
 	padded("chunk-text", "a text of exactly 16 KiB, which takes no padding", full, 0, "")
 	padded("chunk-text", "a text of exactly 16 KiB with a step of padding", full, 16384, bookNoText)
 	noChunk("an unknown member", `{"v":1,"cards":[],"seq":1}`)
@@ -504,6 +509,12 @@ func generateBookContents() bookContentsFile {
 	noChunk("a card with an unknown member", chunkText(card(`,"company":`, `,"photo":"","company":`)))
 	noChunk("a card with a repeated member spelled with an escape", chunkText(card(`"given":"Ana"`, `"given":"Ana","n\u0061me":"Eva"`)))
 	noChunk("a card with a name of 4097 bytes", chunkText(card(`Ana Exemplo`, strings.Repeat("a", 4097))))
+	noChunk("a card with 501 phones", chunkText(card(`{"raw":"ramal 23"}`, `{"raw":"a"}`+strings.Repeat(`,{"raw":"a"}`, 499))))
+	noChunk("a card with 501 emails", chunkText(card(`"ana@example.com"`, `"a"`+strings.Repeat(`,"a"`, 500))))
+	// The bounds count UTF-8 bytes, two to each of these letters.
+	noChunk("a card with an id of 1026 bytes in 513 letters", chunkText(card(`people/c1001`, strings.Repeat("é", 513))))
+	noChunk("a card with a name of 4098 bytes in 2049 letters", chunkText(card(`Ana Exemplo`, strings.Repeat("é", 2049))))
+	noChunk("a card with an email of 1026 bytes in 513 letters", chunkText(card(`ana@example.com`, strings.Repeat("é", 513))))
 	noChunk("a phone without its plus", chunkText(card(`+12025550123`, `12025550123`)))
 	noChunk("a phone of 16 digits", chunkText(card(`+12025550123`, `+1202555012345678`)))
 	noChunk("a phone starting with a zero", chunkText(card(`+12025550123`, `+02025550123`)))
@@ -832,6 +843,8 @@ func generateBookContents() bookContentsFile {
 	ref("a card id outside the JCS alphabet", kRef, bookSrcA, "uid=\"1\"\\ação 😀", "")
 	ref("a card id of 1024 bytes", kRef, bookSrcA, strings.Repeat("a", 1024), "")
 	ref("another book's ref key", must(platform.BookRefKey(freeSK, bookSub, bookIDOne)), bookSrcA, "people/c1001", "")
+	ref("a card id of 1024 bytes in 512 letters", kRef, bookSrcA, strings.Repeat("é", 512), "")
+	ref("a card id of 1026 bytes in 513 letters", kRef, bookSrcA, strings.Repeat("é", 513), bookRefused)
 	ref("a card id of 1025 bytes", kRef, bookSrcA, strings.Repeat("a", 1025), bookRefused)
 	ref("an empty card id", kRef, bookSrcA, "", bookRefused)
 	ref("a source id in upper case", kRef, strings.ToUpper(bookSrcA), "people/c1001", bookRefused)

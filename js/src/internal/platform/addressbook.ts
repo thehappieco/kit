@@ -200,6 +200,16 @@ export async function bookTagKey(feedKey: Uint8Array, sub: string, bookId: strin
   }
 }
 
+/** importRaw imports 32 raw bytes as a non-extractable key, and zeroes the copy it gives the engine. */
+async function importRaw(key: Uint8Array, algorithm: Algorithm | HmacImportParams, usages: KeyUsage[]): Promise<CryptoKey> {
+  const raw = new Uint8Array(keyBytes(key, 'the key'))
+  try {
+    return await crypto.subtle.importKey('raw', raw, algorithm, false, usages)
+  } finally {
+    zero(raw)
+  }
+}
+
 /**
  * gcmKey takes a derived CryptoKey as it is, or imports 32 raw bytes as a
  * non-extractable AES-GCM key. A CryptoKey must be 256-bit AES-GCM, as Go's
@@ -207,7 +217,7 @@ export async function bookTagKey(feedKey: Uint8Array, sub: string, bookId: strin
  */
 export async function gcmKey(key: CryptoKey | Uint8Array): Promise<CryptoKey> {
   if (key instanceof Uint8Array) {
-    return crypto.subtle.importKey('raw', new Uint8Array(keyBytes(key, 'the key')), { name: 'AES-GCM' }, false, ['encrypt', 'decrypt'])
+    return importRaw(key, { name: 'AES-GCM' }, ['encrypt', 'decrypt'])
   }
   if (!(key instanceof CryptoKey) || key.algorithm.name !== 'AES-GCM' || (key.algorithm as AesKeyAlgorithm).length !== 256) {
     refuse('not a 256-bit AES-GCM key or 32 bytes')
@@ -218,7 +228,7 @@ export async function gcmKey(key: CryptoKey | Uint8Array): Promise<CryptoKey> {
 /** macKey is gcmKey for HMAC-SHA256. */
 async function macKey(key: CryptoKey | Uint8Array): Promise<CryptoKey> {
   if (key instanceof Uint8Array) {
-    return crypto.subtle.importKey('raw', new Uint8Array(keyBytes(key, 'the key')), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+    return importRaw(key, { name: 'HMAC', hash: 'SHA-256' }, ['sign'])
   }
   const alg = key instanceof CryptoKey ? (key.algorithm as HmacKeyAlgorithm) : undefined
   if (alg?.name !== 'HMAC' || alg.hash.name !== 'SHA-256' || alg.length !== 256) refuse('not a 256-bit HMAC-SHA256 key or 32 bytes')

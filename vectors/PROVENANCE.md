@@ -415,7 +415,7 @@ sha256 at `ee45e3a`. The kit's `contract` is the platform's `internal/contract` 
 | File | Kind | Cases | sha256 |
 |---|---|---|---|
 | `platform/address-book-v1/keys.json` | address-book-keys | 63 (52 must fail) | `c0702165ed970ddb7391abc9b798c4c55fce3a603a4ce122128aed67289c3f0a` |
-| `platform/address-book-v1/contents.json` | address-book-contents | 152 (129 must fail) | `4eb284801a154a8eab645afdfd3aa5eaad03686939d16f46e807f7f36b665772` |
+| `platform/address-book-v1/contents.json` | address-book-contents | 161 (135 must fail) | `f4c97f2cf7cf60a4b362c06d176349afd83066598215bb7f7e13646a9e59143c` |
 | `platform/address-book-v1/reading.json` | address-book-reading | 85 (11 must fail) | `a5ed958c1da9f396f5c183878be556764721cd634602c8e19ee0a60d835ec068` |
 | `platform/address-book-v1/matching.json` | address-book-matching | 65 | `cd82a5e078af81b92a34f4bf314133d449fa9b9e89c34a9afe16cf599a93b5fc` |
 

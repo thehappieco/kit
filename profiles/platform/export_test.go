@@ -45,3 +45,18 @@ func ObserveDerivations(t testing.TB) *[]account.Derived {
 	t.Cleanup(func() { deriveFn = orig })
 	return seen
 }
+
+// KeepBookTexts keeps every buffer a chunk's plaintext is written in, for the
+// length of the test.
+func KeepBookTexts(t testing.TB) *[][]byte {
+	t.Helper()
+	var kept [][]byte
+	was := newBookText
+	t.Cleanup(func() { newBookText = was })
+	newBookText = func() []byte {
+		b := was()
+		kept = append(kept, b)
+		return b
+	}
+	return &kept
+}

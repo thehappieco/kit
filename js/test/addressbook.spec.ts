@@ -492,6 +492,40 @@ describe('the address book', () => {
     expect(await codeOf(() => platform.sealBookGrant(new Uint8Array(32).fill(3), sk, GRANT))).toBe('address_book')
   })
 
+  it('zeroes every raw key it gives the engine', async () => {
+    const { sk, pub } = await book()
+    const feed = await platform.bookFeedKey(sk, SUB, BOOK)
+    const real = crypto.subtle.importKey.bind(crypto.subtle) as (...args: unknown[]) => Promise<CryptoKey>
+    const given: { use: string; raw: Uint8Array }[] = []
+    let use = ''
+    vi.spyOn(crypto.subtle, 'importKey').mockImplementation(((...args: unknown[]) => {
+      if (args[0] === 'raw' && (args[1] as Uint8Array).some((b) => b !== 0)) given.push({ use, raw: args[1] as Uint8Array })
+      return real(...args)
+    }) as never)
+    const skP = new Uint8Array(32).fill(3)
+    const during: Record<string, () => Promise<unknown>> = {
+      bookRecordsKey: () => platform.bookRecordsKey(sk, SUB, BOOK),
+      bookRefKey: () => platform.bookRefKey(sk, SUB, BOOK),
+      bookTagKey: () => platform.bookTagKey(feed, SUB, BOOK),
+      sealBookGrant: () => platform.sealBookGrant(skP, sk, GRANT),
+      feedAccept: () => platform.feedAccept(new Uint8Array(32).fill(4), pub, feed, SUB, BOOK),
+      sealRootWrap: () => platform.sealRootWrap('password', new Uint8Array(32).fill(5), new Uint8Array(32).fill(6), SUB, 1),
+    }
+    for (const [name, run] of Object.entries(during)) {
+      use = name
+      await run()
+      expect(given.some((g) => g.use === name), name).toBe(true)
+    }
+    // The public bytes of an X25519 key are no secret.
+    for (const g of given) if (g.raw.some((b) => b !== 0)) expect(g.raw, `${g.use} leaves a key behind`).toEqual(pub)
+  })
+
+  it('holds at most 1024 chunks in a manifest', async () => {
+    const hashes = Array.from({ length: platform.MAX_SNAPSHOT_CHUNKS }, () => new Uint8Array(32))
+    expect(JSON.parse(platform.snapshotManifest(SNAPSHOT, hashes))).toHaveLength(8 + platform.MAX_SNAPSHOT_CHUNKS)
+    expect(await codeOf(() => platform.snapshotManifest(SNAPSHOT, [...hashes, new Uint8Array(32)]))).toBe('address_book')
+  })
+
   it('never writes what it refuses into an error', async () => {
     const err = (await platform.bookRef(new Uint8Array(32), 'SECRET-IN', 'SECRET-ID').catch((e: unknown) => e)) as Error
     const text = (() => {

@@ -237,17 +237,25 @@ const (
 	chunkTail = `]}`
 )
 
+// newBookText gives the buffer a chunk's plaintext is written in, allocated
+// whole, so that growing it leaves no copy behind. A test replaces it to see
+// what is left there.
+var newBookText = func() []byte { return make([]byte, 0, MaxBookPlaintext) }
+
 // packCards writes the plaintexts of a whole source: as many cards in each
-// chunk as fit, in order. On an error it returns what it had written, for
-// the caller to clear.
-func packCards(cards []BookCard) ([][]byte, error) {
+// chunk as fit, in order. On an error it returns the chunks it had finished,
+// for the caller to clear, and clears the one it was writing.
+func packCards(cards []BookCard) (out [][]byte, err error) {
 	if err := checkUniqueCards(cards); err != nil {
 		return nil, err
 	}
-	var out [][]byte
-	// Each text is allocated whole, so that growing it leaves no copy behind.
-	fresh := func() []byte { return append(make([]byte, 0, MaxBookPlaintext), chunkHead...) }
+	fresh := func() []byte { return append(newBookText(), chunkHead...) }
 	text := fresh()
+	defer func() {
+		if err != nil {
+			clear(text)
+		}
+	}()
 	flush := func() error {
 		padded, err := padBook(append(text, chunkTail...))
 		if err == nil {
@@ -262,6 +270,7 @@ func packCards(cards []BookCard) ([][]byte, error) {
 			return out, err
 		}
 		if len(chunkHead)+len(card)+len(chunkTail) > MaxBookPlaintext {
+			clear(card)
 			return out, refuseText("a card over 512 KiB")
 		}
 		if !first && len(text)+1+len(card)+len(chunkTail) > MaxBookPlaintext {
@@ -276,12 +285,14 @@ func packCards(cards []BookCard) ([][]byte, error) {
 		text, first = append(text, card...), false
 		clear(card)
 	}
-	return out, flush()
+	err = flush()
+	return out, err
 }
 
 // EncodeBookRecord writes the plaintext of a record, padded. It refuses a
 // record outside its bounds, one with a member of another kind, one that
-// repeats a card id, and one over 512 KiB: an imported file is a few records of many cards.
+// repeats a card id, and one over 512 KiB: an imported file is a few records
+// of many cards.
 func EncodeBookRecord(r BookRecord) ([]byte, error) {
 	if err := r.check(); err != nil {
 		return nil, err

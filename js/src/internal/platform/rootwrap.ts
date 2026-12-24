@@ -22,6 +22,7 @@ import { unwrapPrivateKey, wrapPrivateKey } from '../accountcore.js'
 import { encodeUTF8, equal, isBase64URL, type Bytes } from '../../bytes.js'
 import { PlatformError } from '../../errors.js'
 import { canonicalJSON } from '../../jcs.js'
+import { zero } from '../zero.js'
 import { isWrapKind, platformRootWrap, ROOT_LEN, WRAP_AAD_LABEL, WRAP_KIND_BYTE, WRAP_LEN, WRAP_VERSION, type WrapKind } from './profile.js'
 
 /** PasskeyBinding is what a passkey wrap adds to its AAD. */
@@ -86,10 +87,13 @@ export function rootWrapAAD(kind: WrapKind, sub: string, epoch: number, passkey?
 async function wrapKey(key: CryptoKey | Uint8Array): Promise<CryptoKey> {
   if (key instanceof Uint8Array) {
     if (key.length !== 32) throw new PlatformError('a wrap key is 32 bytes', 'wrap')
+    const raw = new Uint8Array(key) as Bytes
     try {
-      return await crypto.subtle.importKey('raw', new Uint8Array(key) as Bytes, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt'])
+      return await crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt'])
     } catch {
       throw new PlatformError('the wrap key does not import', 'wrap')
+    } finally {
+      zero(raw)
     }
   }
   if (!(key instanceof CryptoKey) || key.algorithm.name !== 'AES-GCM' || (key.algorithm as AesKeyAlgorithm).length !== 256) {

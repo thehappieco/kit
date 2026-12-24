@@ -10,7 +10,9 @@
 // under it, and the allowlist of WebAuthn client extension results. Part 4:
 // the address book (section 11.21), its keys, the grant that gives an app the
 // book's key, the answer to its feeder's challenge, its snapshots and
-// records with their plaintext, and a contact's ref between the apps. The
+// records with their plaintext, and a contact's ref between the apps; and,
+// here alone, who of its contacts is one person (11.23) and the files they
+// come in and leave in (11.24). The
 // same in Go (profiles/platform), and pinned by the platform's vectors
 // (vectors/platform/id-v1) and the address book's
 // (vectors/platform/address-book-v1). The relying party itself is

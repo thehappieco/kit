@@ -119,6 +119,16 @@ export {
   type BookKey,
 } from '../../internal/platform/addressbook.js'
 export {
+  exportVCard,
+  MAX_CONTACT_FILE,
+  MAX_FILE_CONTACTS,
+  parseContactFile,
+  type ContactFile,
+  type ContactFileFormat,
+  type ContactFileOptions,
+  type ContactFileRefusal,
+} from '../../internal/platform/addressbookfile.js'
+export {
   bookNamesAgree,
   matchBook,
   MAX_SUGGESTED_PEOPLE,
@@ -162,6 +172,7 @@ export {
   MAX_CARD_ENTRIES,
   MAX_CARD_ID_LEN,
   MAX_CARD_TEXT_LEN,
+  splitBookCards,
   type BookApp,
   type BookCard,
   type BookPhone,

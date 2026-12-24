@@ -150,6 +150,9 @@ function card(v: unknown): BookCard {
   }
 }
 
+/** checkBookCard gives a card back when it is within its bounds. */
+export const checkBookCard = (c: BookCard): BookCard => card(c)
+
 const cards = (v: unknown): BookCard[] => Array.from(list(v, Infinity, 'the cards'), card)
 
 function ref(v: unknown): CardRef {
@@ -222,9 +225,8 @@ function pad(...parts: Bytes[]): Bytes {
 
 /**
  * encodeBookChunk writes the plaintext of one snapshot chunk, padded. A card
- * id repeated is refused. Cards
- * that do not fit in 512 KiB are refused: sealSnapshot packs a whole source
- * into as many chunks as it needs.
+ * id repeated is refused, and so are cards that do not fit in 512 KiB:
+ * sealSnapshot packs a whole source into as many chunks as it needs.
  */
 export function encodeBookChunk(list: readonly BookCard[]): Bytes {
   const chunks = packCards(list)
@@ -275,7 +277,8 @@ export function packCards(list: readonly BookCard[]): Bytes[] {
 
 /**
  * encodeBookRecord writes the plaintext of a record, padded. One that repeats
- * a card id or is over 512 KiB is refused: an imported file is a few records of many cards.
+ * a card id or is over 512 KiB is refused: an imported file is a few records
+ * of many cards (splitBookCards).
  */
 export function encodeBookRecord(r: BookRecord): Bytes {
   const own = record(r)
@@ -286,6 +289,27 @@ export function encodeBookRecord(r: BookRecord): Bytes {
   } finally {
     zero(whole)
   }
+}
+
+/**
+ * splitBookCards cuts the cards of an imported file into the lists that each
+ * fit one record of kind "cards", as many in each as fit, in order. None for
+ * no card.
+ */
+export function splitBookCards(list: readonly BookCard[]): BookCard[][] {
+  const out: BookCard[][] = []
+  const fixed = utf8Length(JSON.stringify({ v: 1, app: 'mailie', kind: 'cards', cards: [] }))
+  let size = Infinity
+  for (const c of writable(list)) {
+    const n = utf8Length(JSON.stringify(c))
+    if (fixed + n > MAX_BOOK_PLAINTEXT) refuse('a card over 512 KiB')
+    if (size + 1 + n > MAX_BOOK_PLAINTEXT) {
+      out.push([])
+      size = fixed + n
+    } else size += 1 + n
+    out[out.length - 1].push(c)
+  }
+  return out
 }
 
 // ---------------------------------------------------------------------------

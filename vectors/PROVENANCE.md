@@ -403,6 +403,20 @@ sha256 at `ee45e3a`. The kit's `contract` is the platform's `internal/contract` 
 
 `trial-codes.json`, `wire-events-codes.json` and `wire-v012.json` hold UTF-8 (a non-ASCII letter an address keeps, a hint's `…`); the other six are ASCII. Each ends with one newline. `wire-usage.json` is 1.6 MB: it holds a report padded past the call's 1 MiB, and reports of 2000 and 2001 items. The kit's `contract` runs every case (`contract/vectors_v012_test.go`), and `vectors/vectors_test.go` checks the files' sha256 and counts. The fourteen earlier files of the directory are unchanged, byte for byte.
 
+## The platform's address book, written by the kit
+
+- **Source:** the platform's `docs/protocol/address-book-v1.md` at platform commit `7270025c` (its decision 0077). Its section 11 names two files, written by Go and opened by TypeScript; the platform copies them byte for byte. The platform's repository was only read.
+- **Written:** by the kit, as test code (`profiles/platform/addressbookvec_test.go`): `KIT_ADDRESS_BOOK_OUT=vectors/platform/address-book-v1 go test -count=1 -run TestWriteTheAddressBookVectors ./profiles/platform` writes a file that is not there and keeps one that is. Every test run writes both again byte for byte (`TestTheKitWritesTheAddressBookVectorsAgain`).
+- **Nothing random, nothing real:** every root, key, nonce and ephemeral key is SHA-256 of `kit address-book-v1 vectors|<what it is>|<n>`, the ids are made up, the names are invented, and the numbers and addresses are the ones reserved for examples (`+1 202 555 01xx`, `example.com`).
+- **Computed twice:** the expected values are the profile's, and the runner computes each again from the spec's formulas with the standard library alone (`specHKDF`, `specGCM`, `specHMAC`, `specArray`). The HPKE seals, and everything a must-fail case opens that the profile refuses to make, come from the standard library and `internal/forge`, with the ephemeral key recorded.
+- **Toolchains:** on 2026-12-24 the kit's test wrote them on go1.27.1 (darwin/arm64), and wrote them again byte for byte on go1.26.7.
+- **Format:** the platform's, described in `README.md` ("The address book's files").
+
+| File | Kind | Cases | sha256 |
+|---|---|---|---|
+| `platform/address-book-v1/keys.json` | address-book-keys | 63 (52 must fail) | `c0702165ed970ddb7391abc9b798c4c55fce3a603a4ce122128aed67289c3f0a` |
+| `platform/address-book-v1/contents.json` | address-book-contents | 152 (129 must fail) | `4eb284801a154a8eab645afdfd3aa5eaad03686939d16f46e807f7f36b665772` |
+
 ## Mailie's platform wrap, written by the kit
 
 - **Source:** the kit itself, v0.6.0: package `platformwrap` under `profiles/mailie.PlatformWrap()`, Mailie's labels (SPEC section 6.8 and Appendix D: salt `mailie/platform-wrap/v1`, label `mailie/platform-wrap`), at `5b2021640b8fbd72a255b574b61d1cddb6567f2a` ("Mailie's platform wrap"), the commit that added the file. Mailie asked for the construction under its labels and for these vectors (2026-10-08); Mailie's own code is not their source, and its repositories were only read. The file's `generated_by.source` names the kit's version and packages rather than a commit, because later trees must write the same bytes.

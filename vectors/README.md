@@ -2,7 +2,7 @@
 
 The kit's conformance data. Go reads it through the `vectors` package (`vectors.FS`, so a consumer's tests can run the vectors of the kit version it imports); the TypeScript tests read it from this directory. It is not in the npm tarball.
 
-There are four file formats: the kit's own (below), used by everything under `wappie/`, `kit/` and `mailie/`; the platform's (`platform/id-v1/`, described in "The platform's format"); THCSEAL's (`platform/thcseal-v1/`, described in "THCSEAL's format"); and the platform's contract's (`platform/contract-v1/`, described in "The contract's format").
+There are four file formats: the kit's own (below), used by everything under `wappie/`, `kit/` and `mailie/`; the platform's (`platform/id-v1/` and `platform/address-book-v1/`, described in "The platform's format"); THCSEAL's (`platform/thcseal-v1/`, described in "THCSEAL's format"); and the platform's contract's (`platform/contract-v1/`, described in "The contract's format").
 
 ## Layout
 
@@ -19,6 +19,7 @@ There are four file formats: the kit's own (below), used by everything under `wa
 | `platform/_generators/` | The platform's generator at `5e66d84`, kept for provenance. Not built, not embedded. |
 | `platform/_generators-4476bf4/` | The platform's generator at `4476bf4`, which wrote part 2 and writes the part-1 files unchanged. Not built, not embedded. |
 | `platform/_generators-b5d9f69/` | The platform's generator at `b5d9f69`, which wrote part 3 and writes the files of parts 1 and 2 unchanged. Not built, not embedded. |
+| `platform/address-book-v1/` | The golden vectors of the platform's address book (SPEC section 11.21), `keys.json` and `contents.json`, in the platform's format, written by the kit's Go code with nothing random (`PROVENANCE.md`). TypeScript runs every case, and writes again every seal. |
 | `platform/thcseal-v1/` | The platform's golden vectors of THCSEAL v1 (SPEC section 14), `thcseal-v1.json`, byte for byte as the platform's Go code wrote them, captured at `d32b663` (`PROVENANCE.md`), in THCSEAL's own format. No copy of its generator is kept here: it is a function of the platform's test, which the kit's `thcseal` tests carry and run, writing the file again byte for byte. |
 | `platform/contract-v1/` | The golden vectors of the platform's product contract, in the contract's own format. Of its membership part (SPEC section 11.17), the platform's: `signatures.json`, `wire.json` and `labels.json`, byte for byte as the platform's Go code wrote them, captured at `a78bf16`, and `wire-item-ids.json`, added at `ee45e3a` once `wire.json` was frozen. Of its token part (SPEC section 11.18), with an item's ordinal and tokens and an event's stop, the kit's own, written in v0.9.0 from the platform's design at `509cc65`, ahead of the platform's generator: `tokens.json`, `reading-keys.json`, `wire-tokens.json`, `wire-snapshot-tokens.json` and `wire-events-stop.json` (`PROVENANCE.md`). Of its settings part (SPEC section 11.19), the kit's own too, written in v0.10.0 from the same design: `wire-settings.json`, `wire-commands.json` and `command-macs.json`. Of the relink (SPEC section 11.19) and what rides its release, the kit's own, written in v0.11.0 from the platform's spec 14.13 at `958c3b4` and its logs: `wire-pairing.json` and `wire-v011.json`. Of the entitlements and usage part (SPEC section 11.20) and what rides its release, the kit's own, written in v0.12.0 from the platform's spec section 15 at `cfbd3eb` (earlier stages `a831000`, `a80d9b0` and `3b7a200`): `wire-entitlements.json`, `wire-usage.json`, `usage-dates.json`, `trial-codes.json`, `wire-link-check.json`, `wire-events-codes.json`, `wire-trim.json`, `trim-macs.json` and `wire-v012.json`. No copy of a generator is kept here: each is a function of the contract's code, and `contract`'s tests carry them and write the twenty-three files again byte for byte in every run (`KIT_CONTRACT_OUT` adds a new one; the generators of v0.10.0's files read kit v0.10.1's kinds and codes, so a later kind or code changes none of them). |
 | `platform/_generators-75b6b94/` | The platform's generator at `75b6b94`, which wrote `rp-id-ends-in-number.json` and writes the thirteen earlier files unchanged. It imports only the standard library and the kit's `profiles/platform`, so `make vectors-platform-regen` builds it against the kit's own tree; not built by the go tool, not embedded. |
@@ -65,7 +66,7 @@ Files are append-only once a release is tagged: a changed case is a new id, and 
 | jcs | `jcs` |
 | wappie.platform_wrap, mailie.platform_wrap | `platform_wrap` |
 | Mailie's key scheme (`mailie/key-scheme-v1/`) | its own `binding`, `shape`, `public_key` (Go only) and `vault` (TypeScript only, no vector); and the kit's: account's `password`, `kdf` and `wrap` with their reasons, the platform's `recovery_code` (Mailie's account ops read a recovery code in the platform's canonical form), `platform_wrap`, and seal's |
-| platform (its own format) | `password_invalid`, `password_too_short`, `password_too_long`, `kdf_policy`, `wrap`, `recovery_code`, `email`, `product_key`, `bundle`, `key_delivery`, `pkce`, `client_extensions`, `encoding` |
+| platform (its own format) | `password_invalid`, `password_too_short`, `password_too_long`, `kdf_policy`, `wrap`, `recovery_code`, `email`, `product_key`, `bundle`, `key_delivery`, `pkce`, `client_extensions`, `address_book`, `book_plaintext`, `encoding` |
 | THCSEAL (its own format) | `malformed`, `provider_mismatch`, `decrypt` |
 | the contract (its own format) | an answer check's `result`: reqhmac's `hmac_missing`, `hmac_stale`, `hmac_bad`, and `answer_nonce`; a reading key's `result`: `encoding`, `not_canonical`, `low_order`, `fingerprint`; a refused token's `step`; an action's `code`; a command's `action`: `run`, `reset`, `expired`, `invalid_command`; a token feed page's `action`: `apply`, `reset`, `narrow`, `refuse`; a refusal code's `class`: `retry`, `final`; the other lists record `valid` |
 
@@ -169,6 +170,28 @@ Every dispatcher fails on a case for its language whose op it does not handle.
 - A binary member the generator left empty is omitted (`omitempty`): a runner reads a missing `akd_sealed` or `akd_pub` as empty. `prf`, `rp_id` and `client_extension_results` are written even when empty (`passkey.json#key/an empty PRF output`, `#salt/an empty relying party id`, `client-extensions.json#an empty text`), so a missing one fails the run.
 - Argon2id cases use the floor parameters (m 65536, t 3, p 1), and one uses p = 4.
 - The runners decode strictly: a member a runner does not read fails the run, and so does a refusal with any error other than the recorded one.
+
+### The address book's files
+
+`platform/address-book-v1/keys.json` (kind `address-book-keys`) and `contents.json` (kind `address-book-contents`) are in the platform's format, written by the kit. Every case carries an `op`, and is identified and cited by its `op` and `name`. A must-fail case has `error`, `address_book` or `book_plaintext`; `keys` and `ref`, and the two text ops, have both kinds of case, and the ops `seal-grant`, `open-grant`, `check-accept`, `open-snapshot` and `open-record` must fail in every case.
+
+| Op | Inputs | Outputs |
+|---|---|---|
+| `keys` | `root`, `sub`, `book_id` | `sk_b`, `pk_b`, `k_feed`, `k_rec`, `k_ref`, `k_tag` |
+| `grant` | `sub`, `book_id`, `sk_p`, `product_key_id`, `grant_id`, `sk_b`, `nonce` | `k_grant`, `aad`, `grant` |
+| `seal-grant`, `open-grant` | the same without `nonce`; `open-grant` has `grant` in place of `sk_b` | |
+| `accept` | `sub`, `book_id`, `pk_b`, `k_feed`, `challenge` | `message` (what the MAC covers), `accept` |
+| `check-accept` | the same, and `accept` | |
+| `chunk-text`, `record-text` | `text`, or `text_b64url` for one that is not UTF-8; `pad`, the number of spaces that follow it, when it is not what fills the next 16 KiB step | `canonical`, the text a writer writes for what it holds, when that is not `text` |
+| `snapshot` | `sk_b`, `sub`, `book_id`, `source_id`, `seq`, `texts` (each chunk's, without its padding), `eph_privs` (each chunk's ephemeral key, which only a test can inject) | `aads`, `chunks`, `hashes`, `k_tag`, `manifest`, `tag` |
+| `open-snapshot` | `sk_b`, `sub`, `book_id`, `source_id`, `seq`, `chunks`, `hashes`, `tag`; `flip` | |
+| `record` | `k_rec`, `sub`, `book_id`, `record_id`, `version`, `sources` (absent for none), `text`, `nonce` | `aad`, `record` |
+| `open-record` | the same without `text` and `nonce`, and `record`; `flip` | |
+| `ref` | `k_ref`, `in`, `card_id` | `ref` |
+
+- `chunks` and `record` name entries of the file's `blobs`, so that a sealed chunk many cases refuse is written once.
+- `flip` is the offset of the byte whose lowest bit the runner flips, in the first chunk or in the record, before it opens it.
+- An `open-snapshot` case named `..., tagged again` carries a tag that holds over the hashes it lists, as a dishonest feeder could make: what refuses it is the chunk's own additional data.
 
 ## THCSEAL's format
 

@@ -102,7 +102,7 @@ func TestSpecCitations(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	cite := regexp.MustCompile("`((?:kit/|wappie/golden/|mailie/golden/|mailie/key-scheme-v1/|platform/id-v1/|platform/thcseal-v1/|platform/contract-v1/)?[a-z0-9-]+\\.json)#([^`]+)`")
+	cite := regexp.MustCompile("`((?:kit/|wappie/golden/|mailie/golden/|mailie/key-scheme-v1/|platform/id-v1/|platform/address-book-v1/|platform/thcseal-v1/|platform/contract-v1/)?[a-z0-9-]+\\.json)#([^`]+)`")
 	matches := cite.FindAllStringSubmatch(string(spec), -1)
 	if len(matches) < 10 {
 		t.Fatalf("only %d citations found", len(matches))
@@ -193,7 +193,7 @@ func TestSpecCitations(t *testing.T) {
 		}
 		var ids []string
 		for _, c := range f.Cases {
-			if strings.HasPrefix(file, "platform/id-v1/") {
+			if strings.HasPrefix(file, "platform/id-v1/") || strings.HasPrefix(file, "platform/address-book-v1/") {
 				c.ID = platformCaseID(c.Op, c.Name)
 			}
 			ids = append(ids, c.ID)
@@ -387,6 +387,75 @@ func TestPlatformVectorFiles(t *testing.T) {
 	}
 	if total != 486 || failing != 356 {
 		t.Errorf("%d cases, %d must fail; want 486 and 356", total, failing)
+	}
+}
+
+// The address book's two files (SPEC section 11.21), which the kit writes:
+// each has the sha256 PROVENANCE.md records, so an edit fails here even after
+// `make manifest` has recorded it, and is ASCII with one final newline; then
+// their header, unique case ids (op and name), and their counts.
+func TestAddressBookVectorFiles(t *testing.T) {
+	want := []struct {
+		file, kind      string
+		cases, mustFail int
+		sha256          string
+	}{
+		{"keys.json", "address-book-keys", 63, 52, "c0702165ed970ddb7391abc9b798c4c55fce3a603a4ce122128aed67289c3f0a"},
+		{"contents.json", "address-book-contents", 152, 129, "4eb284801a154a8eab645afdfd3aa5eaad03686939d16f46e807f7f36b665772"},
+	}
+	entries, err := fs.ReadDir(vectors.FS, "platform/address-book-v1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(entries) != len(want) {
+		t.Errorf("platform/address-book-v1 holds %d files, want %d", len(entries), len(want))
+	}
+	for _, w := range want {
+		raw, err := fs.ReadFile(vectors.FS, "platform/address-book-v1/"+w.file)
+		if err != nil {
+			t.Error(err)
+			continue
+		}
+		if sum := sha256.Sum256(raw); hex.EncodeToString(sum[:]) != w.sha256 {
+			t.Errorf("%s is not the file PROVENANCE.md records", w.file)
+		}
+		if bytes.ContainsFunc(raw, func(r rune) bool { return r >= 0x80 }) {
+			t.Errorf("%s holds a non-ASCII byte", w.file)
+		}
+		if !bytes.HasSuffix(raw, []byte("}\n")) {
+			t.Errorf("%s does not end with exactly one newline", w.file)
+		}
+		var f struct {
+			Format  string `json:"format"`
+			Version int    `json:"version"`
+			Kind    string `json:"kind"`
+			Cases   []struct {
+				Name  string `json:"name"`
+				Op    string `json:"op"`
+				Error string `json:"error"`
+			} `json:"cases"`
+		}
+		if err := json.Unmarshal(raw, &f); err != nil {
+			t.Fatalf("%s: %v", w.file, err)
+		}
+		if f.Format != "thehappie-id/vectors" || f.Version != 1 || f.Kind != w.kind {
+			t.Errorf("%s: header %q %d %q", w.file, f.Format, f.Version, f.Kind)
+		}
+		ids := map[string]bool{}
+		bad := 0
+		for _, c := range f.Cases {
+			id := platformCaseID(c.Op, c.Name)
+			if c.Name == "" || c.Op == "" || ids[id] {
+				t.Errorf("%s: a case without its op or name, or repeated: %q", w.file, id)
+			}
+			ids[id] = true
+			if c.Error != "" {
+				bad++
+			}
+		}
+		if len(f.Cases) != w.cases || bad != w.mustFail {
+			t.Errorf("%s: %d cases, %d must fail; want %d and %d", w.file, len(f.Cases), bad, w.cases, w.mustFail)
+		}
 	}
 }
 

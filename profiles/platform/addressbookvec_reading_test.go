@@ -179,6 +179,7 @@ func generateBookReading() bookReadingFile {
 	phone("Brazilian international with a zero that is no trunk's", "+55 0800 123 4567", "", "")
 	phone("a zero in brackets inside the number", "+55 11 9888(0)7777", "", "")
 	phone("two zeros in brackets", "+44 (0)(0)20 7946 0018", "", "")
+	phone("a zero in brackets after a Brazilian area", "11 (0) 98888-7777", "BR", "")
 	phone("a national number with no country", "11 98888-7777", "", "")
 	phone("a national number of a country with no rules", "(202) 555-0123", "US", "")
 	phone("a country in lower case", "11 98888-7777", "br", "")

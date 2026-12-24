@@ -382,6 +382,12 @@
       "input": "+44 (0)(0)20 7946 0018"
     },
     {
+      "name": "a zero in brackets after a Brazilian area",
+      "op": "phone",
+      "input": "11 (0) 98888-7777",
+      "country": "BR"
+    },
+    {
       "name": "a national number with no country",
       "op": "phone",
       "input": "11 98888-7777"

@@ -487,6 +487,10 @@ func TestAfterARestoreNothingIsServedUntilTheFeederReconciles(t *testing.T) {
 		_, err := c.AddressBook(t.Context(), anaSub)
 		refusedWith(t, "the book", err, contract.CodeNotFound)
 	}
+	early := contracttest.BookGrant{BookID: bookID, GrantID: grantNew, ProductKeyID: "wappie:1", Grant: append([]byte{1}, make([]byte, 60)...)}
+	if err := s.p.AllowAddressBook("wappie", anaSub, early); !errors.Is(err, contracttest.ErrInvalid) {
+		t.Fatalf("allowed before the feeder reconciled: %v", err)
+	}
 	_, err := s.mailie.ReconcileBookSources(t.Context(), anaSub, bookTwo, nil)
 	refusedWith(t, "another book's sources", err, contract.CodeConflict)
 	kept, err := s.mailie.ReconcileBookSources(t.Context(), anaSub, bookID, []string{one, grantNew})
@@ -523,6 +527,16 @@ func TestTheAddressBookIsRateLimitedPerAccountAndRefusesWhoItShould(t *testing.T
 	if m := member(t, s.wappie); m == nil {
 		t.Fatal("no document")
 	}
+}
+
+func TestAnAppThatNoLongerFollowsTheAccountReadsNothing(t *testing.T) {
+	s := newBook(t)
+	s.allow(t, "wappie", grantW)
+	if err := s.wappie.Unsubscribe(t.Context(), anaSub); err != nil {
+		t.Fatal(err)
+	}
+	_, err := s.wappie.AddressBook(t.Context(), anaSub)
+	refusedWith(t, "an account not followed", err, contract.CodeNotFound)
 }
 
 func TestTheClientSendsNoAddressBookCallThatCannotHold(t *testing.T) {

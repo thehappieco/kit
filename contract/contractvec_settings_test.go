@@ -217,7 +217,8 @@ func mailieNotice(code string, n int) contract.Notice {
 
 func vecWappiePerson(mut func(*contract.WappiePersonSettings)) contract.WappiePersonSettings {
 	s := contract.WappiePersonSettings{SignedOutEverywhereAt: ptr(at(-24 * time.Hour))}
-	for i, code := range contract.NoticeCodes("wappie") {
+	// Kit v0.10.1's codes: a later one is in a file of its own (wire-v013.json).
+	for i, code := range []string{contract.NoticeSyncPaused, contract.NoticeNumberDeleted, contract.NoticeNumberStranded, contract.NoticeNumberMovedOut} {
 		s.Notices = append(s.Notices, wappieNotice(code, i))
 	}
 	if mut != nil {

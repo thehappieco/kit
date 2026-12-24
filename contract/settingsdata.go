@@ -21,6 +21,10 @@ const (
 	NoticeNumberDeleted  = "number_deleted"
 	NoticeNumberStranded = "number_stranded"
 	NoticeNumberMovedOut = "number_moved_out"
+	// NoticeCredentialsRevoked is kit v0.13.0's: a platform on an older kit
+	// refuses the whole person document that carries it, so an app sends it
+	// only once the platform reads it.
+	NoticeCredentialsRevoked = "credentials_revoked"
 )
 
 // Mailie's notice codes (notices[].code).
@@ -31,7 +35,7 @@ const (
 )
 
 var (
-	wappieNotices = []string{NoticeSyncPaused, NoticeNumberDeleted, NoticeNumberStranded, NoticeNumberMovedOut}
+	wappieNotices = []string{NoticeSyncPaused, NoticeNumberDeleted, NoticeNumberStranded, NoticeNumberMovedOut, NoticeCredentialsRevoked}
 	mailieNotices = []string{NoticeMailboxRemoved, NoticeMailboxSyncOff, NoticeMailboxSyncPaused}
 )
 
@@ -1128,8 +1132,9 @@ func (s *MailiePersonSettings) validate(app string) error {
 
 // Notice is one of a person's notices from an app. Its params are closed,
 // per code: SyncPausedParams, NumberDeletedParams, NumberStrandedParams,
-// NumberMovedOutParams (Wappie), MailboxRemovedParams,
-// MailboxSyncOffParams, MailboxSyncPausedParams (Mailie).
+// NumberMovedOutParams, CredentialsRevokedParams (Wappie),
+// MailboxRemovedParams, MailboxSyncOffParams, MailboxSyncPausedParams
+// (Mailie).
 type Notice struct {
 	// ID is the app's own id for the notice, in an item id's shape.
 	ID          string  `json:"id"`
@@ -1137,7 +1142,8 @@ type Notice struct {
 	WorkspaceID *string `json:"workspace_id"`
 	// Item is the snapshot's id for the item, or null.
 	Item *string `json:"item"`
-	// At is when it was raised, or last raised for a folded pause.
+	// At is when it was raised, or last raised for a folded pause or
+	// recovery.
 	At Time `json:"at"`
 	// Version rises when the notice changes; Mailie always sends 1.
 	Version int64 `json:"version"`
@@ -1175,6 +1181,45 @@ type NumberStrandedParams struct {
 // NumberMovedOutParams are Wappie's number_moved_out notice's.
 type NumberMovedOutParams struct {
 	Actor *string `json:"actor"`
+}
+
+// MaxNoticeCount is the largest count of a credentials_revoked notice.
+const MaxNoticeCount = 1_000_000
+
+// CredentialsRevokedParams are Wappie's credentials_revoked notice's: how
+// much of what the account had opened or made before its recovery the app
+// ended, every count from 0 to MaxNoticeCount and one at least above zero.
+// It is about the account in every workspace, so the notice has no
+// workspace, item, label or hint; and it tells the account's own person, who
+// may not be the one who recovered it.
+type CredentialsRevokedParams struct {
+	// RecoveredAt is the latest recovery folded in: the account document's
+	// credentials_revoked_at.
+	RecoveredAt Time  `json:"recovered_at"`
+	Sessions    int64 `json:"sessions"`
+	// APIKeys includes those of the service accounts stopped.
+	APIKeys int64 `json:"api_keys"`
+	// Assistants are the assistants' connections ended.
+	Assistants    int64 `json:"assistants"`
+	AIConnections int64 `json:"ai_connections"`
+	// AIProviderKeys are the providers' keys erased.
+	AIProviderKeys  int64 `json:"ai_provider_keys"`
+	ServiceAccounts int64 `json:"service_accounts"`
+	// ServiceAccountsKept are those kept without a working key, each a
+	// number's only key holder.
+	ServiceAccountsKept int64 `json:"service_accounts_kept"`
+	Invitations         int64 `json:"invitations"`
+}
+
+func (p CredentialsRevokedParams) valid() bool {
+	some := false
+	for _, n := range []int64{p.Sessions, p.APIKeys, p.Assistants, p.AIConnections, p.AIProviderKeys, p.ServiceAccounts, p.ServiceAccountsKept, p.Invitations} {
+		if n < 0 || n > MaxNoticeCount {
+			return false
+		}
+		some = some || n > 0
+	}
+	return some && !p.RecoveredAt.IsZero()
 }
 
 // MailboxRemovedParams are Mailie's mailbox_removed notice's.
@@ -1240,6 +1285,14 @@ func noticeParams(code string, raw json.RawMessage) error {
 		if !subOrNull(p.Actor) {
 			return invalid("notices[].params")
 		}
+	case NoticeCredentialsRevoked:
+		var p CredentialsRevokedParams
+		if err := decodeExact(raw, &p, "notices[].params"); err != nil {
+			return err
+		}
+		if !p.valid() {
+			return invalid("notices[].params")
+		}
 	case NoticeMailboxRemoved:
 		var p MailboxRemovedParams
 		if err := decodeExact(raw, &p, "notices[].params"); err != nil {
@@ -1279,22 +1332,23 @@ func validateNotices(app string, notices []Notice) error {
 	mailie := app == "mailie"
 	seen := map[string]bool{}
 	for _, n := range notices {
+		account := n.Code == NoticeCredentialsRevoked
 		switch {
 		case !ValidItemID(n.ID) || seen[n.ID]:
 			return invalid("notices[].id")
 		case !oneOf(n.Code, NoticeCodes(app)):
 			return invalid("notices[].code")
-		case n.WorkspaceID != nil && !ValidUUID(*n.WorkspaceID), mailie && n.WorkspaceID == nil:
+		case n.WorkspaceID != nil && !ValidUUID(*n.WorkspaceID), mailie && n.WorkspaceID == nil, account && n.WorkspaceID != nil:
 			return invalid("notices[].workspace_id")
-		case n.Item != nil && !ValidItemID(*n.Item), mailie && n.Item == nil:
+		case n.Item != nil && !ValidItemID(*n.Item), mailie && n.Item == nil, account && n.Item != nil:
 			return invalid("notices[].item")
 		case n.At.IsZero():
 			return invalid("notices[].at")
 		case n.Version < 1, mailie && n.Version != 1:
 			return invalid("notices[].version")
-		case !labelOrNull(n.Label):
+		case !labelOrNull(n.Label), account && n.Label != nil:
 			return invalid("notices[].label")
-		case n.Hint != nil && !ValidHint(*n.Hint):
+		case n.Hint != nil && !ValidHint(*n.Hint), account && n.Hint != nil:
 			return invalid("notices[].hint")
 		}
 		if err := noticeParams(n.Code, n.Params); err != nil {

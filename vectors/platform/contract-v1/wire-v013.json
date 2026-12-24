@@ -1,0 +1,1103 @@
+{
+  "format": "thehappie-contract/vectors",
+  "version": 1,
+  "kind": "wire-v013",
+  "description": "What kit v0.13.0 adds beside the address book (SPEC section 11.19). persons: person settings documents, valid as wire-settings.json's persons are, with Wappie's notice credentials_revoked: a recovery of the account ended what it had opened or made in the app before. It has no workspace, item, label or hint, and its params are recovered_at and eight counts, every one present, from 0 to 1000000 and one at least above zero. A platform on a kit before v0.13.0 refuses the whole document.",
+  "persons": [
+    {
+      "name": "a recovery that ended something",
+      "value": {
+        "v": 1,
+        "type": "person_settings",
+        "app": "wappie",
+        "producer": "wappie",
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "state_seq": 1791892800000,
+        "measured_at": "2026-10-13T12:00:00Z",
+        "truncated": false,
+        "accepts": [
+          "person.sign_out_everywhere",
+          "person.notices_dismiss"
+        ],
+        "data": {
+          "notices": [
+            {
+              "id": "4821",
+              "code": "credentials_revoked",
+              "workspace_id": null,
+              "item": null,
+              "at": "2026-10-13T11:00:00Z",
+              "version": 1,
+              "label": null,
+              "hint": null,
+              "params": {
+                "recovered_at": "2026-10-13T10:59:53Z",
+                "sessions": 2,
+                "api_keys": 1,
+                "assistants": 1,
+                "ai_connections": 0,
+                "ai_provider_keys": 2,
+                "service_accounts": 0,
+                "service_accounts_kept": 1,
+                "invitations": 0
+              }
+            }
+          ],
+          "signed_out_everywhere_at": null
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "the reference app's",
+      "value": {
+        "v": 1,
+        "type": "person_settings",
+        "app": "fakeproduct",
+        "producer": "fakeproduct",
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "state_seq": 1791892800000,
+        "measured_at": "2026-10-13T12:00:00Z",
+        "truncated": false,
+        "accepts": [
+          "person.sign_out_everywhere",
+          "person.notices_dismiss"
+        ],
+        "data": {
+          "notices": [
+            {
+              "id": "4821",
+              "code": "credentials_revoked",
+              "workspace_id": null,
+              "item": null,
+              "at": "2026-10-13T11:00:00Z",
+              "version": 1,
+              "label": null,
+              "hint": null,
+              "params": {
+                "recovered_at": "2026-10-13T10:59:53Z",
+                "sessions": 2,
+                "api_keys": 1,
+                "assistants": 1,
+                "ai_connections": 0,
+                "ai_provider_keys": 2,
+                "service_accounts": 0,
+                "service_accounts_kept": 1,
+                "invitations": 0
+              }
+            }
+          ],
+          "signed_out_everywhere_at": null
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "a second recovery folded in",
+      "value": {
+        "v": 1,
+        "type": "person_settings",
+        "app": "wappie",
+        "producer": "wappie",
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "state_seq": 1791892800000,
+        "measured_at": "2026-10-13T12:00:00Z",
+        "truncated": false,
+        "accepts": [
+          "person.sign_out_everywhere",
+          "person.notices_dismiss"
+        ],
+        "data": {
+          "notices": [
+            {
+              "id": "4821",
+              "code": "credentials_revoked",
+              "workspace_id": null,
+              "item": null,
+              "at": "2026-10-13T11:00:00Z",
+              "version": 2,
+              "label": null,
+              "hint": null,
+              "params": {
+                "recovered_at": "2026-10-13T10:59:53Z",
+                "sessions": 2,
+                "api_keys": 1,
+                "assistants": 1,
+                "ai_connections": 0,
+                "ai_provider_keys": 2,
+                "service_accounts": 0,
+                "service_accounts_kept": 1,
+                "invitations": 0
+              }
+            }
+          ],
+          "signed_out_everywhere_at": null
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "every count at its most",
+      "value": {
+        "v": 1,
+        "type": "person_settings",
+        "app": "wappie",
+        "producer": "wappie",
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "state_seq": 1791892800000,
+        "measured_at": "2026-10-13T12:00:00Z",
+        "truncated": false,
+        "accepts": [
+          "person.sign_out_everywhere",
+          "person.notices_dismiss"
+        ],
+        "data": {
+          "notices": [
+            {
+              "id": "4821",
+              "code": "credentials_revoked",
+              "workspace_id": null,
+              "item": null,
+              "at": "2026-10-13T11:00:00Z",
+              "version": 1,
+              "label": null,
+              "hint": null,
+              "params": {
+                "recovered_at": "2026-10-13T10:00:00Z",
+                "sessions": 1000000,
+                "api_keys": 1000000,
+                "assistants": 1000000,
+                "ai_connections": 1000000,
+                "ai_provider_keys": 1000000,
+                "service_accounts": 1000000,
+                "service_accounts_kept": 1000000,
+                "invitations": 1000000
+              }
+            }
+          ],
+          "signed_out_everywhere_at": null
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "one invitation alone",
+      "value": {
+        "v": 1,
+        "type": "person_settings",
+        "app": "wappie",
+        "producer": "wappie",
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "state_seq": 1791892800000,
+        "measured_at": "2026-10-13T12:00:00Z",
+        "truncated": false,
+        "accepts": [
+          "person.sign_out_everywhere",
+          "person.notices_dismiss"
+        ],
+        "data": {
+          "notices": [
+            {
+              "id": "4821",
+              "code": "credentials_revoked",
+              "workspace_id": null,
+              "item": null,
+              "at": "2026-10-13T11:00:00Z",
+              "version": 1,
+              "label": null,
+              "hint": null,
+              "params": {
+                "recovered_at": "2026-10-13T10:00:00Z",
+                "sessions": 0,
+                "api_keys": 0,
+                "assistants": 0,
+                "ai_connections": 0,
+                "ai_provider_keys": 0,
+                "service_accounts": 0,
+                "service_accounts_kept": 0,
+                "invitations": 1
+              }
+            }
+          ],
+          "signed_out_everywhere_at": null
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "beside a notice of a number",
+      "value": {
+        "v": 1,
+        "type": "person_settings",
+        "app": "wappie",
+        "producer": "wappie",
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "state_seq": 1791892800000,
+        "measured_at": "2026-10-13T12:00:00Z",
+        "truncated": false,
+        "accepts": [
+          "person.sign_out_everywhere",
+          "person.notices_dismiss"
+        ],
+        "data": {
+          "notices": [
+            {
+              "id": "810",
+              "code": "number_deleted",
+              "workspace_id": "01a034b7-d09c-7121-b7f8-41f210a9244a",
+              "item": "0199e000-0000-7000-8000-000000000004",
+              "at": "2026-10-13T11:00:00Z",
+              "version": 1,
+              "label": "Vendas",
+              "hint": "…5678",
+              "params": {
+                "actor": "0199c3d4-0000-7000-8000-000000000002",
+                "until": "2026-11-12T12:00:00Z",
+                "purged_at": null
+              }
+            },
+            {
+              "id": "4821",
+              "code": "credentials_revoked",
+              "workspace_id": null,
+              "item": null,
+              "at": "2026-10-13T11:00:00Z",
+              "version": 1,
+              "label": null,
+              "hint": null,
+              "params": {
+                "recovered_at": "2026-10-13T10:59:53Z",
+                "sessions": 2,
+                "api_keys": 1,
+                "assistants": 1,
+                "ai_connections": 0,
+                "ai_provider_keys": 2,
+                "service_accounts": 0,
+                "service_accounts_kept": 1,
+                "invitations": 0
+              }
+            }
+          ],
+          "signed_out_everywhere_at": null
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "nothing ended: every count zero",
+      "value": {
+        "v": 1,
+        "type": "person_settings",
+        "app": "wappie",
+        "producer": "wappie",
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "state_seq": 1791892800000,
+        "measured_at": "2026-10-13T12:00:00Z",
+        "truncated": false,
+        "accepts": [
+          "person.sign_out_everywhere",
+          "person.notices_dismiss"
+        ],
+        "data": {
+          "notices": [
+            {
+              "id": "4821",
+              "code": "credentials_revoked",
+              "workspace_id": null,
+              "item": null,
+              "at": "2026-10-13T11:00:00Z",
+              "version": 1,
+              "label": null,
+              "hint": null,
+              "params": {
+                "recovered_at": "2026-10-13T10:00:00Z",
+                "sessions": 0,
+                "api_keys": 0,
+                "assistants": 0,
+                "ai_connections": 0,
+                "ai_provider_keys": 0,
+                "service_accounts": 0,
+                "service_accounts_kept": 0,
+                "invitations": 0
+              }
+            }
+          ],
+          "signed_out_everywhere_at": null
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "a count over its most",
+      "value": {
+        "v": 1,
+        "type": "person_settings",
+        "app": "wappie",
+        "producer": "wappie",
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "state_seq": 1791892800000,
+        "measured_at": "2026-10-13T12:00:00Z",
+        "truncated": false,
+        "accepts": [
+          "person.sign_out_everywhere",
+          "person.notices_dismiss"
+        ],
+        "data": {
+          "notices": [
+            {
+              "id": "4821",
+              "code": "credentials_revoked",
+              "workspace_id": null,
+              "item": null,
+              "at": "2026-10-13T11:00:00Z",
+              "version": 1,
+              "label": null,
+              "hint": null,
+              "params": {
+                "recovered_at": "2026-10-13T10:00:00Z",
+                "sessions": 1000001,
+                "api_keys": 0,
+                "assistants": 0,
+                "ai_connections": 0,
+                "ai_provider_keys": 0,
+                "service_accounts": 0,
+                "service_accounts_kept": 0,
+                "invitations": 0
+              }
+            }
+          ],
+          "signed_out_everywhere_at": null
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "a negative count",
+      "value": {
+        "v": 1,
+        "type": "person_settings",
+        "app": "wappie",
+        "producer": "wappie",
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "state_seq": 1791892800000,
+        "measured_at": "2026-10-13T12:00:00Z",
+        "truncated": false,
+        "accepts": [
+          "person.sign_out_everywhere",
+          "person.notices_dismiss"
+        ],
+        "data": {
+          "notices": [
+            {
+              "id": "4821",
+              "code": "credentials_revoked",
+              "workspace_id": null,
+              "item": null,
+              "at": "2026-10-13T11:00:00Z",
+              "version": 1,
+              "label": null,
+              "hint": null,
+              "params": {
+                "recovered_at": "2026-10-13T10:59:53Z",
+                "sessions": -2,
+                "api_keys": 1,
+                "assistants": 1,
+                "ai_connections": 0,
+                "ai_provider_keys": 2,
+                "service_accounts": 0,
+                "service_accounts_kept": 1,
+                "invitations": 0
+              }
+            }
+          ],
+          "signed_out_everywhere_at": null
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "a count with a fraction",
+      "value": {
+        "v": 1,
+        "type": "person_settings",
+        "app": "wappie",
+        "producer": "wappie",
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "state_seq": 1791892800000,
+        "measured_at": "2026-10-13T12:00:00Z",
+        "truncated": false,
+        "accepts": [
+          "person.sign_out_everywhere",
+          "person.notices_dismiss"
+        ],
+        "data": {
+          "notices": [
+            {
+              "id": "4821",
+              "code": "credentials_revoked",
+              "workspace_id": null,
+              "item": null,
+              "at": "2026-10-13T11:00:00Z",
+              "version": 1,
+              "label": null,
+              "hint": null,
+              "params": {
+                "recovered_at": "2026-10-13T10:59:53Z",
+                "sessions": 2.5,
+                "api_keys": 1,
+                "assistants": 1,
+                "ai_connections": 0,
+                "ai_provider_keys": 2,
+                "service_accounts": 0,
+                "service_accounts_kept": 1,
+                "invitations": 0
+              }
+            }
+          ],
+          "signed_out_everywhere_at": null
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "a count as a text",
+      "value": {
+        "v": 1,
+        "type": "person_settings",
+        "app": "wappie",
+        "producer": "wappie",
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "state_seq": 1791892800000,
+        "measured_at": "2026-10-13T12:00:00Z",
+        "truncated": false,
+        "accepts": [
+          "person.sign_out_everywhere",
+          "person.notices_dismiss"
+        ],
+        "data": {
+          "notices": [
+            {
+              "id": "4821",
+              "code": "credentials_revoked",
+              "workspace_id": null,
+              "item": null,
+              "at": "2026-10-13T11:00:00Z",
+              "version": 1,
+              "label": null,
+              "hint": null,
+              "params": {
+                "recovered_at": "2026-10-13T10:59:53Z",
+                "sessions": "2",
+                "api_keys": 1,
+                "assistants": 1,
+                "ai_connections": 0,
+                "ai_provider_keys": 2,
+                "service_accounts": 0,
+                "service_accounts_kept": 1,
+                "invitations": 0
+              }
+            }
+          ],
+          "signed_out_everywhere_at": null
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "a count null",
+      "value": {
+        "v": 1,
+        "type": "person_settings",
+        "app": "wappie",
+        "producer": "wappie",
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "state_seq": 1791892800000,
+        "measured_at": "2026-10-13T12:00:00Z",
+        "truncated": false,
+        "accepts": [
+          "person.sign_out_everywhere",
+          "person.notices_dismiss"
+        ],
+        "data": {
+          "notices": [
+            {
+              "id": "4821",
+              "code": "credentials_revoked",
+              "workspace_id": null,
+              "item": null,
+              "at": "2026-10-13T11:00:00Z",
+              "version": 1,
+              "label": null,
+              "hint": null,
+              "params": {
+                "recovered_at": "2026-10-13T10:59:53Z",
+                "sessions": 2,
+                "api_keys": 1,
+                "assistants": 1,
+                "ai_connections": null,
+                "ai_provider_keys": 2,
+                "service_accounts": 0,
+                "service_accounts_kept": 1,
+                "invitations": 0
+              }
+            }
+          ],
+          "signed_out_everywhere_at": null
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "a count missing",
+      "value": {
+        "v": 1,
+        "type": "person_settings",
+        "app": "wappie",
+        "producer": "wappie",
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "state_seq": 1791892800000,
+        "measured_at": "2026-10-13T12:00:00Z",
+        "truncated": false,
+        "accepts": [
+          "person.sign_out_everywhere",
+          "person.notices_dismiss"
+        ],
+        "data": {
+          "notices": [
+            {
+              "id": "4821",
+              "code": "credentials_revoked",
+              "workspace_id": null,
+              "item": null,
+              "at": "2026-10-13T11:00:00Z",
+              "version": 1,
+              "label": null,
+              "hint": null,
+              "params": {
+                "recovered_at": "2026-10-13T10:59:53Z",
+                "sessions": 2,
+                "api_keys": 1,
+                "assistants": 1,
+                "ai_provider_keys": 2,
+                "service_accounts": 0,
+                "service_accounts_kept": 1,
+                "invitations": 0
+              }
+            }
+          ],
+          "signed_out_everywhere_at": null
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "a member more",
+      "value": {
+        "v": 1,
+        "type": "person_settings",
+        "app": "wappie",
+        "producer": "wappie",
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "state_seq": 1791892800000,
+        "measured_at": "2026-10-13T12:00:00Z",
+        "truncated": false,
+        "accepts": [
+          "person.sign_out_everywhere",
+          "person.notices_dismiss"
+        ],
+        "data": {
+          "notices": [
+            {
+              "id": "4821",
+              "code": "credentials_revoked",
+              "workspace_id": null,
+              "item": null,
+              "at": "2026-10-13T11:00:00Z",
+              "version": 1,
+              "label": null,
+              "hint": null,
+              "params": {
+                "recovered_at": "2026-10-13T10:59:53Z",
+                "sessions": 2,
+                "actor": null,
+                "api_keys": 1,
+                "assistants": 1,
+                "ai_connections": 0,
+                "ai_provider_keys": 2,
+                "service_accounts": 0,
+                "service_accounts_kept": 1,
+                "invitations": 0
+              }
+            }
+          ],
+          "signed_out_everywhere_at": null
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "a count written Sessions",
+      "value": {
+        "v": 1,
+        "type": "person_settings",
+        "app": "wappie",
+        "producer": "wappie",
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "state_seq": 1791892800000,
+        "measured_at": "2026-10-13T12:00:00Z",
+        "truncated": false,
+        "accepts": [
+          "person.sign_out_everywhere",
+          "person.notices_dismiss"
+        ],
+        "data": {
+          "notices": [
+            {
+              "id": "4821",
+              "code": "credentials_revoked",
+              "workspace_id": null,
+              "item": null,
+              "at": "2026-10-13T11:00:00Z",
+              "version": 1,
+              "label": null,
+              "hint": null,
+              "params": {
+                "recovered_at": "2026-10-13T10:59:53Z",
+                "Sessions": 2,
+                "api_keys": 1,
+                "assistants": 1,
+                "ai_connections": 0,
+                "ai_provider_keys": 2,
+                "service_accounts": 0,
+                "service_accounts_kept": 1,
+                "invitations": 0
+              }
+            }
+          ],
+          "signed_out_everywhere_at": null
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "no recovered_at",
+      "value": {
+        "v": 1,
+        "type": "person_settings",
+        "app": "wappie",
+        "producer": "wappie",
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "state_seq": 1791892800000,
+        "measured_at": "2026-10-13T12:00:00Z",
+        "truncated": false,
+        "accepts": [
+          "person.sign_out_everywhere",
+          "person.notices_dismiss"
+        ],
+        "data": {
+          "notices": [
+            {
+              "id": "4821",
+              "code": "credentials_revoked",
+              "workspace_id": null,
+              "item": null,
+              "at": "2026-10-13T11:00:00Z",
+              "version": 1,
+              "label": null,
+              "hint": null,
+              "params": {
+                "at": "2026-10-13T10:59:53Z",
+                "sessions": 2,
+                "api_keys": 1,
+                "assistants": 1,
+                "ai_connections": 0,
+                "ai_provider_keys": 2,
+                "service_accounts": 0,
+                "service_accounts_kept": 1,
+                "invitations": 0
+              }
+            }
+          ],
+          "signed_out_everywhere_at": null
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "recovered_at null",
+      "value": {
+        "v": 1,
+        "type": "person_settings",
+        "app": "wappie",
+        "producer": "wappie",
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "state_seq": 1791892800000,
+        "measured_at": "2026-10-13T12:00:00Z",
+        "truncated": false,
+        "accepts": [
+          "person.sign_out_everywhere",
+          "person.notices_dismiss"
+        ],
+        "data": {
+          "notices": [
+            {
+              "id": "4821",
+              "code": "credentials_revoked",
+              "workspace_id": null,
+              "item": null,
+              "at": "2026-10-13T11:00:00Z",
+              "version": 1,
+              "label": null,
+              "hint": null,
+              "params": {
+                "recovered_at": null,
+                "sessions": 2,
+                "api_keys": 1,
+                "assistants": 1,
+                "ai_connections": 0,
+                "ai_provider_keys": 2,
+                "service_accounts": 0,
+                "service_accounts_kept": 1,
+                "invitations": 0
+              }
+            }
+          ],
+          "signed_out_everywhere_at": null
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "another code's params",
+      "value": {
+        "v": 1,
+        "type": "person_settings",
+        "app": "wappie",
+        "producer": "wappie",
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "state_seq": 1791892800000,
+        "measured_at": "2026-10-13T12:00:00Z",
+        "truncated": false,
+        "accepts": [
+          "person.sign_out_everywhere",
+          "person.notices_dismiss"
+        ],
+        "data": {
+          "notices": [
+            {
+              "id": "4821",
+              "code": "credentials_revoked",
+              "workspace_id": null,
+              "item": null,
+              "at": "2026-10-13T11:00:00Z",
+              "version": 1,
+              "label": null,
+              "hint": null,
+              "params": {
+                "actor": null
+              }
+            }
+          ],
+          "signed_out_everywhere_at": null
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "in a workspace",
+      "value": {
+        "v": 1,
+        "type": "person_settings",
+        "app": "wappie",
+        "producer": "wappie",
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "state_seq": 1791892800000,
+        "measured_at": "2026-10-13T12:00:00Z",
+        "truncated": false,
+        "accepts": [
+          "person.sign_out_everywhere",
+          "person.notices_dismiss"
+        ],
+        "data": {
+          "notices": [
+            {
+              "id": "4821",
+              "code": "credentials_revoked",
+              "workspace_id": "01a034b7-d09c-7121-b7f8-41f210a9244a",
+              "item": null,
+              "at": "2026-10-13T11:00:00Z",
+              "version": 1,
+              "label": null,
+              "hint": null,
+              "params": {
+                "recovered_at": "2026-10-13T10:59:53Z",
+                "sessions": 2,
+                "api_keys": 1,
+                "assistants": 1,
+                "ai_connections": 0,
+                "ai_provider_keys": 2,
+                "service_accounts": 0,
+                "service_accounts_kept": 1,
+                "invitations": 0
+              }
+            }
+          ],
+          "signed_out_everywhere_at": null
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "about an item",
+      "value": {
+        "v": 1,
+        "type": "person_settings",
+        "app": "wappie",
+        "producer": "wappie",
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "state_seq": 1791892800000,
+        "measured_at": "2026-10-13T12:00:00Z",
+        "truncated": false,
+        "accepts": [
+          "person.sign_out_everywhere",
+          "person.notices_dismiss"
+        ],
+        "data": {
+          "notices": [
+            {
+              "id": "4821",
+              "code": "credentials_revoked",
+              "workspace_id": null,
+              "item": "0199e000-0000-7000-8000-000000000004",
+              "at": "2026-10-13T11:00:00Z",
+              "version": 1,
+              "label": null,
+              "hint": null,
+              "params": {
+                "recovered_at": "2026-10-13T10:59:53Z",
+                "sessions": 2,
+                "api_keys": 1,
+                "assistants": 1,
+                "ai_connections": 0,
+                "ai_provider_keys": 2,
+                "service_accounts": 0,
+                "service_accounts_kept": 1,
+                "invitations": 0
+              }
+            }
+          ],
+          "signed_out_everywhere_at": null
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "with a label",
+      "value": {
+        "v": 1,
+        "type": "person_settings",
+        "app": "wappie",
+        "producer": "wappie",
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "state_seq": 1791892800000,
+        "measured_at": "2026-10-13T12:00:00Z",
+        "truncated": false,
+        "accepts": [
+          "person.sign_out_everywhere",
+          "person.notices_dismiss"
+        ],
+        "data": {
+          "notices": [
+            {
+              "id": "4821",
+              "code": "credentials_revoked",
+              "workspace_id": null,
+              "item": null,
+              "at": "2026-10-13T11:00:00Z",
+              "version": 1,
+              "label": "Vendas",
+              "hint": null,
+              "params": {
+                "recovered_at": "2026-10-13T10:59:53Z",
+                "sessions": 2,
+                "api_keys": 1,
+                "assistants": 1,
+                "ai_connections": 0,
+                "ai_provider_keys": 2,
+                "service_accounts": 0,
+                "service_accounts_kept": 1,
+                "invitations": 0
+              }
+            }
+          ],
+          "signed_out_everywhere_at": null
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "with a hint",
+      "value": {
+        "v": 1,
+        "type": "person_settings",
+        "app": "wappie",
+        "producer": "wappie",
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "state_seq": 1791892800000,
+        "measured_at": "2026-10-13T12:00:00Z",
+        "truncated": false,
+        "accepts": [
+          "person.sign_out_everywhere",
+          "person.notices_dismiss"
+        ],
+        "data": {
+          "notices": [
+            {
+              "id": "4821",
+              "code": "credentials_revoked",
+              "workspace_id": null,
+              "item": null,
+              "at": "2026-10-13T11:00:00Z",
+              "version": 1,
+              "label": null,
+              "hint": "…5678",
+              "params": {
+                "recovered_at": "2026-10-13T10:59:53Z",
+                "sessions": 2,
+                "api_keys": 1,
+                "assistants": 1,
+                "ai_connections": 0,
+                "ai_provider_keys": 2,
+                "service_accounts": 0,
+                "service_accounts_kept": 1,
+                "invitations": 0
+              }
+            }
+          ],
+          "signed_out_everywhere_at": null
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "version 0",
+      "value": {
+        "v": 1,
+        "type": "person_settings",
+        "app": "wappie",
+        "producer": "wappie",
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "state_seq": 1791892800000,
+        "measured_at": "2026-10-13T12:00:00Z",
+        "truncated": false,
+        "accepts": [
+          "person.sign_out_everywhere",
+          "person.notices_dismiss"
+        ],
+        "data": {
+          "notices": [
+            {
+              "id": "4821",
+              "code": "credentials_revoked",
+              "workspace_id": null,
+              "item": null,
+              "at": "2026-10-13T11:00:00Z",
+              "version": 0,
+              "label": null,
+              "hint": null,
+              "params": {
+                "recovered_at": "2026-10-13T10:59:53Z",
+                "sessions": 2,
+                "api_keys": 1,
+                "assistants": 1,
+                "ai_connections": 0,
+                "ai_provider_keys": 2,
+                "service_accounts": 0,
+                "service_accounts_kept": 1,
+                "invitations": 0
+              }
+            }
+          ],
+          "signed_out_everywhere_at": null
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "Wappie's code on Mailie",
+      "value": {
+        "v": 1,
+        "type": "person_settings",
+        "app": "mailie",
+        "producer": "mailie",
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "state_seq": 1791892800000,
+        "measured_at": "2026-10-13T12:00:00Z",
+        "truncated": false,
+        "accepts": [
+          "consent.agree",
+          "consent.withdraw",
+          "person.sign_out_everywhere",
+          "person.notices_dismiss"
+        ],
+        "data": {
+          "consents": [
+            {
+              "consent": "sync",
+              "state": "on",
+              "revision": "2026-10-sync-3",
+              "agreed_at": "2026-10-12T12:00:00Z",
+              "withdrawn_at": null
+            },
+            {
+              "consent": "actions",
+              "state": "old_text",
+              "revision": "2026-10-actions-1",
+              "agreed_at": "2026-10-11T12:00:00Z",
+              "withdrawn_at": null
+            },
+            {
+              "consent": "send",
+              "state": "off",
+              "revision": null,
+              "agreed_at": null,
+              "withdrawn_at": "2026-10-13T11:00:00Z"
+            }
+          ],
+          "texts": {
+            "sync": "2026-10-sync-3",
+            "actions": "2026-10-actions-2",
+            "send": "2026-10-send-1",
+            "keys": "2026-10-api-keys-2"
+          },
+          "enrolled": true,
+          "notices": [
+            {
+              "id": "4821",
+              "code": "credentials_revoked",
+              "workspace_id": "01a034b7-d09c-7121-b7f8-41f210a9244a",
+              "item": "acc_7f3a",
+              "at": "2026-10-13T11:00:00Z",
+              "version": 1,
+              "label": null,
+              "hint": null,
+              "params": {
+                "recovered_at": "2026-10-13T10:59:53Z",
+                "sessions": 2,
+                "api_keys": 1,
+                "assistants": 1,
+                "ai_connections": 0,
+                "ai_provider_keys": 2,
+                "service_accounts": 0,
+                "service_accounts_kept": 1,
+                "invitations": 0
+              }
+            }
+          ],
+          "signed_out_everywhere_at": null
+        }
+      },
+      "valid": false
+    }
+  ]
+}

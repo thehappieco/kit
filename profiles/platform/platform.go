@@ -13,8 +13,14 @@
 // a passkey's PRF output gives (PasskeyWrapKey) and the kind-3 root wrap
 // under it (NewPasskeyWrap, OpenPasskeyWrap), and the allowlist of WebAuthn
 // client extension results the id. server applies (CheckClientExtensions).
-// The WebAuthn ceremony itself stays in the platform. The product
-// contract's signature (section 11.17) is named here as the profile names
+// The WebAuthn ceremony itself stays in the platform. Part 4 covers the
+// address book (section 11.21): the book's one key and those derived from
+// it (BookKey, BookFeedKey, BookRecordsKey, BookRefKey, BookTagKey), the
+// grant that gives an app the key (SealBookGrant, OpenBookGrant), the answer
+// to its feeder's challenge (FeedAccept, CheckFeedAccept), the snapshots
+// (SealSnapshot, CheckSnapshot, OpenSnapshot) and records (SealBookRecord,
+// OpenBookRecord), their plaintext, and a contact's ref between the apps
+// (BookRef). The product contract's signature (section 11.17) is named here as the profile names
 // every other value (ContractHMAC, ContractToPlatform, ContractToApp,
 // ContractSecretLen, CheckContractSecrets, SignAnswer, VerifyAnswer); it is
 // package contract's, which also holds the contract's wire, its label mask
@@ -54,6 +60,9 @@
 //     authorization and token endpoints;
 //   - PRFSalt, for the WebAuthn options it sends, and CheckClientExtensions,
 //     on every credential it receives, before any WebAuthn library reads it;
+//   - nothing of the address book, whose keys and seals it stores or passes
+//     on and can never open; the feeder's server, not the platform's, runs
+//     CheckFeedAccept and SealSnapshot;
 //   - on the contract socket, ContractHMAC, CheckContractSecrets and
 //     SignAnswer. An app's server signs its requests with ContractHMAC and
 //     checks every answer with VerifyAnswer.
@@ -71,7 +80,8 @@
 // Taken from the platform's internal/crypto/idcrypto at commits 5e66d84
 // (part 1), 4476bf4 (part 2) and b5d9f69 (part 3), which was written to move
 // here; the names and signatures are idcrypto's, except that the product
-// registry and the sign-up and recovery helpers stay in the platform.
+// registry and the sign-up and recovery helpers stay in the platform. Part 4
+// was written here, from the platform's docs/protocol/address-book-v1.md.
 package platform
 
 import (

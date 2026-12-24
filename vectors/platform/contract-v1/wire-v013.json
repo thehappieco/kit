@@ -244,7 +244,7 @@
             {
               "id": "810",
               "code": "number_deleted",
-              "workspace_id": "01a034b7-d09c-7121-b7f8-41f210a9244a",
+              "workspace_id": "0199c000-0000-7000-8000-00000000beef",
               "item": "0199e000-0000-7000-8000-000000000004",
               "at": "2026-10-13T11:00:00Z",
               "version": 1,
@@ -823,7 +823,7 @@
             {
               "id": "4821",
               "code": "credentials_revoked",
-              "workspace_id": "01a034b7-d09c-7121-b7f8-41f210a9244a",
+              "workspace_id": "0199c000-0000-7000-8000-00000000beef",
               "item": null,
               "at": "2026-10-13T11:00:00Z",
               "version": 1,
@@ -1075,7 +1075,7 @@
             {
               "id": "4821",
               "code": "credentials_revoked",
-              "workspace_id": "01a034b7-d09c-7121-b7f8-41f210a9244a",
+              "workspace_id": "0199c000-0000-7000-8000-00000000beef",
               "item": "acc_7f3a",
               "at": "2026-10-13T11:00:00Z",
               "version": 1,

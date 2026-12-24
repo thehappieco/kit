@@ -16,6 +16,9 @@ import (
 	"github.com/thehappieco/kit/contract"
 )
 
+// v013Team is the made-up team of this file.
+const v013Team = "0199c000-0000-7000-8000-00000000beef"
+
 // WireV013 is wire-v013.json.
 type WireV013 struct {
 	Format      string     `json:"format"`
@@ -59,6 +62,7 @@ func wireV013() (any, error) {
 		p.RecoveredAt = at(-2 * time.Hour)
 		return func(n *contract.Notice) { n.Params = mustRaw(p) }
 	}
+	inTeam := func(n contract.Notice) contract.Notice { n.WorkspaceID = ptr(v013Team); return n }
 	const most = contract.MaxNoticeCount
 	for _, c := range []struct {
 		name  string
@@ -71,7 +75,7 @@ func wireV013() (any, error) {
 		{"every count at its most", with(counts(contract.CredentialsRevokedParams{Sessions: most, APIKeys: most, Assistants: most, AIConnections: most,
 			AIProviderKeys: most, ServiceAccounts: most, ServiceAccountsKept: most, Invitations: most})), true},
 		{"one invitation alone", with(counts(contract.CredentialsRevokedParams{Invitations: 1})), true},
-		{"beside a notice of a number", doc("wappie", wappieNotice(contract.NoticeNumberDeleted, 0), notice(nil)), true},
+		{"beside a notice of a number", doc("wappie", inTeam(wappieNotice(contract.NoticeNumberDeleted, 0)), notice(nil)), true},
 		{"nothing ended: every count zero", with(counts(contract.CredentialsRevokedParams{})), false},
 		{"a count over its most", with(counts(contract.CredentialsRevokedParams{Sessions: most + 1})), false},
 		{"a negative count", with(params(`"sessions":2`, `"sessions":-2`)), false},
@@ -86,12 +90,12 @@ func wireV013() (any, error) {
 			n.Params = json.RawMessage(`{"recovered_at":null` + string(n.Params[strings.Index(string(n.Params), `,"sessions"`):]))
 		}), false},
 		{"another code's params", with(func(n *contract.Notice) { n.Params = mustRaw(contract.NumberMovedOutParams{}) }), false},
-		{"in a workspace", with(func(n *contract.Notice) { n.WorkspaceID = ptr(vecTeam) }), false},
+		{"in a workspace", with(func(n *contract.Notice) { n.WorkspaceID = ptr(v013Team) }), false},
 		{"about an item", with(func(n *contract.Notice) { n.Item = ptr(vecNumber) }), false},
 		{"with a label", with(func(n *contract.Notice) { n.Label = ptr("Vendas") }), false},
 		{"with a hint", with(func(n *contract.Notice) { n.Hint = ptr("…5678") }), false},
 		{"version 0", with(func(n *contract.Notice) { n.Version = 0 }), false},
-		{"Wappie's code on Mailie", doc("mailie", notice(func(n *contract.Notice) { n.WorkspaceID, n.Item = ptr(vecTeam), ptr(vecMailbox) })), false},
+		{"Wappie's code on Mailie", doc("mailie", notice(func(n *contract.Notice) { n.WorkspaceID, n.Item = ptr(v013Team), ptr(vecMailbox) })), false},
 	} {
 		if personValid(c.raw) != c.valid {
 			return nil, fmt.Errorf("person %q: valid is not %v", c.name, c.valid)

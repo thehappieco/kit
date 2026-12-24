@@ -899,7 +899,7 @@ func TestPlatformContractVectorFiles(t *testing.T) {
 		{"wire-address-book.json", "wire-address-book", "kit v0.13.0", true, "eca2ae95c3393518fd687b5482579129d4b6fcdba90da8d9b6d6ae91edafedb7",
 			"answers 31 (11 valid), documents 18 (9 valid), bodies 44 (12 valid)"},
 		// and Wappie's notice that rides its release.
-		{"wire-v013.json", "wire-v013", "kit v0.13.0", false, "93a42bd22685e22da2d2ca38237023ce4459447ec65155bc9f963fa3f883d472",
+		{"wire-v013.json", "wire-v013", "kit v0.13.0", false, "b4e35692fc59db748970ab5655462901c15196ed5b3d64d95257100b95bc3317",
 			"persons 24 (6 valid)"},
 	}
 	entries, err := fs.ReadDir(vectors.FS, "platform/contract-v1")

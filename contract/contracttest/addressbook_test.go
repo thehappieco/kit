@@ -388,11 +388,16 @@ func TestARecordsVersionsGoOneByOne(t *testing.T) {
 		t.Fatalf("%d records, %v", len(page.Records), err)
 	}
 
-	refusedWith(t, "a deletion of a version not seen", s.wappie.DeleteBookRecord(t.Context(), anaSub, recordA, 1), contract.CodeConflict)
-	if err := s.wappie.DeleteBookRecord(t.Context(), anaSub, recordA, 2); err != nil {
+	// Another book is a conflict whether the record is there or not: a
+	// not_found would say the deletion was done.
+	for _, id := range []string{recordA, "01a3c0e0-0200-7aaa-8bbb-0c0d0e0f1099"} {
+		refusedWith(t, "a deletion in another book", s.wappie.DeleteBookRecord(t.Context(), anaSub, id, contract.BookRecordDelete{BookID: bookTwo, Version: 2}), contract.CodeConflict)
+	}
+	refusedWith(t, "a deletion of a version not seen", s.wappie.DeleteBookRecord(t.Context(), anaSub, recordA, contract.BookRecordDelete{BookID: bookID, Version: 1}), contract.CodeConflict)
+	if err := s.wappie.DeleteBookRecord(t.Context(), anaSub, recordA, contract.BookRecordDelete{BookID: bookID, Version: 2}); err != nil {
 		t.Fatal(err)
 	}
-	refusedWith(t, "a deletion twice", s.wappie.DeleteBookRecord(t.Context(), anaSub, recordA, 2), contract.CodeNotFound)
+	refusedWith(t, "a deletion twice", s.wappie.DeleteBookRecord(t.Context(), anaSub, recordA, contract.BookRecordDelete{BookID: bookID, Version: 2}), contract.CodeNotFound)
 	// The switch goes off in the console.
 	if err := s.p.SwitchBookSourceOff(anaSub, src); err != nil {
 		t.Fatal(err)
@@ -425,7 +430,7 @@ func TestAStoppedAppReadsAndWritesNothing(t *testing.T) {
 	_, err = s.wappie.BookRecords(t.Context(), anaSub, contract.FirstBookRecord)
 	refusedWith(t, "the records", err, contract.CodeNotFound)
 	refusedWith(t, "a write", s.write(t, s.wappie, recordB, 1, platform.BookRecord{App: "wappie", Kind: "cards"}), contract.CodeNotFound)
-	refusedWith(t, "a deletion", s.wappie.DeleteBookRecord(t.Context(), anaSub, recordA, 1), contract.CodeNotFound)
+	refusedWith(t, "a deletion", s.wappie.DeleteBookRecord(t.Context(), anaSub, recordA, contract.BookRecordDelete{BookID: bookID, Version: 1}), contract.CodeNotFound)
 
 	// Allowed again, by another grant; Mailie stopped, its sources go and
 	// the person's own cards stay.
@@ -626,14 +631,19 @@ func TestTheClientSendsNoAddressBookCallThatCannotHold(t *testing.T) {
 		},
 		"a from that is a UUIDv4":      func() error { _, err := c.BookRecords(ctx, anaSub, grantW); return err },
 		"a record id that is a UUIDv4": func() error { return c.PutBookRecord(ctx, anaSub, grantW, write) },
-		"a version of 0":               func() error { return c.DeleteBookRecord(ctx, anaSub, recordA, 0) },
+		"a deletion in no book": func() error {
+			return c.DeleteBookRecord(ctx, anaSub, recordA, contract.BookRecordDelete{Version: 1})
+		},
+		"a version of 0": func() error {
+			return c.DeleteBookRecord(ctx, anaSub, recordA, contract.BookRecordDelete{BookID: bookID, Version: 0})
+		},
 	} {
 		if err := call(); !errors.Is(err, contract.ErrInvalid) || errors.Is(err, contract.ErrUnverified) {
 			t.Errorf("%s: %v", what, err)
 		}
 	}
 	// What fails in the transport names the route, never an id.
-	err := c.DeleteBookRecord(ctx, anaSub, recordA, 1)
+	err := c.DeleteBookRecord(ctx, anaSub, recordA, contract.BookRecordDelete{BookID: bookID, Version: 1})
 	if err == nil || !strings.Contains(err.Error(), "/contract/v1/accounts/{id}/address-book/records/{id}/delete") || strings.Contains(err.Error(), recordA) {
 		t.Errorf("%v", err)
 	}

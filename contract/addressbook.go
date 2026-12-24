@@ -470,15 +470,21 @@ func (w BookRecordWrite) Validate() error {
 	return nil
 }
 
-// BookRecordDelete deletes a record: POST .../records/{id}/delete. Version is
-// the one the person saw: another is a signed conflict.
+// BookRecordDelete deletes a record: POST .../records/{id}/delete.
 type BookRecordDelete struct {
+	// BookID is the book the record was read from. Another one is a signed
+	// conflict, never the not_found of a record already gone.
+	BookID string `json:"book_id"`
+	// Version is the one the person saw: another is a signed conflict.
 	Version int64 `json:"version"`
 }
 
-// Validate checks the version.
+// Validate checks every member.
 func (d BookRecordDelete) Validate() error {
-	if !validBookNumber(d.Version) {
+	switch {
+	case !ValidBookID(d.BookID):
+		return invalid("book_id")
+	case !validBookNumber(d.Version):
 		return invalid("version")
 	}
 	return nil

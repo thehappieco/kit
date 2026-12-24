@@ -896,8 +896,8 @@ func TestPlatformContractVectorFiles(t *testing.T) {
 			"snapshots 15 (6 valid), sections 15 (5 valid), results 8 (4 valid)"},
 		// Kit v0.13.0's, from the platform's build plan of the address book
 		// (section 2) at 42a1de4a.
-		{"wire-address-book.json", "wire-address-book", "kit v0.13.0", true, "b535eb6720c1e514093dad5828581c1cddf72f0656e4ab5396fee3bee53d66b0",
-			"answers 31 (11 valid), documents 18 (9 valid), bodies 41 (12 valid)"},
+		{"wire-address-book.json", "wire-address-book", "kit v0.13.0", true, "eca2ae95c3393518fd687b5482579129d4b6fcdba90da8d9b6d6ae91edafedb7",
+			"answers 31 (11 valid), documents 18 (9 valid), bodies 44 (12 valid)"},
 		// and Wappie's notice that rides its release.
 		{"wire-v013.json", "wire-v013", "kit v0.13.0", false, "93a42bd22685e22da2d2ca38237023ce4459447ec65155bc9f963fa3f883d472",
 			"persons 24 (6 valid)"},

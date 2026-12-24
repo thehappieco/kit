@@ -154,6 +154,7 @@ func wireAddressBook() (any, error) {
 	source := mustRaw(contract.BookSourceRequest{BookID: vecBook, ItemID: vecMailbox, Provider: contract.BookProviderGoogle})
 	commit := mustRaw(contract.BookCommit{Hashes: []contract.Base64URL{hash, fillBytes(32, 10)}, Tag: tag})
 	reconcile := mustRaw(contract.BookReconcile{BookID: vecBook, Sources: []string{vecSourceB, vecSourceA}})
+	gone := mustRaw(contract.BookRecordDelete{BookID: vecBook, Version: 3})
 	link := contract.BookRecordWrite{BookID: vecBook, Version: 3, Sources: []string{vecSourceA, vecSourceB}, Record: record}
 	write := mustRaw(link)
 	own := link
@@ -210,8 +211,11 @@ func wireAddressBook() (any, error) {
 		{"a record of a chunk's length", "record", mustRaw(contract.BookRecordWrite{BookID: vecBook, Version: 1, Sources: []string{}, Record: chunk}), false},
 		{"a book_id that is a UUIDv4", "record", edit(write, vecBook, vecGrant), false},
 
-		{"the version the person saw", "record-delete", json.RawMessage(`{"version":3}`), true},
-		{"no version", "record-delete", json.RawMessage(`{}`), false},
+		{"the version the person saw", "record-delete", gone, true},
+		{"no version", "record-delete", edit(gone, `,"version":3`, ``), false},
+		{"no book_id", "record-delete", edit(gone, `"book_id":"`+vecBook+`",`, ``), false},
+		{"a book_id that is a UUIDv4", "record-delete", edit(gone, vecBook, vecGrant), false},
+		{"a version of 0", "record-delete", edit(gone, `"version":3`, `"version":0`), false},
 	} {
 		if got := bookBodyValid(c.of, c.raw); got != c.valid {
 			return nil, fmt.Errorf("contractvec: %s body %q is valid %v, the spec asks %v", c.of, c.name, got, c.valid)

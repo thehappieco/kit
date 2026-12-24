@@ -238,17 +238,16 @@ func (c *Client) PutBookRecord(ctx context.Context, sub, recordID string, w Book
 	return c.taken(ctx, http.MethodPut, path, w, "the record")
 }
 
-// DeleteBookRecord deletes a record whose version is still the one the person
-// saw, else a conflict: POST .../records/{id}/delete. One already gone is
-// not_found, which the app takes as done.
-func (c *Client) DeleteBookRecord(ctx context.Context, sub, recordID string, version int64) error {
+// DeleteBookRecord deletes a record of the book d names, whose version is
+// still the one the person saw, else a conflict: POST .../records/{id}/delete.
+// One already gone is not_found, which the app takes as done.
+func (c *Client) DeleteBookRecord(ctx context.Context, sub, recordID string, d BookRecordDelete) error {
 	path, err := recordPath(sub, recordID)
 	if err != nil {
 		return err
 	}
-	body := BookRecordDelete{Version: version}
-	if err := body.Validate(); err != nil {
+	if err := d.Validate(); err != nil {
 		return err
 	}
-	return c.taken(ctx, http.MethodPost, path+"/delete", body, "the deletion")
+	return c.taken(ctx, http.MethodPost, path+"/delete", d, "the deletion")
 }

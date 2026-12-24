@@ -889,6 +889,7 @@
       "name": "record-delete: the version the person saw",
       "of": "record-delete",
       "value": {
+        "book_id": "01a3c0de-5a00-7b0c-8a11-5f0e2d9c4b71",
         "version": 3
       },
       "valid": true
@@ -896,7 +897,35 @@
     {
       "name": "record-delete: no version",
       "of": "record-delete",
-      "value": {},
+      "value": {
+        "book_id": "01a3c0de-5a00-7b0c-8a11-5f0e2d9c4b71"
+      },
+      "valid": false
+    },
+    {
+      "name": "record-delete: no book_id",
+      "of": "record-delete",
+      "value": {
+        "version": 3
+      },
+      "valid": false
+    },
+    {
+      "name": "record-delete: a book_id that is a UUIDv4",
+      "of": "record-delete",
+      "value": {
+        "book_id": "6a1f0d52-3c7e-4b19-9d20-77e1c4a05b83",
+        "version": 3
+      },
+      "valid": false
+    },
+    {
+      "name": "record-delete: a version of 0",
+      "of": "record-delete",
+      "value": {
+        "book_id": "01a3c0de-5a00-7b0c-8a11-5f0e2d9c4b71",
+        "version": 0
+      },
       "valid": false
     }
   ],

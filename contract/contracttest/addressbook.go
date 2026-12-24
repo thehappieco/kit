@@ -674,6 +674,9 @@ func (p *Platform) putBookRecord(rq *request) answer {
 func (p *Platform) deleteBookRecord(rq *request) answer {
 	var d contract.BookRecordDelete
 	return p.inBook(rq, anyAllowed, &d, func(c *bookCall) answer {
+		if d.BookID != c.book.id {
+			return refusal(contract.CodeConflict, "another book")
+		}
 		held, ok := c.book.records[c.ids[0]]
 		if !ok {
 			return bookNotFound

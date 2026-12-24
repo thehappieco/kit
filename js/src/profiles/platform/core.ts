@@ -118,6 +118,20 @@ export {
   type BookGrantBinding,
   type BookKey,
 } from '../../internal/platform/addressbook.js'
+export {
+  bookNamesAgree,
+  matchBook,
+  MAX_SUGGESTED_PEOPLE,
+  otherNinthDigitForm,
+  type BookJoin,
+  type BookMatch,
+  type BookPerson,
+  type BookSuggestion,
+  type JoinReason,
+  type OpenBook,
+  type SharedContact,
+  type SuggestionReason,
+} from '../../internal/platform/addressbookmatch.js'
 export { normalizeBookEmail, normalizeBookPhone } from '../../internal/platform/addressbooknorm.js'
 export { bookRecordSources, isSelfLink, uniqueBookCards } from '../../internal/platform/addressbookread.js'
 export {

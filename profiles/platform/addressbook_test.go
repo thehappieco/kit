@@ -48,8 +48,10 @@ func TestTheKitWritesTheAddressBookVectorsAgain(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(entries) != len(files) {
-		t.Errorf("%s holds %d files, the generator writes %d", bookVectorDir, len(entries), len(files))
+	// matching.json is written by hand: the matching runs in the page alone
+	// (js/test/addressbook-match.spec.ts), so there is no Go to write it.
+	if len(entries) != len(files)+1 {
+		t.Errorf("%s holds %d files, the generator writes %d and one is written by hand", bookVectorDir, len(entries), len(files))
 	}
 	for _, f := range files {
 		have, err := fs.ReadFile(vectors.FS, bookVectorDir+"/"+f.Name)

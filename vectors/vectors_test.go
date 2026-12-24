@@ -405,6 +405,7 @@ func TestAddressBookVectorFiles(t *testing.T) {
 		{"keys.json", "address-book-keys", 63, 52, "c0702165ed970ddb7391abc9b798c4c55fce3a603a4ce122128aed67289c3f0a"},
 		{"contents.json", "address-book-contents", 152, 129, "4eb284801a154a8eab645afdfd3aa5eaad03686939d16f46e807f7f36b665772"},
 		{"reading.json", "address-book-reading", 84, 11, "72c48e9f9c5cfcef8099199cf1c9f2faa3e74f2bd89a817f64d0d377256dbfb7"},
+		{"matching.json", "address-book-matching", 65, 0, "cd82a5e078af81b92a34f4bf314133d449fa9b9e89c34a9afe16cf599a93b5fc"},
 	}
 	entries, err := fs.ReadDir(vectors.FS, "platform/address-book-v1")
 	if err != nil {

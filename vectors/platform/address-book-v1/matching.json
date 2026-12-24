@@ -1,0 +1,4375 @@
+{
+  "format": "thehappie-id/vectors",
+  "version": 1,
+  "kind": "address-book-matching",
+  "cases": [
+    {
+      "name": "one card with a phone and an address connects the two apps",
+      "op": "match",
+      "book": {
+        "sources": [
+          {
+            "id": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "cards": [
+              {
+                "id": "a",
+                "name": "Ana Silva",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+12025550123"
+                  }
+                ],
+                "emails": [
+                  "Ana@Example.com"
+                ],
+                "company": "Acme"
+              }
+            ]
+          }
+        ],
+        "records": [],
+        "numbers": [
+          "+12025550123",
+          "+12025550199"
+        ],
+        "addresses": [
+          "ANA@example.com",
+          "bia@example.com"
+        ]
+      },
+      "people": [
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "a"
+            }
+          ],
+          "numbers": [
+            "+12025550123"
+          ],
+          "addresses": [
+            "ana@example.com"
+          ],
+          "name": "Ana Silva",
+          "company": "Acme",
+          "joins": [
+            {
+              "a": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "a"
+              },
+              "b": {
+                "wa": "+12025550123"
+              },
+              "reason": "phone"
+            },
+            {
+              "a": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "a"
+              },
+              "b": {
+                "mail": "ana@example.com"
+              },
+              "reason": "email"
+            }
+          ]
+        }
+      ],
+      "suggestions": [],
+      "shared": [],
+      "unapplied": []
+    },
+    {
+      "name": "a number and an address no card holds are nobody",
+      "op": "match",
+      "book": {
+        "sources": [
+          {
+            "id": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "cards": [
+              {
+                "id": "a",
+                "name": "Ana Silva",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+12025550199"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              }
+            ]
+          }
+        ],
+        "records": [],
+        "numbers": [
+          "+12025550123"
+        ],
+        "addresses": [
+          "ana@example.com"
+        ]
+      },
+      "people": [
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "a"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Ana Silva",
+          "company": "",
+          "joins": []
+        }
+      ],
+      "suggestions": [],
+      "shared": [],
+      "unapplied": []
+    },
+    {
+      "name": "two sources share a phone and a name",
+      "op": "match",
+      "book": {
+        "sources": [
+          {
+            "id": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "cards": [
+              {
+                "id": "a",
+                "name": "Ana Silva",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+12025550123"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              }
+            ]
+          },
+          {
+            "id": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+            "cards": [
+              {
+                "id": "b",
+                "name": "Ana Silva",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+12025550123"
+                  }
+                ],
+                "emails": [
+                  "ana@example.com"
+                ],
+                "company": ""
+              }
+            ]
+          }
+        ],
+        "records": [],
+        "numbers": [],
+        "addresses": [
+          "ana@example.com"
+        ]
+      },
+      "people": [
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "a"
+            },
+            {
+              "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+              "id": "b"
+            }
+          ],
+          "numbers": [],
+          "addresses": [
+            "ana@example.com"
+          ],
+          "name": "Ana Silva",
+          "company": "",
+          "joins": [
+            {
+              "a": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "a"
+              },
+              "b": {
+                "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+                "id": "b"
+              },
+              "reason": "phone"
+            },
+            {
+              "a": {
+                "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+                "id": "b"
+              },
+              "b": {
+                "mail": "ana@example.com"
+              },
+              "reason": "email"
+            }
+          ]
+        }
+      ],
+      "suggestions": [],
+      "shared": [],
+      "unapplied": []
+    },
+    {
+      "name": "two sources share an address, and one name has the other's given name and surname",
+      "op": "match",
+      "book": {
+        "sources": [
+          {
+            "id": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "cards": [
+              {
+                "id": "a",
+                "name": "Jos\u00e9 da Silva",
+                "given": "",
+                "family": "",
+                "phones": [],
+                "emails": [
+                  "jose@example.com"
+                ],
+                "company": ""
+              }
+            ]
+          },
+          {
+            "id": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+            "cards": [
+              {
+                "id": "b",
+                "name": "JOSE CARLOS SILVA SOUZA",
+                "given": "",
+                "family": "",
+                "phones": [],
+                "emails": [
+                  "Jose@Example.com"
+                ],
+                "company": "Acme"
+              }
+            ]
+          }
+        ],
+        "records": [],
+        "numbers": [],
+        "addresses": []
+      },
+      "people": [
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "a"
+            },
+            {
+              "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+              "id": "b"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Jos\u00e9 da Silva",
+          "company": "Acme",
+          "joins": [
+            {
+              "a": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "a"
+              },
+              "b": {
+                "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+                "id": "b"
+              },
+              "reason": "email"
+            }
+          ]
+        }
+      ],
+      "suggestions": [],
+      "shared": [],
+      "unapplied": []
+    },
+    {
+      "name": "must not join: a family line with one surname",
+      "op": "match",
+      "book": {
+        "sources": [
+          {
+            "id": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "cards": [
+              {
+                "id": "a",
+                "name": "Jo\u00e3o Silva",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+551133334444"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              }
+            ]
+          },
+          {
+            "id": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+            "cards": [
+              {
+                "id": "b",
+                "name": "Maria Silva",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+551133334444"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              }
+            ]
+          }
+        ],
+        "records": [],
+        "numbers": [
+          "+551133334444"
+        ],
+        "addresses": []
+      },
+      "people": [
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "a"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Jo\u00e3o Silva",
+          "company": "",
+          "joins": []
+        },
+        {
+          "cards": [
+            {
+              "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+              "id": "b"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Maria Silva",
+          "company": "",
+          "joins": []
+        }
+      ],
+      "suggestions": [
+        {
+          "a": {
+            "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "id": "a"
+          },
+          "b": {
+            "wa": "+551133334444"
+          },
+          "reason": "several_people"
+        },
+        {
+          "a": {
+            "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+            "id": "b"
+          },
+          "b": {
+            "wa": "+551133334444"
+          },
+          "reason": "several_people"
+        },
+        {
+          "a": {
+            "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "id": "a"
+          },
+          "b": {
+            "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+            "id": "b"
+          },
+          "reason": "shared_phone"
+        }
+      ],
+      "shared": [
+        {
+          "contact": {
+            "wa": "+551133334444"
+          },
+          "people": [
+            0,
+            1
+          ]
+        }
+      ],
+      "unapplied": []
+    },
+    {
+      "name": "must not join: a father and his son on one line",
+      "op": "match",
+      "book": {
+        "sources": [
+          {
+            "id": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "cards": [
+              {
+                "id": "a",
+                "name": "Jo\u00e3o Silva",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+551133334444"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              }
+            ]
+          },
+          {
+            "id": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+            "cards": [
+              {
+                "id": "b",
+                "name": "Jo\u00e3o Silva Filho",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+551133334444"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              }
+            ]
+          }
+        ],
+        "records": [],
+        "numbers": [],
+        "addresses": []
+      },
+      "people": [
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "a"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Jo\u00e3o Silva",
+          "company": "",
+          "joins": []
+        },
+        {
+          "cards": [
+            {
+              "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+              "id": "b"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Jo\u00e3o Silva Filho",
+          "company": "",
+          "joins": []
+        }
+      ],
+      "suggestions": [
+        {
+          "a": {
+            "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "id": "a"
+          },
+          "b": {
+            "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+            "id": "b"
+          },
+          "reason": "shared_phone"
+        }
+      ],
+      "shared": [
+        {
+          "contact": {
+            "wa": "+551133334444"
+          },
+          "people": [
+            0,
+            1
+          ]
+        }
+      ],
+      "unapplied": []
+    },
+    {
+      "name": "must not join: a switchboard",
+      "op": "match",
+      "book": {
+        "sources": [
+          {
+            "id": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "cards": [
+              {
+                "id": "s0",
+                "name": "Ana Lima",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+551133334444"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              },
+              {
+                "id": "s1",
+                "name": "Bia Rocha",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+551133334444"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              },
+              {
+                "id": "s2",
+                "name": "Caio Alves",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+551133334444"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              },
+              {
+                "id": "s3",
+                "name": "Davi Moura",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+551133334444"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              },
+              {
+                "id": "s4",
+                "name": "Eva Pires",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+551133334444"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              }
+            ]
+          }
+        ],
+        "records": [],
+        "numbers": [
+          "+551133334444"
+        ],
+        "addresses": []
+      },
+      "people": [
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "s0"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Ana Lima",
+          "company": "",
+          "joins": []
+        },
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "s1"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Bia Rocha",
+          "company": "",
+          "joins": []
+        },
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "s2"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Caio Alves",
+          "company": "",
+          "joins": []
+        },
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "s3"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Davi Moura",
+          "company": "",
+          "joins": []
+        },
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "s4"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Eva Pires",
+          "company": "",
+          "joins": []
+        }
+      ],
+      "suggestions": [],
+      "shared": [
+        {
+          "contact": {
+            "wa": "+551133334444"
+          },
+          "people": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      ],
+      "unapplied": []
+    },
+    {
+      "name": "must not join: a switchboard, though another source has one of its names",
+      "op": "match",
+      "book": {
+        "sources": [
+          {
+            "id": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "cards": [
+              {
+                "id": "a",
+                "name": "Ana Lima",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+551133334444"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              },
+              {
+                "id": "b",
+                "name": "Bia Rocha",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+551133334444"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              }
+            ]
+          },
+          {
+            "id": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+            "cards": [
+              {
+                "id": "c",
+                "name": "Ana Lima",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+551133334444"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              }
+            ]
+          }
+        ],
+        "records": [],
+        "numbers": [],
+        "addresses": []
+      },
+      "people": [
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "a"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Ana Lima",
+          "company": "",
+          "joins": []
+        },
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "b"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Bia Rocha",
+          "company": "",
+          "joins": []
+        },
+        {
+          "cards": [
+            {
+              "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+              "id": "c"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Ana Lima",
+          "company": "",
+          "joins": []
+        }
+      ],
+      "suggestions": [
+        {
+          "a": {
+            "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "id": "a"
+          },
+          "b": {
+            "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "id": "b"
+          },
+          "reason": "shared_phone"
+        },
+        {
+          "a": {
+            "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "id": "a"
+          },
+          "b": {
+            "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+            "id": "c"
+          },
+          "reason": "several_people"
+        },
+        {
+          "a": {
+            "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "id": "b"
+          },
+          "b": {
+            "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+            "id": "c"
+          },
+          "reason": "shared_phone"
+        }
+      ],
+      "shared": [
+        {
+          "contact": {
+            "wa": "+551133334444"
+          },
+          "people": [
+            0,
+            1,
+            2
+          ]
+        }
+      ],
+      "unapplied": []
+    },
+    {
+      "name": "must not join: a name alone, under one card id in two sources",
+      "op": "match",
+      "book": {
+        "sources": [
+          {
+            "id": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "cards": [
+              {
+                "id": "x",
+                "name": "Ana Silva",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+12025550123"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              }
+            ]
+          },
+          {
+            "id": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+            "cards": [
+              {
+                "id": "x",
+                "name": "ana  silva",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+12025550199"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              }
+            ]
+          }
+        ],
+        "records": [],
+        "numbers": [],
+        "addresses": []
+      },
+      "people": [
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "x"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Ana Silva",
+          "company": "",
+          "joins": []
+        },
+        {
+          "cards": [
+            {
+              "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+              "id": "x"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "ana  silva",
+          "company": "",
+          "joins": []
+        }
+      ],
+      "suggestions": [
+        {
+          "a": {
+            "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "id": "x"
+          },
+          "b": {
+            "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+            "id": "x"
+          },
+          "reason": "name"
+        }
+      ],
+      "shared": [],
+      "unapplied": []
+    },
+    {
+      "name": "must not join: both ninth-digit forms are contacts",
+      "op": "match",
+      "book": {
+        "sources": [
+          {
+            "id": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "cards": [
+              {
+                "id": "a",
+                "name": "Ana Silva",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+5511988887777"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              }
+            ]
+          }
+        ],
+        "records": [],
+        "numbers": [
+          "+551188887777",
+          "+5511988887777"
+        ],
+        "addresses": []
+      },
+      "people": [
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "a"
+            }
+          ],
+          "numbers": [
+            "+5511988887777"
+          ],
+          "addresses": [],
+          "name": "Ana Silva",
+          "company": "",
+          "joins": [
+            {
+              "a": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "a"
+              },
+              "b": {
+                "wa": "+5511988887777"
+              },
+              "reason": "phone"
+            }
+          ]
+        }
+      ],
+      "suggestions": [
+        {
+          "a": {
+            "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "id": "a"
+          },
+          "b": {
+            "wa": "+551188887777"
+          },
+          "reason": "ninth_digit"
+        }
+      ],
+      "shared": [],
+      "unapplied": []
+    },
+    {
+      "name": "must not join: two cards that differ by the ninth digit",
+      "op": "match",
+      "book": {
+        "sources": [
+          {
+            "id": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "cards": [
+              {
+                "id": "a",
+                "name": "Ana Silva",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+5511988887777"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              }
+            ]
+          },
+          {
+            "id": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+            "cards": [
+              {
+                "id": "b",
+                "name": "Ana Silva",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+551188887777"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              }
+            ]
+          }
+        ],
+        "records": [],
+        "numbers": [
+          "+551188887777"
+        ],
+        "addresses": []
+      },
+      "people": [
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "a"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Ana Silva",
+          "company": "",
+          "joins": []
+        },
+        {
+          "cards": [
+            {
+              "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+              "id": "b"
+            }
+          ],
+          "numbers": [
+            "+551188887777"
+          ],
+          "addresses": [],
+          "name": "Ana Silva",
+          "company": "",
+          "joins": [
+            {
+              "a": {
+                "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+                "id": "b"
+              },
+              "b": {
+                "wa": "+551188887777"
+              },
+              "reason": "phone"
+            }
+          ]
+        }
+      ],
+      "suggestions": [
+        {
+          "a": {
+            "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "id": "a"
+          },
+          "b": {
+            "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+            "id": "b"
+          },
+          "reason": "ninth_digit"
+        }
+      ],
+      "shared": [],
+      "unapplied": []
+    },
+    {
+      "name": "a number without the ninth digit its card has",
+      "op": "match",
+      "book": {
+        "sources": [
+          {
+            "id": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "cards": [
+              {
+                "id": "a",
+                "name": "Ana Silva",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+5511988887777"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              }
+            ]
+          }
+        ],
+        "records": [],
+        "numbers": [
+          "+551188887777"
+        ],
+        "addresses": []
+      },
+      "people": [
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "a"
+            }
+          ],
+          "numbers": [
+            "+551188887777"
+          ],
+          "addresses": [],
+          "name": "Ana Silva",
+          "company": "",
+          "joins": [
+            {
+              "a": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "a"
+              },
+              "b": {
+                "wa": "+551188887777"
+              },
+              "reason": "ninth_digit"
+            }
+          ]
+        }
+      ],
+      "suggestions": [],
+      "shared": [],
+      "unapplied": []
+    },
+    {
+      "name": "a number with the ninth digit its card lacks",
+      "op": "match",
+      "book": {
+        "sources": [
+          {
+            "id": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "cards": [
+              {
+                "id": "a",
+                "name": "Ana Silva",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+551188887777"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              }
+            ]
+          }
+        ],
+        "records": [],
+        "numbers": [
+          "+5511988887777"
+        ],
+        "addresses": []
+      },
+      "people": [
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "a"
+            }
+          ],
+          "numbers": [
+            "+5511988887777"
+          ],
+          "addresses": [],
+          "name": "Ana Silva",
+          "company": "",
+          "joins": [
+            {
+              "a": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "a"
+              },
+              "b": {
+                "wa": "+5511988887777"
+              },
+              "reason": "ninth_digit"
+            }
+          ]
+        }
+      ],
+      "suggestions": [],
+      "shared": [],
+      "unapplied": []
+    },
+    {
+      "name": "must not join: a landline and a mobile a 9 apart",
+      "op": "match",
+      "book": {
+        "sources": [
+          {
+            "id": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "cards": [
+              {
+                "id": "a",
+                "name": "Ana Silva",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+5511933334444"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              }
+            ]
+          }
+        ],
+        "records": [],
+        "numbers": [
+          "+551133334444"
+        ],
+        "addresses": []
+      },
+      "people": [
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "a"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Ana Silva",
+          "company": "",
+          "joins": []
+        }
+      ],
+      "suggestions": [],
+      "shared": [],
+      "unapplied": []
+    },
+    {
+      "name": "must not join: a chain of two matches",
+      "op": "match",
+      "book": {
+        "sources": [
+          {
+            "id": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "cards": [
+              {
+                "id": "a",
+                "name": "Ana Silva",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+12025550123"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              }
+            ]
+          },
+          {
+            "id": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+            "cards": [
+              {
+                "id": "b",
+                "name": "Ana Silva",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+12025550123"
+                  }
+                ],
+                "emails": [
+                  "ana@example.com"
+                ],
+                "company": ""
+              }
+            ]
+          },
+          {
+            "id": "d0e1f2a3-b4c5-4d6e-9f70-8192a3b4c5d6",
+            "cards": [
+              {
+                "id": "c",
+                "name": "Ana Silva",
+                "given": "",
+                "family": "",
+                "phones": [],
+                "emails": [
+                  "ana@example.com"
+                ],
+                "company": ""
+              }
+            ]
+          }
+        ],
+        "records": [],
+        "numbers": [],
+        "addresses": []
+      },
+      "people": [
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "a"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Ana Silva",
+          "company": "",
+          "joins": []
+        },
+        {
+          "cards": [
+            {
+              "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+              "id": "b"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Ana Silva",
+          "company": "",
+          "joins": []
+        },
+        {
+          "cards": [
+            {
+              "in": "d0e1f2a3-b4c5-4d6e-9f70-8192a3b4c5d6",
+              "id": "c"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Ana Silva",
+          "company": "",
+          "joins": []
+        }
+      ],
+      "suggestions": [
+        {
+          "a": {
+            "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "id": "a"
+          },
+          "b": {
+            "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+            "id": "b"
+          },
+          "reason": "chain"
+        },
+        {
+          "a": {
+            "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+            "id": "b"
+          },
+          "b": {
+            "in": "d0e1f2a3-b4c5-4d6e-9f70-8192a3b4c5d6",
+            "id": "c"
+          },
+          "reason": "chain"
+        },
+        {
+          "a": {
+            "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "id": "a"
+          },
+          "b": {
+            "in": "d0e1f2a3-b4c5-4d6e-9f70-8192a3b4c5d6",
+            "id": "c"
+          },
+          "reason": "name"
+        }
+      ],
+      "shared": [
+        {
+          "contact": {
+            "wa": "+12025550123"
+          },
+          "people": [
+            0,
+            1
+          ],
+          "name": "Ana Silva"
+        },
+        {
+          "contact": {
+            "mail": "ana@example.com"
+          },
+          "people": [
+            1,
+            2
+          ],
+          "name": "Ana Silva"
+        }
+      ],
+      "unapplied": []
+    },
+    {
+      "name": "three sources that each match the other two",
+      "op": "match",
+      "book": {
+        "sources": [
+          {
+            "id": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "cards": [
+              {
+                "id": "a",
+                "name": "Ana Silva",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+12025550123"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              }
+            ]
+          },
+          {
+            "id": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+            "cards": [
+              {
+                "id": "b",
+                "name": "Ana Silva",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+12025550123"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              }
+            ]
+          },
+          {
+            "id": "d0e1f2a3-b4c5-4d6e-9f70-8192a3b4c5d6",
+            "cards": [
+              {
+                "id": "c",
+                "name": "Ana Silva",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+12025550123"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              }
+            ]
+          }
+        ],
+        "records": [],
+        "numbers": [
+          "+12025550123"
+        ],
+        "addresses": []
+      },
+      "people": [
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "a"
+            },
+            {
+              "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+              "id": "b"
+            },
+            {
+              "in": "d0e1f2a3-b4c5-4d6e-9f70-8192a3b4c5d6",
+              "id": "c"
+            }
+          ],
+          "numbers": [
+            "+12025550123"
+          ],
+          "addresses": [],
+          "name": "Ana Silva",
+          "company": "",
+          "joins": [
+            {
+              "a": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "a"
+              },
+              "b": {
+                "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+                "id": "b"
+              },
+              "reason": "phone"
+            },
+            {
+              "a": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "a"
+              },
+              "b": {
+                "in": "d0e1f2a3-b4c5-4d6e-9f70-8192a3b4c5d6",
+                "id": "c"
+              },
+              "reason": "phone"
+            },
+            {
+              "a": {
+                "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+                "id": "b"
+              },
+              "b": {
+                "in": "d0e1f2a3-b4c5-4d6e-9f70-8192a3b4c5d6",
+                "id": "c"
+              },
+              "reason": "phone"
+            },
+            {
+              "a": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "a"
+              },
+              "b": {
+                "wa": "+12025550123"
+              },
+              "reason": "phone"
+            }
+          ]
+        }
+      ],
+      "suggestions": [],
+      "shared": [],
+      "unapplied": []
+    },
+    {
+      "name": "must not join: a shared address under two names",
+      "op": "match",
+      "book": {
+        "sources": [
+          {
+            "id": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "cards": [
+              {
+                "id": "a",
+                "name": "Ana Lima",
+                "given": "",
+                "family": "",
+                "phones": [],
+                "emails": [
+                  "info@example.com"
+                ],
+                "company": ""
+              }
+            ]
+          },
+          {
+            "id": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+            "cards": [
+              {
+                "id": "b",
+                "name": "Bia Rocha",
+                "given": "",
+                "family": "",
+                "phones": [],
+                "emails": [
+                  "info@example.com"
+                ],
+                "company": ""
+              }
+            ]
+          }
+        ],
+        "records": [],
+        "numbers": [],
+        "addresses": [
+          "info@example.com"
+        ]
+      },
+      "people": [
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "a"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Ana Lima",
+          "company": "",
+          "joins": []
+        },
+        {
+          "cards": [
+            {
+              "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+              "id": "b"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Bia Rocha",
+          "company": "",
+          "joins": []
+        }
+      ],
+      "suggestions": [
+        {
+          "a": {
+            "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "id": "a"
+          },
+          "b": {
+            "mail": "info@example.com"
+          },
+          "reason": "several_people"
+        },
+        {
+          "a": {
+            "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+            "id": "b"
+          },
+          "b": {
+            "mail": "info@example.com"
+          },
+          "reason": "several_people"
+        },
+        {
+          "a": {
+            "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "id": "a"
+          },
+          "b": {
+            "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+            "id": "b"
+          },
+          "reason": "shared_email"
+        }
+      ],
+      "shared": [
+        {
+          "contact": {
+            "mail": "info@example.com"
+          },
+          "people": [
+            0,
+            1
+          ]
+        }
+      ],
+      "unapplied": []
+    },
+    {
+      "name": "must not join: cards without a name",
+      "op": "match",
+      "book": {
+        "sources": [
+          {
+            "id": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "cards": [
+              {
+                "id": "a",
+                "name": "",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+12025550123"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              }
+            ]
+          },
+          {
+            "id": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+            "cards": [
+              {
+                "id": "b",
+                "name": "",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+12025550123"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              }
+            ]
+          }
+        ],
+        "records": [],
+        "numbers": [],
+        "addresses": []
+      },
+      "people": [
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "a"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "",
+          "company": "",
+          "joins": []
+        },
+        {
+          "cards": [
+            {
+              "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+              "id": "b"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "",
+          "company": "",
+          "joins": []
+        }
+      ],
+      "suggestions": [
+        {
+          "a": {
+            "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "id": "a"
+          },
+          "b": {
+            "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+            "id": "b"
+          },
+          "reason": "shared_phone"
+        }
+      ],
+      "shared": [
+        {
+          "contact": {
+            "wa": "+12025550123"
+          },
+          "people": [
+            0,
+            1
+          ]
+        }
+      ],
+      "unapplied": []
+    },
+    {
+      "name": "must not join: raw phones, however alike",
+      "op": "match",
+      "book": {
+        "sources": [
+          {
+            "id": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "cards": [
+              {
+                "id": "a",
+                "name": "Ana Silva",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "raw": "98888-7777"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              }
+            ]
+          },
+          {
+            "id": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+            "cards": [
+              {
+                "id": "b",
+                "name": "Ana Lima",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "raw": "98888-7777"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              }
+            ]
+          }
+        ],
+        "records": [],
+        "numbers": [
+          "+5511988887777"
+        ],
+        "addresses": []
+      },
+      "people": [
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "a"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Ana Silva",
+          "company": "",
+          "joins": []
+        },
+        {
+          "cards": [
+            {
+              "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+              "id": "b"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Ana Lima",
+          "company": "",
+          "joins": []
+        }
+      ],
+      "suggestions": [],
+      "shared": [],
+      "unapplied": []
+    },
+    {
+      "name": "must not join: an address that differs by Gmail's dots and tag",
+      "op": "match",
+      "book": {
+        "sources": [
+          {
+            "id": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "cards": [
+              {
+                "id": "a",
+                "name": "Ana Silva",
+                "given": "",
+                "family": "",
+                "phones": [],
+                "emails": [
+                  "ana.silva@gmail.com"
+                ],
+                "company": ""
+              }
+            ]
+          }
+        ],
+        "records": [],
+        "numbers": [],
+        "addresses": [
+          "anasilva+shop@gmail.com",
+          "anasilva@example.com"
+        ]
+      },
+      "people": [
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "a"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Ana Silva",
+          "company": "",
+          "joins": []
+        }
+      ],
+      "suggestions": [
+        {
+          "a": {
+            "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "id": "a"
+          },
+          "b": {
+            "mail": "anasilva+shop@gmail.com"
+          },
+          "reason": "gmail_variant"
+        }
+      ],
+      "shared": [],
+      "unapplied": []
+    },
+    {
+      "name": "two cards of one source are not joined, whatever they share",
+      "op": "match",
+      "book": {
+        "sources": [
+          {
+            "id": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "cards": [
+              {
+                "id": "a",
+                "name": "Ana Silva",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+12025550123"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              },
+              {
+                "id": "b",
+                "name": "Ana Silva",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+12025550123"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              }
+            ]
+          }
+        ],
+        "records": [],
+        "numbers": [
+          "+12025550123"
+        ],
+        "addresses": []
+      },
+      "people": [
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "a"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Ana Silva",
+          "company": "",
+          "joins": []
+        },
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "b"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Ana Silva",
+          "company": "",
+          "joins": []
+        }
+      ],
+      "suggestions": [
+        {
+          "a": {
+            "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "id": "a"
+          },
+          "b": {
+            "wa": "+12025550123"
+          },
+          "reason": "several_people"
+        },
+        {
+          "a": {
+            "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "id": "b"
+          },
+          "b": {
+            "wa": "+12025550123"
+          },
+          "reason": "several_people"
+        },
+        {
+          "a": {
+            "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "id": "a"
+          },
+          "b": {
+            "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "id": "b"
+          },
+          "reason": "several_people"
+        }
+      ],
+      "shared": [
+        {
+          "contact": {
+            "wa": "+12025550123"
+          },
+          "people": [
+            0,
+            1
+          ],
+          "name": "Ana Silva"
+        }
+      ],
+      "unapplied": []
+    },
+    {
+      "name": "the person's own card and an imported file are one source",
+      "op": "match",
+      "book": {
+        "sources": [],
+        "records": [
+          {
+            "id": "01a3c0e0-0200-7aaa-8bbb-0c0d0e0f1011",
+            "record": {
+              "app": "mailie",
+              "kind": "cards",
+              "cards": [
+                {
+                  "id": "o",
+                  "name": "Ana Silva",
+                  "given": "",
+                  "family": "",
+                  "phones": [
+                    {
+                      "e164": "+12025550123"
+                    }
+                  ],
+                  "emails": [],
+                  "company": ""
+                }
+              ]
+            }
+          },
+          {
+            "id": "01a3c0e1-0200-7aaa-8bbb-0c0d0e0f1011",
+            "record": {
+              "app": "mailie",
+              "kind": "cards",
+              "cards": [
+                {
+                  "id": "f",
+                  "name": "Ana Silva",
+                  "given": "",
+                  "family": "",
+                  "phones": [
+                    {
+                      "e164": "+12025550123"
+                    }
+                  ],
+                  "emails": [],
+                  "company": ""
+                }
+              ]
+            }
+          }
+        ],
+        "numbers": [],
+        "addresses": []
+      },
+      "people": [
+        {
+          "cards": [
+            {
+              "in": "01a3c0e0-0200-7aaa-8bbb-0c0d0e0f1011",
+              "id": "o"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Ana Silva",
+          "company": "",
+          "joins": []
+        },
+        {
+          "cards": [
+            {
+              "in": "01a3c0e1-0200-7aaa-8bbb-0c0d0e0f1011",
+              "id": "f"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Ana Silva",
+          "company": "",
+          "joins": []
+        }
+      ],
+      "suggestions": [
+        {
+          "a": {
+            "in": "01a3c0e0-0200-7aaa-8bbb-0c0d0e0f1011",
+            "id": "o"
+          },
+          "b": {
+            "in": "01a3c0e1-0200-7aaa-8bbb-0c0d0e0f1011",
+            "id": "f"
+          },
+          "reason": "several_people"
+        }
+      ],
+      "shared": [
+        {
+          "contact": {
+            "wa": "+12025550123"
+          },
+          "people": [
+            0,
+            1
+          ],
+          "name": "Ana Silva"
+        }
+      ],
+      "unapplied": []
+    },
+    {
+      "name": "the person's own card joins a source's, and names them",
+      "op": "match",
+      "book": {
+        "sources": [
+          {
+            "id": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "cards": [
+              {
+                "id": "a",
+                "name": "Ana Silva Souza",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+12025550123"
+                  }
+                ],
+                "emails": [],
+                "company": "Acme"
+              }
+            ]
+          }
+        ],
+        "records": [
+          {
+            "id": "01a3c0e0-0200-7aaa-8bbb-0c0d0e0f1011",
+            "record": {
+              "app": "mailie",
+              "kind": "cards",
+              "cards": [
+                {
+                  "id": "o",
+                  "name": "Ana Souza",
+                  "given": "",
+                  "family": "",
+                  "phones": [
+                    {
+                      "e164": "+12025550123"
+                    }
+                  ],
+                  "emails": [],
+                  "company": ""
+                }
+              ]
+            }
+          }
+        ],
+        "numbers": [],
+        "addresses": []
+      },
+      "people": [
+        {
+          "cards": [
+            {
+              "in": "01a3c0e0-0200-7aaa-8bbb-0c0d0e0f1011",
+              "id": "o"
+            },
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "a"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Ana Souza",
+          "company": "Acme",
+          "joins": [
+            {
+              "a": {
+                "in": "01a3c0e0-0200-7aaa-8bbb-0c0d0e0f1011",
+                "id": "o"
+              },
+              "b": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "a"
+              },
+              "reason": "phone"
+            }
+          ]
+        }
+      ],
+      "suggestions": [],
+      "shared": [],
+      "unapplied": []
+    },
+    {
+      "name": "what the person confirmed joins any two contacts",
+      "op": "match",
+      "book": {
+        "sources": [
+          {
+            "id": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "cards": [
+              {
+                "id": "a",
+                "name": "Ana Silva",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+12025550123"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              }
+            ]
+          },
+          {
+            "id": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+            "cards": [
+              {
+                "id": "b",
+                "name": "Aninha",
+                "given": "",
+                "family": "",
+                "phones": [],
+                "emails": [],
+                "company": ""
+              }
+            ]
+          }
+        ],
+        "records": [
+          {
+            "id": "01a3c0e0-0200-7aaa-8bbb-0c0d0e0f1011",
+            "record": {
+              "app": "wappie",
+              "kind": "same",
+              "a": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "a"
+              },
+              "b": {
+                "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+                "id": "b"
+              }
+            }
+          },
+          {
+            "id": "01a3c0e1-0200-7aaa-8bbb-0c0d0e0f1011",
+            "record": {
+              "app": "wappie",
+              "kind": "same",
+              "a": {
+                "wa": "+12025550199"
+              },
+              "b": {
+                "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+                "id": "b"
+              }
+            }
+          }
+        ],
+        "numbers": [
+          "+12025550123",
+          "+12025550199"
+        ],
+        "addresses": []
+      },
+      "people": [
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "a"
+            },
+            {
+              "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+              "id": "b"
+            }
+          ],
+          "numbers": [
+            "+12025550123",
+            "+12025550199"
+          ],
+          "addresses": [],
+          "name": "Ana Silva",
+          "company": "",
+          "joins": [
+            {
+              "a": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "a"
+              },
+              "b": {
+                "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+                "id": "b"
+              },
+              "reason": "confirmed",
+              "record": "01a3c0e0-0200-7aaa-8bbb-0c0d0e0f1011"
+            },
+            {
+              "a": {
+                "wa": "+12025550199"
+              },
+              "b": {
+                "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+                "id": "b"
+              },
+              "reason": "confirmed",
+              "record": "01a3c0e1-0200-7aaa-8bbb-0c0d0e0f1011"
+            },
+            {
+              "a": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "a"
+              },
+              "b": {
+                "wa": "+12025550123"
+              },
+              "reason": "phone"
+            }
+          ]
+        }
+      ],
+      "suggestions": [],
+      "shared": [],
+      "unapplied": []
+    },
+    {
+      "name": "a match with someone the person joined joins them whole",
+      "op": "match",
+      "book": {
+        "sources": [
+          {
+            "id": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "cards": [
+              {
+                "id": "a",
+                "name": "Ana Silva",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+12025550123"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              }
+            ]
+          },
+          {
+            "id": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+            "cards": [
+              {
+                "id": "b",
+                "name": "Aninha",
+                "given": "",
+                "family": "",
+                "phones": [],
+                "emails": [],
+                "company": ""
+              }
+            ]
+          },
+          {
+            "id": "d0e1f2a3-b4c5-4d6e-9f70-8192a3b4c5d6",
+            "cards": [
+              {
+                "id": "c",
+                "name": "Ana Silva",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+12025550123"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              }
+            ]
+          }
+        ],
+        "records": [
+          {
+            "id": "01a3c0e0-0200-7aaa-8bbb-0c0d0e0f1011",
+            "record": {
+              "app": "wappie",
+              "kind": "same",
+              "a": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "a"
+              },
+              "b": {
+                "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+                "id": "b"
+              }
+            }
+          }
+        ],
+        "numbers": [],
+        "addresses": []
+      },
+      "people": [
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "a"
+            },
+            {
+              "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+              "id": "b"
+            },
+            {
+              "in": "d0e1f2a3-b4c5-4d6e-9f70-8192a3b4c5d6",
+              "id": "c"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Ana Silva",
+          "company": "",
+          "joins": [
+            {
+              "a": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "a"
+              },
+              "b": {
+                "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+                "id": "b"
+              },
+              "reason": "confirmed",
+              "record": "01a3c0e0-0200-7aaa-8bbb-0c0d0e0f1011"
+            },
+            {
+              "a": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "a"
+              },
+              "b": {
+                "in": "d0e1f2a3-b4c5-4d6e-9f70-8192a3b4c5d6",
+                "id": "c"
+              },
+              "reason": "phone"
+            }
+          ]
+        }
+      ],
+      "suggestions": [],
+      "shared": [],
+      "unapplied": []
+    },
+    {
+      "name": "two numbers linked by hand find their card by either",
+      "op": "match",
+      "book": {
+        "sources": [
+          {
+            "id": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "cards": [
+              {
+                "id": "a",
+                "name": "Ana Silva",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+12025550123"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              }
+            ]
+          }
+        ],
+        "records": [
+          {
+            "id": "01a3c0e0-0200-7aaa-8bbb-0c0d0e0f1011",
+            "record": {
+              "app": "wappie",
+              "kind": "same",
+              "a": {
+                "wa": "+12025550199"
+              },
+              "b": {
+                "wa": "+12025550123"
+              }
+            }
+          }
+        ],
+        "numbers": [
+          "+12025550123",
+          "+12025550199"
+        ],
+        "addresses": []
+      },
+      "people": [
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "a"
+            }
+          ],
+          "numbers": [
+            "+12025550123",
+            "+12025550199"
+          ],
+          "addresses": [],
+          "name": "Ana Silva",
+          "company": "",
+          "joins": [
+            {
+              "a": {
+                "wa": "+12025550199"
+              },
+              "b": {
+                "wa": "+12025550123"
+              },
+              "reason": "confirmed",
+              "record": "01a3c0e0-0200-7aaa-8bbb-0c0d0e0f1011"
+            },
+            {
+              "a": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "a"
+              },
+              "b": {
+                "wa": "+12025550123"
+              },
+              "reason": "phone"
+            }
+          ]
+        }
+      ],
+      "suggestions": [],
+      "shared": [],
+      "unapplied": []
+    },
+    {
+      "name": "must not join: two numbers linked by hand, on two people's cards",
+      "op": "match",
+      "book": {
+        "sources": [
+          {
+            "id": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "cards": [
+              {
+                "id": "a",
+                "name": "Ana Silva",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+12025550123"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              },
+              {
+                "id": "b",
+                "name": "Bia Rocha",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+12025550199"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              }
+            ]
+          }
+        ],
+        "records": [
+          {
+            "id": "01a3c0e0-0200-7aaa-8bbb-0c0d0e0f1011",
+            "record": {
+              "app": "wappie",
+              "kind": "same",
+              "a": {
+                "wa": "+12025550123"
+              },
+              "b": {
+                "wa": "+12025550199"
+              }
+            }
+          }
+        ],
+        "numbers": [
+          "+12025550123"
+        ],
+        "addresses": []
+      },
+      "people": [
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "a"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Ana Silva",
+          "company": "",
+          "joins": []
+        },
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "b"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Bia Rocha",
+          "company": "",
+          "joins": []
+        },
+        {
+          "cards": [],
+          "numbers": [
+            "+12025550123",
+            "+12025550199"
+          ],
+          "addresses": [],
+          "name": "",
+          "company": "",
+          "joins": [
+            {
+              "a": {
+                "wa": "+12025550123"
+              },
+              "b": {
+                "wa": "+12025550199"
+              },
+              "reason": "confirmed",
+              "record": "01a3c0e0-0200-7aaa-8bbb-0c0d0e0f1011"
+            }
+          ]
+        }
+      ],
+      "suggestions": [
+        {
+          "a": {
+            "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "id": "a"
+          },
+          "b": {
+            "wa": "+12025550123"
+          },
+          "reason": "several_people"
+        },
+        {
+          "a": {
+            "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "id": "b"
+          },
+          "b": {
+            "wa": "+12025550199"
+          },
+          "reason": "several_people"
+        }
+      ],
+      "shared": [],
+      "unapplied": []
+    },
+    {
+      "name": "an undone join stays undone, and is not suggested",
+      "op": "match",
+      "book": {
+        "sources": [
+          {
+            "id": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "cards": [
+              {
+                "id": "a",
+                "name": "Ana Silva",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+12025550123"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              }
+            ]
+          },
+          {
+            "id": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+            "cards": [
+              {
+                "id": "b",
+                "name": "Ana Silva",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+12025550123"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              }
+            ]
+          }
+        ],
+        "records": [
+          {
+            "id": "01a3c0e0-0200-7aaa-8bbb-0c0d0e0f1011",
+            "record": {
+              "app": "wappie",
+              "kind": "different",
+              "a": {
+                "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+                "id": "b"
+              },
+              "b": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "a"
+              }
+            }
+          }
+        ],
+        "numbers": [],
+        "addresses": []
+      },
+      "people": [
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "a"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Ana Silva",
+          "company": "",
+          "joins": []
+        },
+        {
+          "cards": [
+            {
+              "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+              "id": "b"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Ana Silva",
+          "company": "",
+          "joins": []
+        }
+      ],
+      "suggestions": [],
+      "shared": [
+        {
+          "contact": {
+            "wa": "+12025550123"
+          },
+          "people": [
+            0,
+            1
+          ],
+          "name": "Ana Silva"
+        }
+      ],
+      "unapplied": []
+    },
+    {
+      "name": "an undone number stays undone, its ninth-digit form too",
+      "op": "match",
+      "book": {
+        "sources": [
+          {
+            "id": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "cards": [
+              {
+                "id": "a",
+                "name": "Ana Silva",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+12025550123"
+                  },
+                  {
+                    "e164": "+5511988887777"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              }
+            ]
+          }
+        ],
+        "records": [
+          {
+            "id": "01a3c0e0-0200-7aaa-8bbb-0c0d0e0f1011",
+            "record": {
+              "app": "wappie",
+              "kind": "different",
+              "a": {
+                "wa": "+12025550123"
+              },
+              "b": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "a"
+              }
+            }
+          },
+          {
+            "id": "01a3c0e1-0200-7aaa-8bbb-0c0d0e0f1011",
+            "record": {
+              "app": "wappie",
+              "kind": "different",
+              "a": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "a"
+              },
+              "b": {
+                "wa": "+551188887777"
+              }
+            }
+          }
+        ],
+        "numbers": [
+          "+12025550123",
+          "+551188887777"
+        ],
+        "addresses": []
+      },
+      "people": [
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "a"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Ana Silva",
+          "company": "",
+          "joins": []
+        }
+      ],
+      "suggestions": [],
+      "shared": [],
+      "unapplied": []
+    },
+    {
+      "name": "must not join: two numbers told apart, both on one card",
+      "op": "match",
+      "book": {
+        "sources": [
+          {
+            "id": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "cards": [
+              {
+                "id": "a",
+                "name": "Ana Silva",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+12025550123"
+                  },
+                  {
+                    "e164": "+12025550199"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              }
+            ]
+          }
+        ],
+        "records": [
+          {
+            "id": "01a3c0e0-0200-7aaa-8bbb-0c0d0e0f1011",
+            "record": {
+              "app": "wappie",
+              "kind": "different",
+              "a": {
+                "wa": "+12025550123"
+              },
+              "b": {
+                "wa": "+12025550199"
+              }
+            }
+          }
+        ],
+        "numbers": [
+          "+12025550123",
+          "+12025550199"
+        ],
+        "addresses": []
+      },
+      "people": [
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "a"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Ana Silva",
+          "company": "",
+          "joins": []
+        }
+      ],
+      "suggestions": [
+        {
+          "a": {
+            "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "id": "a"
+          },
+          "b": {
+            "wa": "+12025550123"
+          },
+          "reason": "several_contacts"
+        },
+        {
+          "a": {
+            "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "id": "a"
+          },
+          "b": {
+            "wa": "+12025550199"
+          },
+          "reason": "several_contacts"
+        }
+      ],
+      "shared": [],
+      "unapplied": []
+    },
+    {
+      "name": "a number of two people, one of them ruled out",
+      "op": "match",
+      "book": {
+        "sources": [
+          {
+            "id": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "cards": [
+              {
+                "id": "a",
+                "name": "Jo\u00e3o Silva",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+551133334444"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              },
+              {
+                "id": "b",
+                "name": "Maria Silva",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+551133334444"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              }
+            ]
+          }
+        ],
+        "records": [
+          {
+            "id": "01a3c0e0-0200-7aaa-8bbb-0c0d0e0f1011",
+            "record": {
+              "app": "wappie",
+              "kind": "different",
+              "a": {
+                "wa": "+551133334444"
+              },
+              "b": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "a"
+              }
+            }
+          }
+        ],
+        "numbers": [
+          "+551133334444"
+        ],
+        "addresses": []
+      },
+      "people": [
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "a"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Jo\u00e3o Silva",
+          "company": "",
+          "joins": []
+        },
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "b"
+            }
+          ],
+          "numbers": [
+            "+551133334444"
+          ],
+          "addresses": [],
+          "name": "Maria Silva",
+          "company": "",
+          "joins": [
+            {
+              "a": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "b"
+              },
+              "b": {
+                "wa": "+551133334444"
+              },
+              "reason": "phone"
+            }
+          ]
+        }
+      ],
+      "suggestions": [],
+      "shared": [],
+      "unapplied": []
+    },
+    {
+      "name": "a number only a record names is nobody the app knows",
+      "op": "match",
+      "book": {
+        "sources": [
+          {
+            "id": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "cards": [
+              {
+                "id": "a",
+                "name": "Ana Silva",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+12025550123"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              },
+              {
+                "id": "b",
+                "name": "Bia Rocha",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+12025550199"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              }
+            ]
+          }
+        ],
+        "records": [
+          {
+            "id": "01a3c0e0-0200-7aaa-8bbb-0c0d0e0f1011",
+            "record": {
+              "app": "wappie",
+              "kind": "different",
+              "a": {
+                "wa": "+12025550123"
+              },
+              "b": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "b"
+              }
+            }
+          }
+        ],
+        "numbers": [],
+        "addresses": []
+      },
+      "people": [
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "a"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Ana Silva",
+          "company": "",
+          "joins": []
+        },
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "b"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Bia Rocha",
+          "company": "",
+          "joins": []
+        }
+      ],
+      "suggestions": [],
+      "shared": [],
+      "unapplied": []
+    },
+    {
+      "name": "different wins over same, whichever was written first",
+      "op": "match",
+      "book": {
+        "sources": [
+          {
+            "id": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "cards": [
+              {
+                "id": "a",
+                "name": "Ana Silva",
+                "given": "",
+                "family": "",
+                "phones": [],
+                "emails": [],
+                "company": ""
+              },
+              {
+                "id": "b",
+                "name": "Bia Rocha",
+                "given": "",
+                "family": "",
+                "phones": [],
+                "emails": [],
+                "company": ""
+              }
+            ]
+          }
+        ],
+        "records": [
+          {
+            "id": "01a3c0e0-0200-7aaa-8bbb-0c0d0e0f1011",
+            "record": {
+              "app": "wappie",
+              "kind": "same",
+              "a": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "a"
+              },
+              "b": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "b"
+              }
+            }
+          },
+          {
+            "id": "01a3c0e1-0200-7aaa-8bbb-0c0d0e0f1011",
+            "record": {
+              "app": "wappie",
+              "kind": "different",
+              "a": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "b"
+              },
+              "b": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "a"
+              }
+            }
+          },
+          {
+            "id": "01a3c0e2-0200-7aaa-8bbb-0c0d0e0f1011",
+            "record": {
+              "app": "wappie",
+              "kind": "same",
+              "a": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "b"
+              },
+              "b": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "a"
+              }
+            }
+          }
+        ],
+        "numbers": [],
+        "addresses": []
+      },
+      "people": [
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "a"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Ana Silva",
+          "company": "",
+          "joins": []
+        },
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "b"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Bia Rocha",
+          "company": "",
+          "joins": []
+        }
+      ],
+      "suggestions": [],
+      "shared": [],
+      "unapplied": [
+        "01a3c0e0-0200-7aaa-8bbb-0c0d0e0f1011",
+        "01a3c0e2-0200-7aaa-8bbb-0c0d0e0f1011"
+      ]
+    },
+    {
+      "name": "different wins over a chain of confirmed links",
+      "op": "match",
+      "book": {
+        "sources": [
+          {
+            "id": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "cards": [
+              {
+                "id": "a",
+                "name": "Ana Silva",
+                "given": "",
+                "family": "",
+                "phones": [],
+                "emails": [],
+                "company": ""
+              },
+              {
+                "id": "b",
+                "name": "Bia Rocha",
+                "given": "",
+                "family": "",
+                "phones": [],
+                "emails": [],
+                "company": ""
+              },
+              {
+                "id": "c",
+                "name": "Caio Alves",
+                "given": "",
+                "family": "",
+                "phones": [],
+                "emails": [],
+                "company": ""
+              }
+            ]
+          }
+        ],
+        "records": [
+          {
+            "id": "01a3c0e0-0200-7aaa-8bbb-0c0d0e0f1011",
+            "record": {
+              "app": "wappie",
+              "kind": "same",
+              "a": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "a"
+              },
+              "b": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "b"
+              }
+            }
+          },
+          {
+            "id": "01a3c0e1-0200-7aaa-8bbb-0c0d0e0f1011",
+            "record": {
+              "app": "wappie",
+              "kind": "same",
+              "a": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "b"
+              },
+              "b": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "c"
+              }
+            }
+          },
+          {
+            "id": "01a3c0e2-0200-7aaa-8bbb-0c0d0e0f1011",
+            "record": {
+              "app": "wappie",
+              "kind": "different",
+              "a": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "a"
+              },
+              "b": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "c"
+              }
+            }
+          }
+        ],
+        "numbers": [],
+        "addresses": []
+      },
+      "people": [
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "a"
+            },
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "b"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Ana Silva",
+          "company": "",
+          "joins": [
+            {
+              "a": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "a"
+              },
+              "b": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "b"
+              },
+              "reason": "confirmed",
+              "record": "01a3c0e0-0200-7aaa-8bbb-0c0d0e0f1011"
+            }
+          ]
+        },
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "c"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Caio Alves",
+          "company": "",
+          "joins": []
+        }
+      ],
+      "suggestions": [],
+      "shared": [],
+      "unapplied": [
+        "01a3c0e1-0200-7aaa-8bbb-0c0d0e0f1011"
+      ]
+    },
+    {
+      "name": "a ref to a card that is not there, and a link of a card to itself, are ignored",
+      "op": "match",
+      "book": {
+        "sources": [
+          {
+            "id": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "cards": [
+              {
+                "id": "a",
+                "name": "Ana Silva",
+                "given": "",
+                "family": "",
+                "phones": [],
+                "emails": [],
+                "company": ""
+              }
+            ]
+          }
+        ],
+        "records": [
+          {
+            "id": "01a3c0e0-0200-7aaa-8bbb-0c0d0e0f1011",
+            "record": {
+              "app": "wappie",
+              "kind": "same",
+              "a": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "a"
+              },
+              "b": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "gone"
+              }
+            }
+          },
+          {
+            "id": "01a3c0e1-0200-7aaa-8bbb-0c0d0e0f1011",
+            "record": {
+              "app": "wappie",
+              "kind": "same",
+              "a": {
+                "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+                "id": "b"
+              },
+              "b": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "a"
+              }
+            }
+          },
+          {
+            "id": "01a3c0e2-0200-7aaa-8bbb-0c0d0e0f1011",
+            "record": {
+              "app": "wappie",
+              "kind": "same",
+              "a": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "a"
+              },
+              "b": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "a"
+              }
+            }
+          },
+          {
+            "id": "01a3c0e3-0200-7aaa-8bbb-0c0d0e0f1011",
+            "record": {
+              "app": "wappie",
+              "kind": "different",
+              "a": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "a"
+              },
+              "b": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "a"
+              }
+            }
+          },
+          {
+            "id": "01a3c0e4-0200-7aaa-8bbb-0c0d0e0f1011",
+            "record": {
+              "app": "mailie",
+              "kind": "edit",
+              "of": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "gone"
+              },
+              "name": "Bia",
+              "company": ""
+            }
+          }
+        ],
+        "numbers": [],
+        "addresses": []
+      },
+      "people": [
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "a"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Ana Silva",
+          "company": "",
+          "joins": []
+        }
+      ],
+      "suggestions": [],
+      "shared": [],
+      "unapplied": []
+    },
+    {
+      "name": "the last correction names a person, and an empty one leaves the card's own",
+      "op": "match",
+      "book": {
+        "sources": [
+          {
+            "id": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "cards": [
+              {
+                "id": "a",
+                "name": "Ana",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+12025550123"
+                  }
+                ],
+                "emails": [],
+                "company": "Acme"
+              }
+            ]
+          },
+          {
+            "id": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+            "cards": [
+              {
+                "id": "b",
+                "name": "Ana",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+12025550123"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              }
+            ]
+          }
+        ],
+        "records": [
+          {
+            "id": "01a3c0e2-0200-7aaa-8bbb-0c0d0e0f1011",
+            "record": {
+              "app": "mailie",
+              "kind": "edit",
+              "of": {
+                "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+                "id": "b"
+              },
+              "name": "Ana Silva",
+              "company": ""
+            }
+          },
+          {
+            "id": "01a3c0e1-0200-7aaa-8bbb-0c0d0e0f1011",
+            "record": {
+              "app": "mailie",
+              "kind": "edit",
+              "of": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "a"
+              },
+              "name": "Ana Lima",
+              "company": "Other"
+            }
+          },
+          {
+            "id": "01a3c0e3-0200-7aaa-8bbb-0c0d0e0f1011",
+            "record": {
+              "app": "mailie",
+              "kind": "edit",
+              "of": {
+                "wa": "+12025550199"
+              },
+              "name": "Bia",
+              "company": ""
+            }
+          }
+        ],
+        "numbers": [
+          "+12025550199"
+        ],
+        "addresses": []
+      },
+      "people": [
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "a"
+            },
+            {
+              "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+              "id": "b"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Ana Silva",
+          "company": "Acme",
+          "joins": [
+            {
+              "a": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "a"
+              },
+              "b": {
+                "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+                "id": "b"
+              },
+              "reason": "phone"
+            }
+          ]
+        },
+        {
+          "cards": [],
+          "numbers": [
+            "+12025550199"
+          ],
+          "addresses": [],
+          "name": "Bia",
+          "company": "",
+          "joins": []
+        }
+      ],
+      "suggestions": [],
+      "shared": [],
+      "unapplied": []
+    },
+    {
+      "name": "the given and family names stand for a missing name",
+      "op": "match",
+      "book": {
+        "sources": [
+          {
+            "id": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "cards": [
+              {
+                "id": "a",
+                "name": "",
+                "given": "Ana",
+                "family": "Silva",
+                "phones": [
+                  {
+                    "e164": "+12025550123"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              }
+            ]
+          },
+          {
+            "id": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+            "cards": [
+              {
+                "id": "b",
+                "name": "Ana Silva",
+                "given": "",
+                "family": "",
+                "phones": [
+                  {
+                    "e164": "+12025550123"
+                  }
+                ],
+                "emails": [],
+                "company": ""
+              }
+            ]
+          }
+        ],
+        "records": [],
+        "numbers": [],
+        "addresses": []
+      },
+      "people": [
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "a"
+            },
+            {
+              "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+              "id": "b"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Ana Silva",
+          "company": "",
+          "joins": [
+            {
+              "a": {
+                "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+                "id": "a"
+              },
+              "b": {
+                "in": "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+                "id": "b"
+              },
+              "reason": "phone"
+            }
+          ]
+        }
+      ],
+      "suggestions": [],
+      "shared": [],
+      "unapplied": []
+    },
+    {
+      "name": "what is no number and no address takes no part",
+      "op": "match",
+      "book": {
+        "sources": [
+          {
+            "id": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "cards": [
+              {
+                "id": "a",
+                "name": "Ana",
+                "given": "",
+                "family": "",
+                "phones": [],
+                "emails": [
+                  "none",
+                  "a b@example.com"
+                ],
+                "company": ""
+              },
+              {
+                "id": "b",
+                "name": "Bia",
+                "given": "",
+                "family": "",
+                "phones": [],
+                "emails": [
+                  "none"
+                ],
+                "company": ""
+              }
+            ]
+          }
+        ],
+        "records": [],
+        "numbers": [
+          "98888-7777"
+        ],
+        "addresses": [
+          "none"
+        ]
+      },
+      "people": [
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "a"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Ana",
+          "company": "",
+          "joins": []
+        },
+        {
+          "cards": [
+            {
+              "in": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+              "id": "b"
+            }
+          ],
+          "numbers": [],
+          "addresses": [],
+          "name": "Bia",
+          "company": "",
+          "joins": []
+        }
+      ],
+      "suggestions": [],
+      "shared": [],
+      "unapplied": []
+    },
+    {
+      "name": "an empty book",
+      "op": "match",
+      "book": {
+        "sources": [],
+        "records": [],
+        "numbers": [],
+        "addresses": []
+      },
+      "people": [],
+      "suggestions": [],
+      "shared": [],
+      "unapplied": []
+    },
+    {
+      "name": "the same but for accents and capitals",
+      "op": "names",
+      "a": {
+        "id": "a",
+        "name": "Jos\u00e9 Gon\u00e7alves",
+        "given": "",
+        "family": "",
+        "phones": [],
+        "emails": [],
+        "company": ""
+      },
+      "b": {
+        "id": "b",
+        "name": "JOSE GONCALVES",
+        "given": "",
+        "family": "",
+        "phones": [],
+        "emails": [],
+        "company": ""
+      },
+      "agree": true
+    },
+    {
+      "name": "particles",
+      "op": "names",
+      "a": {
+        "id": "a",
+        "name": "Ana dos Santos",
+        "given": "",
+        "family": "",
+        "phones": [],
+        "emails": [],
+        "company": ""
+      },
+      "b": {
+        "id": "b",
+        "name": "Ana Santos",
+        "given": "",
+        "family": "",
+        "phones": [],
+        "emails": [],
+        "company": ""
+      },
+      "agree": true
+    },
+    {
+      "name": "a title",
+      "op": "names",
+      "a": {
+        "id": "a",
+        "name": "Dra. Ana Santos",
+        "given": "",
+        "family": "",
+        "phones": [],
+        "emails": [],
+        "company": ""
+      },
+      "b": {
+        "id": "b",
+        "name": "Ana Santos",
+        "given": "",
+        "family": "",
+        "phones": [],
+        "emails": [],
+        "company": ""
+      },
+      "agree": true
+    },
+    {
+      "name": "surname first, with a comma",
+      "op": "names",
+      "a": {
+        "id": "a",
+        "name": "Santos, Ana",
+        "given": "",
+        "family": "",
+        "phones": [],
+        "emails": [],
+        "company": ""
+      },
+      "b": {
+        "id": "b",
+        "name": "Ana Santos",
+        "given": "",
+        "family": "",
+        "phones": [],
+        "emails": [],
+        "company": ""
+      },
+      "agree": true
+    },
+    {
+      "name": "a middle name more",
+      "op": "names",
+      "a": {
+        "id": "a",
+        "name": "Ana Santos",
+        "given": "",
+        "family": "",
+        "phones": [],
+        "emails": [],
+        "company": ""
+      },
+      "b": {
+        "id": "b",
+        "name": "Ana Paula Santos Lima",
+        "given": "",
+        "family": "",
+        "phones": [],
+        "emails": [],
+        "company": ""
+      },
+      "agree": true
+    },
+    {
+      "name": "one given name in both",
+      "op": "names",
+      "a": {
+        "id": "a",
+        "name": "Ana",
+        "given": "",
+        "family": "",
+        "phones": [],
+        "emails": [],
+        "company": ""
+      },
+      "b": {
+        "id": "b",
+        "name": "Ana",
+        "given": "",
+        "family": "",
+        "phones": [],
+        "emails": [],
+        "company": ""
+      },
+      "agree": true
+    },
+    {
+      "name": "the card's company after the name",
+      "op": "names",
+      "a": {
+        "id": "a",
+        "name": "Ana Acme",
+        "given": "",
+        "family": "",
+        "phones": [],
+        "emails": [],
+        "company": "Acme Ltda"
+      },
+      "b": {
+        "id": "b",
+        "name": "Ana",
+        "given": "",
+        "family": "",
+        "phones": [],
+        "emails": [],
+        "company": ""
+      },
+      "agree": true
+    },
+    {
+      "name": "a company and its legal form",
+      "op": "names",
+      "a": {
+        "id": "a",
+        "name": "Acme",
+        "given": "",
+        "family": "",
+        "phones": [],
+        "emails": [],
+        "company": ""
+      },
+      "b": {
+        "id": "b",
+        "name": "Acme Ltda",
+        "given": "",
+        "family": "",
+        "phones": [],
+        "emails": [],
+        "company": ""
+      },
+      "agree": true
+    },
+    {
+      "name": "a given name alone against a whole name",
+      "op": "names",
+      "a": {
+        "id": "a",
+        "name": "Ana",
+        "given": "",
+        "family": "",
+        "phones": [],
+        "emails": [],
+        "company": ""
+      },
+      "b": {
+        "id": "b",
+        "name": "Ana Santos",
+        "given": "",
+        "family": "",
+        "phones": [],
+        "emails": [],
+        "company": ""
+      },
+      "agree": false
+    },
+    {
+      "name": "a given name alone against a name that repeats it",
+      "op": "names",
+      "a": {
+        "id": "a",
+        "name": "Ana",
+        "given": "",
+        "family": "",
+        "phones": [],
+        "emails": [],
+        "company": ""
+      },
+      "b": {
+        "id": "b",
+        "name": "Ana Maria Ana",
+        "given": "",
+        "family": "",
+        "phones": [],
+        "emails": [],
+        "company": ""
+      },
+      "agree": false
+    },
+    {
+      "name": "another given name",
+      "op": "names",
+      "a": {
+        "id": "a",
+        "name": "Ana Santos",
+        "given": "",
+        "family": "",
+        "phones": [],
+        "emails": [],
+        "company": ""
+      },
+      "b": {
+        "id": "b",
+        "name": "Bia Santos",
+        "given": "",
+        "family": "",
+        "phones": [],
+        "emails": [],
+        "company": ""
+      },
+      "agree": false
+    },
+    {
+      "name": "a given name that is the other's second",
+      "op": "names",
+      "a": {
+        "id": "a",
+        "name": "Paula Santos",
+        "given": "",
+        "family": "",
+        "phones": [],
+        "emails": [],
+        "company": ""
+      },
+      "b": {
+        "id": "b",
+        "name": "Ana Paula Santos",
+        "given": "",
+        "family": "",
+        "phones": [],
+        "emails": [],
+        "company": ""
+      },
+      "agree": false
+    },
+    {
+      "name": "an initial",
+      "op": "names",
+      "a": {
+        "id": "a",
+        "name": "A. Santos",
+        "given": "",
+        "family": "",
+        "phones": [],
+        "emails": [],
+        "company": ""
+      },
+      "b": {
+        "id": "b",
+        "name": "Ana Santos",
+        "given": "",
+        "family": "",
+        "phones": [],
+        "emails": [],
+        "company": ""
+      },
+      "agree": false
+    },
+    {
+      "name": "two initials",
+      "op": "names",
+      "a": {
+        "id": "a",
+        "name": "A. Santos",
+        "given": "",
+        "family": "",
+        "phones": [],
+        "emails": [],
+        "company": ""
+      },
+      "b": {
+        "id": "b",
+        "name": "E. Santos",
+        "given": "",
+        "family": "",
+        "phones": [],
+        "emails": [],
+        "company": ""
+      },
+      "agree": false
+    },
+    {
+      "name": "Filho on one side",
+      "op": "names",
+      "a": {
+        "id": "a",
+        "name": "Ana Santos",
+        "given": "",
+        "family": "",
+        "phones": [],
+        "emails": [],
+        "company": ""
+      },
+      "b": {
+        "id": "b",
+        "name": "Ana Santos Filho",
+        "given": "",
+        "family": "",
+        "phones": [],
+        "emails": [],
+        "company": ""
+      },
+      "agree": false
+    },
+    {
+      "name": "J\u00fanior on both sides",
+      "op": "names",
+      "a": {
+        "id": "a",
+        "name": "Caio Alves Jr.",
+        "given": "",
+        "family": "",
+        "phones": [],
+        "emails": [],
+        "company": ""
+      },
+      "b": {
+        "id": "b",
+        "name": "Caio Alves Jr",
+        "given": "",
+        "family": "",
+        "phones": [],
+        "emails": [],
+        "company": ""
+      },
+      "agree": true
+    },
+    {
+      "name": "a surname that looks like a legal form",
+      "op": "names",
+      "a": {
+        "id": "a",
+        "name": "Ana S\u00e1",
+        "given": "",
+        "family": "",
+        "phones": [],
+        "emails": [],
+        "company": ""
+      },
+      "b": {
+        "id": "b",
+        "name": "Ana",
+        "given": "",
+        "family": "",
+        "phones": [],
+        "emails": [],
+        "company": ""
+      },
+      "agree": false
+    },
+    {
+      "name": "a surname the company starts with",
+      "op": "names",
+      "a": {
+        "id": "a",
+        "name": "Ana Silva",
+        "given": "",
+        "family": "",
+        "phones": [],
+        "emails": [],
+        "company": "Silva Advogados"
+      },
+      "b": {
+        "id": "b",
+        "name": "Ana",
+        "given": "",
+        "family": "",
+        "phones": [],
+        "emails": [],
+        "company": ""
+      },
+      "agree": false
+    },
+    {
+      "name": "no name",
+      "op": "names",
+      "a": {
+        "id": "a",
+        "name": "",
+        "given": "",
+        "family": "",
+        "phones": [],
+        "emails": [],
+        "company": ""
+      },
+      "b": {
+        "id": "b",
+        "name": "",
+        "given": "",
+        "family": "",
+        "phones": [],
+        "emails": [],
+        "company": ""
+      },
+      "agree": false
+    },
+    {
+      "name": "a name of signs",
+      "op": "names",
+      "a": {
+        "id": "a",
+        "name": "***",
+        "given": "",
+        "family": "",
+        "phones": [],
+        "emails": [],
+        "company": ""
+      },
+      "b": {
+        "id": "b",
+        "name": "***",
+        "given": "",
+        "family": "",
+        "phones": [],
+        "emails": [],
+        "company": ""
+      },
+      "agree": false
+    },
+    {
+      "name": "a mobile with it",
+      "op": "ninth-digit",
+      "input": "+5511988887777",
+      "want": "+551188887777"
+    },
+    {
+      "name": "a mobile without it",
+      "op": "ninth-digit",
+      "input": "+551188887777",
+      "want": "+5511988887777"
+    },
+    {
+      "name": "a landline",
+      "op": "ninth-digit",
+      "input": "+551133334444"
+    },
+    {
+      "name": "a mobile that never had eight digits",
+      "op": "ninth-digit",
+      "input": "+5511933334444"
+    },
+    {
+      "name": "an area with a zero",
+      "op": "ninth-digit",
+      "input": "+5510988887777"
+    },
+    {
+      "name": "another country",
+      "op": "ninth-digit",
+      "input": "+12025550123"
+    }
+  ]
+}

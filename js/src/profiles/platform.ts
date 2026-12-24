@@ -7,9 +7,13 @@
 // S256 (section 11.13), and the X25519 helpers the relying party's page
 // uses. Part 3: passkeys with PRF (section 11.16), the public PRF salt of a
 // relying party, K_pk from a passkey's PRF output and the kind-3 root wrap
-// under it, and the allowlist of WebAuthn client extension results. The
+// under it, and the allowlist of WebAuthn client extension results. Part 4:
+// the address book (section 11.21), its keys, the grant that gives an app the
+// book's key, the answer to its feeder's challenge, its snapshots and
+// records with their plaintext, and a contact's ref between the apps. The
 // same in Go (profiles/platform), and pinned by the platform's vectors
-// (vectors/platform/id-v1). The relying party itself is
+// (vectors/platform/id-v1) and the address book's
+// (vectors/platform/address-book-v1). The relying party itself is
 // @thehappieco/kit/oidc-rp.
 //
 // Unlike the kit's generic modules, these functions take no profile: they

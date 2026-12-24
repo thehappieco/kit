@@ -234,7 +234,8 @@ func route(target string) string {
 		switch p {
 		case "", "contract", "v1", "accounts", "workspaces", "access", "feed", "events",
 			"tokens", "token-selectors", "applied", "usage", "settings", "commands", "results", "pairing",
-			"entitlements", "link-check", "trim":
+			"entitlements", "link-check", "trim",
+			"address-book", "sources", "reconcile", "snapshots", "chunks", "records", "from", "delete":
 		default:
 			parts[i] = "{id}"
 		}

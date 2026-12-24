@@ -12,3 +12,11 @@ func ShortenFeedPages(bytes int) (restore func()) {
 // StoredLen is what the platform counts of a document against a feed
 // page's bound.
 var StoredLen = storedLen
+
+// ShortenBookPages is ShortenFeedPages for a page of an address book's
+// records.
+func ShortenBookPages(bytes int) (restore func()) {
+	old := maxBookPageBytes
+	maxBookPageBytes = bytes
+	return func() { maxBookPageBytes = old }
+}

@@ -2,8 +2,9 @@
 // of the contract's membership part (SPEC section 11.17), the five of its
 // token part (SPEC section 11.18, tokens.go) and the five of its settings
 // part (SPEC section 11.19: settings.go, and the relink's pairing in
-// pairing.go) and the six of its entitlements part (SPEC section 11.20,
-// entitlements.go) over loopback HTTP, each request
+// pairing.go), the six of its entitlements part (SPEC section 11.20,
+// entitlements.go) and the ten of the address book (SPEC section 11.22,
+// addressbook.go) over loopback HTTP, each request
 // checked in the order the platform's transport checks it, and every
 // answer to a request whose signature held signed with contract.SignAnswer,
 // refusals included. An app's own client, or a contract.Client from Client,
@@ -34,7 +35,8 @@
 //     selector GET's own bucket, else 429 rate_limited, signed (SPEC
 //     section 11.18); then the call itself, whose every answer is signed
 //     (a link check with codes meets its own rate once its body decodes,
-//     SPEC section 11.20).
+//     SPEC section 11.20, and an address book call the account's rate before
+//     that, SPEC section 11.22).
 //
 // Bodies are decoded as strictly as the platform decodes them: one JSON
 // object of valid UTF-8, with no escape of half a UTF-16 surrogate pair
@@ -207,6 +209,9 @@ type Options struct {
 	// then answer unavailable, and EntitlementsError gives the reason. When
 	// nil, the default is DefaultEntitlementsDoc(app).
 	DefaultEntitlements func(app, ws string) contract.EntitlementsDoc
+	// AddressBookFeeder is the app that feeds the address books
+	// (DefaultAddressBookFeeder when empty).
+	AddressBookFeeder string
 }
 
 // Corruption is how Corrupt spoils an answer.
@@ -261,6 +266,10 @@ type Platform struct {
 	confirmed  bool
 	tokens     map[string]*token // by id
 	selectors  map[string]string // token ids, by selector
+	// books are the accounts' address books, by sub, which feeder feeds
+	// (addressbook.go).
+	books  map[string]*addressBook
+	feeder string
 	// trialClocks are the trial clocks a test set, each's end by the trial
 	// code that matches it (entitlements.go).
 	trialClocks map[string]time.Time
@@ -294,6 +303,7 @@ type appState struct {
 	tokenApp
 	settingsApp
 	entitlementsApp
+	addressBookApp
 }
 
 type keptEvent struct {
@@ -343,7 +353,7 @@ func New(opts Options) (*Platform, error) {
 		drain: make(chan struct{}),
 		apps:  map[string]*appState{}, accounts: map[string]*account{}, closed: map[string]bool{}, workspaces: map[string]*workspace{},
 		generation: newUUID(), confirmed: true, tokens: map[string]*token{}, selectors: map[string]string{},
-		trialClocks: map[string]time.Time{},
+		trialClocks: map[string]time.Time{}, books: map[string]*addressBook{}, feeder: cmp.Or(opts.AddressBookFeeder, DefaultAddressBookFeeder),
 	}
 	for _, a := range opts.Apps {
 		switch {
@@ -365,6 +375,7 @@ func New(opts Options) (*Platform, error) {
 			settingsApp: newSettingsApp(opts.LongPolls),
 
 			entitlementsApp: newEntitlementsApp(opts.LongPolls),
+			addressBookApp:  newAddressBookApp(),
 		}
 	}
 	return p, nil
@@ -479,6 +490,8 @@ var calls = map[string]bool{
 	CallSettings: true, CallPersonSettings: true, CallCommands: true, CallResults: true, CallPairing: true,
 	CallEntitlements: true, CallEntitlementsDoc: true, CallEntitlementsApplied: true, CallUsage: true, CallLinkCheck: true,
 	CallTrimResults: true,
+	CallBook:        true, CallAddBookSource: true, CallDeleteBookSource: true, CallReconcileBook: true, CallPutBookChunk: true, CallCommitSnapshot: true,
+	CallBookChunk: true, CallBookRecords: true, CallPutBookRecord: true, CallDeleteBookRecord: true,
 }
 
 // feeds are the calls that take a query.
@@ -543,6 +556,9 @@ func match(method, path string) (route, string, bool) {
 		return rt, arg, true
 	}
 	if rt, arg, ok := matchEntitlements(method, rest); ok {
+		return rt, arg, true
+	}
+	if rt, arg, ok := matchAddressBook(method, rest); ok {
 		return rt, arg, true
 	}
 	switch {
@@ -1251,6 +1267,9 @@ func (p *Platform) postEvent(app *appState, ev contract.Event) contract.EventRes
 	}
 	app.kept[ev.EventID] = keptEvent{workspace: ev.WorkspaceID, typ: ev.Type, item: ev.Item.ID, at: at}
 	app.events = append(app.events, sent)
+	if ev.Type == contract.EventDeleted {
+		p.itemDeletedLocked(app, ev.Item.ID)
+	}
 	return contract.EventResult{EventID: ev.EventID, Outcome: contract.OutcomeAccepted}
 }
 
@@ -1309,6 +1328,7 @@ func (p *Platform) documentLocked(app *appState, sub string) (contract.AccountDo
 		}
 		doc.Workspaces = append(doc.Workspaces, out)
 	}
+	doc.AddressBook = p.bookMemberLocked(app, sub)
 	return doc, true
 }
 
@@ -1599,6 +1619,7 @@ func (p *Platform) CloseAccount(sub string) error {
 	}
 	delete(p.accounts, sub)
 	p.closed[sub] = true
+	p.closeAddressBookLocked(sub)
 	p.republishLocked()
 	return nil
 }
@@ -1801,7 +1822,8 @@ func (p *Platform) ConfirmGeneration() {
 // entitlements feed starts again from 0, and its acknowledgements, the
 // usage reports, the link checks' counts, the trim orders and their
 // results go; the documents the test set stay, without their orders, and
-// come again once their workspaces are named to the app again.
+// come again once their workspaces are named to the app again. The address
+// books stay, and DropAddressBookGrants runs.
 func (p *Platform) Restore() string {
 	p.mu.Lock()
 	defer p.mu.Unlock()
@@ -1814,6 +1836,7 @@ func (p *Platform) Restore() string {
 		app.restoreCommands()
 		app.resetEntitlements()
 	}
+	p.dropBookGrantsLocked()
 	p.generation, p.confirmed = newUUID(), false
 	return p.generation
 }

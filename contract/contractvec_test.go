@@ -84,6 +84,8 @@ func Generate() ([]File, error) {
 		{"wire-trim.json", wireTrim},
 		{"trim-macs.json", trimMACs},
 		{"wire-v012.json", wireV012},
+		// Kit v0.13.0: the address book.
+		{"wire-address-book.json", wireAddressBook},
 	} {
 		v, err := gen.make()
 		if err != nil {

@@ -181,7 +181,9 @@ func TestSpecCitations(t *testing.T) {
 			Orders     []named `json:"orders"`
 			Decisions  []named `json:"decisions"`
 			Runs       []named `json:"runs"`
-			Clean      []struct {
+			// Kit v0.13.0's.
+			Bodies []named `json:"bodies"`
+			Clean  []struct {
 				Raw string `json:"raw"`
 			} `json:"clean"`
 			Hints []struct {
@@ -215,7 +217,7 @@ func TestSpecCitations(t *testing.T) {
 			"freeze": f.Freeze, "caps": f.Caps, "codes_after": f.CodesAfter, "places": f.Places, "trial_stops": f.TrialStops,
 			"cap_stops": f.CapStops, "placed_at": f.PlacedAt, "link_outcomes": f.Outcomes, "reports": f.Reports, "intake": f.Intake, "dates": f.Dates, "floors": f.Floors,
 			"codes": f.Codes, "meet": f.Meet, "differ": f.Differ, "no_code": f.NoCode, "orders": f.Orders,
-			"decisions": f.Decisions, "runs": f.Runs,
+			"decisions": f.Decisions, "runs": f.Runs, "bodies": f.Bodies,
 		} {
 			for _, c := range cases {
 				ids = append(ids, list+"/"+c.Name)
@@ -813,7 +815,9 @@ func TestPlatformContractVectorFiles(t *testing.T) {
 		Orders     []named `json:"orders"`
 		Decisions  []named `json:"decisions"`
 		Runs       []named `json:"runs"`
-		Classes    []struct {
+		// Kit v0.13.0's.
+		Bodies  []named `json:"bodies"`
+		Classes []struct {
 			Code       string `json:"code"`
 			Tightening bool   `json:"tightening"`
 			Class      string `json:"class"`
@@ -889,6 +893,10 @@ func TestPlatformContractVectorFiles(t *testing.T) {
 			"macs 22 (8 valid)"},
 		{"wire-v012.json", "wire-v012", "kit v0.12.0", false, "2c0be71eff8f1deef3ebe2bc7ab6c2fc9a15bdf066dcf53bdabf062d85787d60",
 			"snapshots 15 (6 valid), sections 15 (5 valid), results 8 (4 valid)"},
+		// Kit v0.13.0's, from the platform's build plan of the address book
+		// (section 2) at 42a1de4a.
+		{"wire-address-book.json", "wire-address-book", "kit v0.13.0", true, "b535eb6720c1e514093dad5828581c1cddf72f0656e4ab5396fee3bee53d66b0",
+			"answers 31 (11 valid), documents 18 (9 valid), bodies 41 (12 valid)"},
 	}
 	entries, err := fs.ReadDir(vectors.FS, "platform/contract-v1")
 	if err != nil {
@@ -1016,7 +1024,7 @@ func TestPlatformContractVectorFiles(t *testing.T) {
 			{"freeze", f.Freeze}, {"caps", f.Caps}, {"codes_after", f.CodesAfter}, {"places", f.Places}, {"trial_stops", f.TrialStops},
 			{"cap_stops", f.CapStops}, {"placed_at", f.PlacedAt}, {"link_outcomes", f.Outcomes}, {"reports", f.Reports}, {"intake", f.Intake}, {"dates", f.Dates}, {"floors", f.Floors},
 			{"codes", f.Codes}, {"meet", f.Meet}, {"differ", f.Differ}, {"no_code", f.NoCode}, {"orders", f.Orders},
-			{"decisions", f.Decisions}, {"runs", f.Runs},
+			{"decisions", f.Decisions}, {"runs", f.Runs}, {"bodies", f.Bodies},
 		} {
 			list(l.name, l.cases)
 		}

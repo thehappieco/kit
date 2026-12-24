@@ -97,6 +97,10 @@ type AccountDoc struct {
 	SessionsRevokedAt    *Time       `json:"sessions_revoked_at"`
 	CredentialsRevokedAt *Time       `json:"credentials_revoked_at"`
 	Workspaces           []Workspace `json:"workspaces"`
+	// AddressBook is the person's address book as this app may use it (SPEC
+	// section 11.22), nil when they never allowed it. An app acts on a nil one
+	// by using the book no more, never by erasing.
+	AddressBook *AddressBookMember `json:"address_book,omitzero"`
 }
 
 // Workspace is one of an account's workspaces in its document.
@@ -151,6 +155,9 @@ func (d AccountDoc) Validate() error {
 		if w.Kind == KindPersonal && i != 0 {
 			return invalid("the personal workspace comes first")
 		}
+	}
+	if d.AddressBook != nil {
+		return d.AddressBook.Validate()
 	}
 	return nil
 }

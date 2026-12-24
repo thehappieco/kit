@@ -28,6 +28,7 @@ import { encodeUTF8, type Bytes } from '../../bytes.js'
 import { PlatformError } from '../../errors.js'
 import { parseStrictJSON, StrictJSONError, utf8Length } from '../strictjson.js'
 import { zero } from '../zero.js'
+import { normalizeBookEmail } from './addressbooknorm.js'
 import { isSub } from './rootwrap.js'
 
 /** BOOK_STEP is the step every plaintext is padded to. */
@@ -63,8 +64,8 @@ export interface BookCard {
 
 /**
  * CardRef names a contact inside a record: a card by the source or record it
- * is in, a WhatsApp number spelled as e164, or an email address. A ref to a
- * card that is not found is ignored.
+ * is in, a WhatsApp number spelled as e164, or an email address as
+ * normalizeBookEmail gives it. A ref to a card that is not found is ignored.
  */
 export type CardRef = { in: string; id: string } | { wa: string } | { mail: string }
 
@@ -153,7 +154,11 @@ const cards = (v: unknown): BookCard[] => Array.from(list(v, Infinity, 'the card
 
 function ref(v: unknown): CardRef {
   if (has(v, 'wa')) return { wa: e164(object(v, 'a ref', 'wa').wa, "a ref's number") }
-  if (has(v, 'mail')) return { mail: text(object(v, 'a ref', 'mail').mail, 1, MAX_CARD_ADDRESS_LEN, "a ref's address") }
+  if (has(v, 'mail')) {
+    const mail = text(object(v, 'a ref', 'mail').mail, 1, MAX_CARD_ADDRESS_LEN, "a ref's address")
+    if (normalizeBookEmail(mail) !== mail) refuse("a ref's address")
+    return { mail }
+  }
   const m = object(v, 'a ref', 'in', 'id')
   if (!isSub(m.in)) refuse("a ref's card")
   return { in: m.in, id: text(m.id, 1, MAX_CARD_ID_LEN, "a ref's card") }
@@ -184,6 +189,16 @@ function record(v: unknown, ...extra: string[]): BookRecord {
   }
 }
 
+/** checkBookRecord gives a record back when it is within its bounds. */
+export const checkBookRecord = (r: BookRecord): BookRecord => record(r)
+
+/** writable is a writer's list of cards: each within its bounds, and no id twice. */
+function writable(v: unknown): BookCard[] {
+  const all = cards(v)
+  if (new Set(all.map((c) => c.id)).size !== all.length) refuse('a card id repeated')
+  return all
+}
+
 // ---------------------------------------------------------------------------
 // Writing. JSON.stringify writes a well-formed string as section 10 does, and
 // the checks above build every object with its members in the text's order.
@@ -206,7 +221,8 @@ function pad(...parts: Bytes[]): Bytes {
 }
 
 /**
- * encodeBookChunk writes the plaintext of one snapshot chunk, padded. Cards
+ * encodeBookChunk writes the plaintext of one snapshot chunk, padded. A card
+ * id repeated is refused. Cards
  * that do not fit in 512 KiB are refused: sealSnapshot packs a whole source
  * into as many chunks as it needs.
  */
@@ -238,7 +254,7 @@ export function packCards(list: readonly BookCard[]): Bytes[] {
     size = fixed
   }
   try {
-    for (const c of cards(list)) {
+    for (const c of writable(list)) {
       const one = encodeUTF8(JSON.stringify(c))
       if (fixed + one.length > MAX_BOOK_PLAINTEXT) refuse('a card over 512 KiB')
       if (parts.length > 0 && size + 1 + one.length > MAX_BOOK_PLAINTEXT) flush()
@@ -258,11 +274,13 @@ export function packCards(list: readonly BookCard[]): Bytes[] {
 }
 
 /**
- * encodeBookRecord writes the plaintext of a record, padded. A record over
- * 512 KiB is refused: an imported file is a few records of many cards.
+ * encodeBookRecord writes the plaintext of a record, padded. One that repeats
+ * a card id or is over 512 KiB is refused: an imported file is a few records of many cards.
  */
 export function encodeBookRecord(r: BookRecord): Bytes {
-  const whole = encodeUTF8(JSON.stringify({ v: 1, ...record(r) }))
+  const own = record(r)
+  if (own.kind === 'cards') writable(own.cards)
+  const whole = encodeUTF8(JSON.stringify({ v: 1, ...own }))
   try {
     return pad(whole)
   } finally {
@@ -295,14 +313,19 @@ function unpad(plaintext: Uint8Array): unknown {
   }
 }
 
-/** decodeBookChunk reads the plaintext of one snapshot chunk, padding included, and returns its cards. */
+/**
+ * decodeBookChunk reads the plaintext of one snapshot chunk, padding
+ * included, and returns its cards as they are written. A card id repeated is
+ * the reader's to drop (uniqueBookCards), as openSnapshot does over the whole
+ * source.
+ */
 export function decodeBookChunk(plaintext: Uint8Array): BookCard[] {
   const m = object(unpad(plaintext), 'a chunk', 'v', 'cards')
   if (m.v !== 1) refuse('an unknown version')
   return cards(m.cards)
 }
 
-/** decodeBookRecord reads the plaintext of a record, padding included. */
+/** decodeBookRecord reads the plaintext of a record, padding included, as it is written: openBookRecord drops a card id repeated. */
 export function decodeBookRecord(plaintext: Uint8Array): BookRecord {
   const m = unpad(plaintext)
   if (!has(m, 'v') || (m as { v: unknown }).v !== 1) refuse('an unknown version')

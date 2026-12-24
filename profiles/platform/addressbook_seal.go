@@ -126,8 +126,8 @@ func SnapshotTag(tagKey []byte, b SnapshotBinding, hashes [][]byte) ([]byte, err
 //
 // It refuses, wrapping ErrAddressBook, keys and a binding outside their
 // spelling and a source of over MaxSnapshotChunks chunks, and, wrapping
-// ErrBookPlaintext, a card section 11.21 does not allow or one too large for
-// a chunk of its own.
+// ErrBookPlaintext, a card section 11.21 does not allow, a card id repeated or
+// a card too large for a chunk of its own.
 func SealSnapshot(pub, feedKey []byte, b SnapshotBinding, cards []BookCard) (Snapshot, error) {
 	if err := b.check(); err != nil {
 		return Snapshot{}, err
@@ -208,7 +208,8 @@ func CheckSnapshot(tagKey []byte, b SnapshotBinding, s Snapshot) error {
 // derives from sk_b, and only then opens the chunks with sk_b, in order, and
 // reads their cards. One chunk that does not open or read drops the whole
 // snapshot: the first wraps ErrAddressBook, the second ErrBookPlaintext, and
-// no card is returned.
+// no card is returned. Of a card id repeated anywhere in the source, the
+// first card is returned.
 func OpenSnapshot(sk []byte, b SnapshotBinding, s Snapshot) ([]BookCard, error) {
 	feedKey, err := BookFeedKey(sk, b.Sub, b.BookID)
 	if err != nil {
@@ -248,7 +249,7 @@ func OpenSnapshot(sk []byte, b SnapshotBinding, s Snapshot) ([]BookCard, error) 
 		}
 		cards = append(cards, some...)
 	}
-	return cards, nil
+	return UniqueBookCards(cards), nil
 }
 
 // BookRecordBinding names one version of one record, and the sources it
@@ -261,7 +262,7 @@ type BookRecordBinding struct {
 	// Sources are the source ids the record rests on, sorted and without
 	// repeats: none for the person's own cards. The platform deletes the
 	// record with any of them. They must name every source the record's refs
-	// are in, which this package cannot tell from a record id.
+	// are in: a writer takes them from BookRecordSources, never by hand.
 	Sources []string
 }
 
@@ -299,7 +300,9 @@ func BookRecordAAD(b BookRecordBinding) ([]byte, error) {
 // SealBookRecord seals one version of a record under K_rec (BookRecordsKey),
 // with a nonce read from r (crypto/rand when r is nil). It refuses, wrapping
 // ErrBookPlaintext, a record section 11.21 does not allow, and, wrapping
-// ErrAddressBook, a key that is not 32 bytes and a binding with no AAD.
+// ErrAddressBook, a key that is not 32 bytes, a binding with no AAD, and a
+// ref in a source the binding does not name, as far as an id shows it
+// (BookRecordSources gives the list).
 func SealBookRecord(r io.Reader, recordsKey []byte, b BookRecordBinding, record BookRecord) ([]byte, error) {
 	if len(recordsKey) != KeyLen {
 		return nil, fmt.Errorf("%w: a %d-byte records key", ErrAddressBook, len(recordsKey))
@@ -313,13 +316,16 @@ func SealBookRecord(r io.Reader, recordsKey []byte, b BookRecordBinding, record 
 		return nil, err
 	}
 	defer clear(text)
+	if err := record.checkSources(b.Sources); err != nil {
+		return nil, err
+	}
 	return sealBookGCM(r, recordsKey, aad, text)
 }
 
 // OpenBookRecord opens one version of a record and reads it. A record that
 // does not open wraps ErrAddressBook, one that opens to something else
 // ErrBookPlaintext; either is reported to the person, never treated as a
-// record that is not there.
+// record that is not there. Of a card id repeated, the first card is returned.
 func OpenBookRecord(recordsKey, sealed []byte, b BookRecordBinding) (BookRecord, error) {
 	if len(recordsKey) != KeyLen {
 		return BookRecord{}, fmt.Errorf("%w: a %d-byte records key", ErrAddressBook, len(recordsKey))
@@ -336,5 +342,9 @@ func OpenBookRecord(recordsKey, sealed []byte, b BookRecordBinding) (BookRecord,
 		return BookRecord{}, err
 	}
 	defer clear(text)
-	return DecodeBookRecord(text)
+	r, err := DecodeBookRecord(text)
+	if r.Kind == BookRecordCards {
+		r.Cards = UniqueBookCards(r.Cards)
+	}
+	return r, err
 }

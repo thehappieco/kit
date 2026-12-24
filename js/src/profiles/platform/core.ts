@@ -118,6 +118,8 @@ export {
   type BookGrantBinding,
   type BookKey,
 } from '../../internal/platform/addressbook.js'
+export { normalizeBookEmail, normalizeBookPhone } from '../../internal/platform/addressbooknorm.js'
+export { bookRecordSources, isSelfLink, uniqueBookCards } from '../../internal/platform/addressbookread.js'
 export {
   bookRecordAAD,
   checkSnapshot,

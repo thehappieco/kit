@@ -650,6 +650,13 @@ func FuzzDecodeBookChunk(f *testing.F) {
 			}
 			return
 		}
+		// A writer repeats no card id, and a reader keeps the first.
+		if unique := platform.UniqueBookCards(cards); len(unique) != len(cards) {
+			if _, err := platform.EncodeBookChunk(cards); !errors.Is(err, platform.ErrBookPlaintext) {
+				t.Fatalf("a card id repeated was written: %v", err)
+			}
+			cards = unique
+		}
 		again, err := platform.EncodeBookChunk(cards)
 		if err != nil {
 			t.Fatalf("a chunk that reads does not write: %v", err)
@@ -678,6 +685,9 @@ func FuzzDecodeBookRecord(f *testing.F) {
 				t.Fatalf("unclassified error: %v", err)
 			}
 			return
+		}
+		if r.Kind == platform.BookRecordCards {
+			r.Cards = platform.UniqueBookCards(r.Cards)
 		}
 		again, err := platform.EncodeBookRecord(r)
 		if err != nil {

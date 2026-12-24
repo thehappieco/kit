@@ -98,7 +98,8 @@ type BookPhone struct {
 
 // CardRef names a contact inside a record: a card by the source or record it
 // is in (In and ID), a WhatsApp number (WA, spelled as BookPhone.E164), or an
-// email address (Mail). Exactly one of the three is set. A ref to a card that
+// email address (Mail, as NormalizeBookEmail gives it). Exactly one of the
+// three is set. A ref to a card that
 // is not found is ignored.
 type CardRef struct {
 	In   string
@@ -178,7 +179,7 @@ func (r CardRef) check() error {
 		return refuseText("a ref's card")
 	case r.WA != "" && !bookE164.MatchString(r.WA):
 		return refuseText("a ref's number")
-	case r.Mail != "" && !bookText(r.Mail, 1, MaxCardAddressLen):
+	case r.Mail != "" && (!bookText(r.Mail, 1, MaxCardAddressLen) || NormalizeBookEmail(r.Mail) != r.Mail):
 		return refuseText("a ref's address")
 	}
 	return nil
@@ -218,9 +219,12 @@ func (r BookRecord) check() error {
 }
 
 // EncodeBookChunk writes the plaintext of one snapshot chunk, padded. It
-// refuses a card outside its bounds and cards that do not fit in 512 KiB:
+// refuses a card outside its bounds, a card id repeated and cards that do not fit in 512 KiB:
 // SealSnapshot packs a whole source into as many chunks as it needs.
 func EncodeBookChunk(cards []BookCard) ([]byte, error) {
+	if err := checkUniqueCards(cards); err != nil {
+		return nil, err
+	}
 	list, err := appendCards(nil, cards)
 	if err != nil {
 		return nil, err
@@ -237,6 +241,9 @@ const (
 // chunk as fit, in order. On an error it returns what it had written, for
 // the caller to clear.
 func packCards(cards []BookCard) ([][]byte, error) {
+	if err := checkUniqueCards(cards); err != nil {
+		return nil, err
+	}
 	var out [][]byte
 	// Each text is allocated whole, so that growing it leaves no copy behind.
 	fresh := func() []byte { return append(make([]byte, 0, MaxBookPlaintext), chunkHead...) }
@@ -273,10 +280,13 @@ func packCards(cards []BookCard) ([][]byte, error) {
 }
 
 // EncodeBookRecord writes the plaintext of a record, padded. It refuses a
-// record outside its bounds, one with a member of another kind, and one over
-// 512 KiB: an imported file is a few records of many cards.
+// record outside its bounds, one with a member of another kind, one that
+// repeats a card id, and one over 512 KiB: an imported file is a few records of many cards.
 func EncodeBookRecord(r BookRecord) ([]byte, error) {
 	if err := r.check(); err != nil {
+		return nil, err
+	}
+	if err := checkUniqueCards(r.Cards); err != nil {
 		return nil, err
 	}
 	b := []byte(`{"v":1,"app":`)
@@ -394,7 +404,9 @@ func appendRef(b []byte, r CardRef) []byte {
 }
 
 // DecodeBookChunk reads the plaintext of one snapshot chunk, padding
-// included, and returns its cards, an empty list for an empty source.
+// included, and returns its cards as they are written, an empty list for an
+// empty source. A card id repeated is the reader's to drop
+// (UniqueBookCards), as OpenSnapshot does over the whole source.
 func DecodeBookChunk(plaintext []byte) ([]BookCard, error) {
 	text, err := unpadBook(plaintext)
 	if err != nil {
@@ -410,7 +422,8 @@ func DecodeBookChunk(plaintext []byte) ([]BookCard, error) {
 	return readCards(m["cards"])
 }
 
-// DecodeBookRecord reads the plaintext of a record, padding included.
+// DecodeBookRecord reads the plaintext of a record, padding included, as it
+// is written: OpenBookRecord drops a card id repeated.
 func DecodeBookRecord(plaintext []byte) (BookRecord, error) {
 	r, err := decodeBookRecord(plaintext)
 	if err != nil {

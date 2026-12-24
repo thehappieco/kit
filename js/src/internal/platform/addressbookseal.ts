@@ -39,6 +39,7 @@ import {
   sealBookGCM,
   sha256,
 } from './addressbook.js'
+import { checkRecordSources, uniqueBookCards } from './addressbookread.js'
 import { decodeBookChunk, decodeBookRecord, encodeBookRecord, isPaddedLen, packCards, type BookCard, type BookRecord } from './addressbooktext.js'
 import { ENC_LEN, openBase, sealBase, TAG_LEN } from './hpkebase.js'
 import { isEpoch, isSub } from './rootwrap.js'
@@ -165,7 +166,8 @@ function copySnapshot(s: Snapshot): Snapshot {
  * openSnapshot is the reader: it runs checkSnapshot under the tag key it
  * derives from sk_b, and only then opens the chunks with sk_b, in order, and
  * reads their cards. One chunk that does not open (address_book) or read
- * (book_plaintext) drops the whole snapshot: no card is returned.
+ * (book_plaintext) drops the whole snapshot: no card is returned. Of a card
+ * id repeated anywhere in the source, the first card is returned.
  */
 export async function openSnapshot(sk: Uint8Array, b: SnapshotBinding, s: Snapshot): Promise<BookCard[]> {
   checkSnapshotBinding(b)
@@ -199,7 +201,7 @@ export async function openSnapshot(sk: Uint8Array, b: SnapshotBinding, s: Snapsh
       zero(text)
     }
   }
-  return out
+  return uniqueBookCards(out)
 }
 
 /** BookRecordBinding names one version of one record, and the sources it rests on. */
@@ -215,8 +217,8 @@ export interface BookRecordBinding {
   /**
    * The source ids the record rests on, sorted and without repeats: none for
    * the person's own cards. The platform deletes the record with any of
-   * them. They must name every source the record's refs are in, which this
-   * module cannot tell from a record id.
+   * them. They must name every source the record's refs are in: a writer
+   * takes them from bookRecordSources, never by hand.
    */
   sources: readonly string[]
 }
@@ -238,11 +240,16 @@ export function bookRecordAAD(b: BookRecordBinding): string {
   return bookArray('record', b.sub, b.bookId, b.recordId, b.version, ...sources)
 }
 
-/** sealBookRecord seals one version of a record under K_rec (bookRecordsKey), with a fresh nonce. */
+/**
+ * sealBookRecord seals one version of a record under K_rec (bookRecordsKey),
+ * with a fresh nonce. A ref in a source the binding does not name is refused,
+ * as far as an id shows it: bookRecordSources gives the list.
+ */
 export async function sealBookRecord(recordsKey: CryptoKey | Uint8Array, b: BookRecordBinding, record: BookRecord): Promise<Bytes> {
   const aad = bookRecordAAD(b)
   const text = encodeBookRecord(record)
   try {
+    checkRecordSources(record, b.sources)
     return await sealBookGCM(recordsKey, aad, text)
   } finally {
     zero(text)
@@ -253,14 +260,15 @@ export async function sealBookRecord(recordsKey: CryptoKey | Uint8Array, b: Book
  * openBookRecord opens one version of a record and reads it. One that does
  * not open is address_book, one that opens to something else book_plaintext;
  * either is reported to the person, never treated as a record that is not
- * there.
+ * there. Of a card id repeated, the first card is returned.
  */
 export async function openBookRecord(recordsKey: CryptoKey | Uint8Array, sealed: Uint8Array, b: BookRecordBinding): Promise<BookRecord> {
   const aad = bookRecordAAD(b)
   if (!(sealed instanceof Uint8Array) || !isPaddedLen(sealed.length - GCM_OVERHEAD)) refuse('a record of a length no record has')
   const text = await openBookGCM(recordsKey, aad, sealed)
   try {
-    return decodeBookRecord(text)
+    const r = decodeBookRecord(text)
+    return r.kind === 'cards' ? { ...r, cards: uniqueBookCards(r.cards) } : r
   } finally {
     zero(text)
   }

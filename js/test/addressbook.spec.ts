@@ -46,12 +46,26 @@ const MEMBERS: Record<string, string> = {
   ref: 'k_ref in card_id ref',
 }
 
-function load(kind: string): File {
+// The same for reading.json, whose ops of the same name hold other members.
+const READING: Record<string, string> = {
+  sources: 'text source_ids sources',
+  'seal-record': 'k_rec sub book_id record_id version sources text',
+  snapshot: 'sk_b sub book_id source_id seq chunks hashes tag canonical',
+  record: 'k_rec sub book_id record_id version record canonical',
+  'write-chunk': 'text',
+  'write-record': 'text',
+  'record-text': 'text',
+  'self-link': 'text self',
+  phone: 'input country want',
+  email: 'input want',
+}
+
+function load(kind: string, membersOf = MEMBERS): File {
   const f = JSON.parse(text(`platform/address-book-v1/${kind}.json`)) as File
   if (f.format !== PLATFORM_FORMAT || f.version !== 1 || f.kind !== `address-book-${kind}`) throw new Error(`${kind}: another header`)
   const ids = new Set<string>()
   for (const c of f.cases) {
-    const members = MEMBERS[c.op]?.split(' ')
+    const members = membersOf[c.op]?.split(' ')
     if (members === undefined) throw new Error(`${kind}: op ${c.op} is not handled`)
     for (const m of Object.keys(c)) if (!['name', 'op', 'error', ...members].includes(m)) throw new Error(`${kind}: ${c.op}/${c.name}: member ${m} is not read`)
     const id = `${c.op}/${c.name}`
@@ -262,6 +276,61 @@ describe('platform/address-book-v1/contents.json', () => {
   it('uses every blob', () => {
     expect([...used].sort()).toEqual(Object.keys(file.blobs ?? {}).sort())
   })
+})
+
+describe('platform/address-book-v1/reading.json', () => {
+  for (const c of load('reading', READING).cases) {
+    it(`${c.op}/${c.name}`, async () => {
+      const record = () => platform.decodeBookRecord(padded(c.text))
+      switch (c.op) {
+        case 'sources': {
+          const r = record()
+          const sources = () => platform.bookRecordSources(r, c.source_ids ?? [])
+          if (c.error !== undefined) return refused(sources, c.error)
+          return expect(sources()).toEqual(c.sources ?? [])
+        }
+        case 'seal-record': {
+          const r = record()
+          return refused(() => platform.sealBookRecord(bytes(c.k_rec), recordBinding(c), r), c.error)
+        }
+        case 'snapshot': {
+          const s = { chunks: c.chunks.map((b: string) => bytes(b)), hashes: c.hashes.map((b: string) => bytes(b)), tag: bytes(c.tag) }
+          return expect(await platform.openSnapshot(bytes(c.sk_b), snapshotBinding(c), s)).toEqual(JSON.parse(c.canonical).cards)
+        }
+        case 'record': {
+          const r = await platform.openBookRecord(bytes(c.k_rec), bytes(c.record), recordBinding(c))
+          return expect(platform.encodeBookRecord(r)).toEqual(padded(c.canonical))
+        }
+        case 'write-chunk': {
+          const cards = platform.decodeBookChunk(padded(c.text))
+          const { sk, pub } = await book()
+          const feed = await platform.bookFeedKey(sk, SUB, BOOK)
+          await refused(() => platform.encodeBookChunk(cards), c.error)
+          return refused(() => platform.sealSnapshot(pub, feed, SNAPSHOT, cards), c.error)
+        }
+        case 'write-record': {
+          const r = record()
+          return refused(() => platform.encodeBookRecord(r), c.error)
+        }
+        case 'record-text':
+          if (c.error !== undefined) return refused(record, c.error)
+          return expect(platform.encodeBookRecord(record())).toEqual(padded(c.text))
+        case 'self-link':
+          return expect(platform.isSelfLink(record())).toBe(c.self)
+        case 'phone': {
+          const got = platform.normalizeBookPhone(c.input, c.country)
+          expect(got).toBe(c.want)
+          if (got !== undefined) expect(platform.normalizeBookPhone(got)).toBe(got)
+          return
+        }
+        case 'email':
+          expect(platform.normalizeBookEmail(c.input)).toBe(c.want)
+          return expect(platform.normalizeBookEmail(c.want)).toBe(c.want)
+        default:
+          throw new Error(`op ${c.op} is not handled`)
+      }
+    })
+  }
 })
 
 const SUB = '01a0f755-f200-7671-800b-c6c819225920'

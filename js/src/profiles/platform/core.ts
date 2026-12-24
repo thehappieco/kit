@@ -138,6 +138,7 @@ export {
   type BookPerson,
   type BookSuggestion,
   type JoinReason,
+  type MatchOptions,
   type OpenBook,
   type SharedContact,
   type SuggestionReason,

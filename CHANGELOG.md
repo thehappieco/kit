@@ -2,7 +2,9 @@
 
 One version covers both languages. Before 1.0.0 a minor version may change APIs but never bytes; a patch changes neither.
 
-## Unreleased
+## v0.13.0
+
+The release date is the tag's.
 
 - The platform's address book (SPEC section 11.21, spec version 13), Go `profiles/platform` and TypeScript `@thehappieco/kit/profiles/platform`, from the platform's `docs/protocol/address-book-v1.md` at platform commit `42a1de4a`: one book of contacts per account that the person's own pages read and write and no server can read.
   - Keys: `BookKey`, `BookPublicKey`, `BookFeedKey`, `BookRecordsKey`, `BookRefKey`, `BookTagKey` (`deriveBookKey`, `bookPublicKey`, `bookFeedKey`, `bookRecordsKey`, `bookRefKey`, `bookTagKey`; in TypeScript the last three are non-extractable).
@@ -18,12 +20,14 @@ One version covers both languages. Before 1.0.0 a minor version may change APIs 
   - `AccountDoc.AddressBook`, the account document's optional `address_book`. The document of an account that never allowed the app is byte for byte what it was, and every release since v0.8.0 ignores the member.
   - The bodies and answers of the ten calls, each with `Validate` (`AddressBook`, `BookSource`, `BookSnapshot`, `BookSourceRequest`, `BookSourceAnswer`, `BookChunk`, `BookCommit`, `BookReconcile`, `BookReconciled`, `BookRecordWrite`, `BookRecordDelete`, `BookRecordItem`, `BookRecordPage`), `Base64URL`, which prints its length alone, and the calls' limits.
   - Ten methods of `Client`: `AddressBook`, `AddBookSource`, `DeleteBookSource`, `PutBookChunk`, `CommitBookSnapshot`, `ReconcileBookSources`, `BookChunk`, `BookRecords`, `PutBookRecord`, `DeleteBookRecord`.
+  - An upload starts at chunk 1, which drops what an abandoned one left. A reconcile deletes sources only while the book waits after a restore of the platform's database, and a source missing from its answer is off: the feeder never makes it again by itself.
   - `contracttest` plays them, with what the person does on id. and in the console: `AllowAddressBook`, `StopAddressBook`, `SwitchBookSourceOff`, `DeleteAddressBook`, `DropAddressBookGrants`, and `Options.AddressBookFeeder`. A struct literal of `Options` by position misses the new field.
 - Wappie's notice `credentials_revoked` in a person's settings document (SPEC section 11.19), Go, package `contract`: `NoticeCredentialsRevoked`, `CredentialsRevokedParams`, `MaxNoticeCount`. It says how much a recovery of the account ended in the app. `NoticeCodes("wappie")`, and the reference app's, gain it last, so a consumer that draws notices by code needs a case for it. A platform on an earlier kit refuses the whole person document that carries it, so the platform's release that reads it goes first.
-- Who of the book's contacts is one person (SPEC section 11.23), TypeScript only: `matchBook`, `bookNamesAgree`, `otherNinthDigitForm`. Exact phones and addresses alone join, never in a chain; everything else is a suggestion with its reason.
-- Contact files (SPEC section 11.24), TypeScript only: `parseContactFile` (vCard 2.1 to 4.0, and the CSV of Google Contacts and of Outlook in English), which never throws, `exportVCard` (vCard 3.0), and `splitBookCards`, which cuts an import into records.
+- Who of the book's contacts is one person (SPEC section 11.23), TypeScript only: `matchBook`, `bookNamesAgree`, `otherNinthDigitForm`, with `MatchOptions`. Exact phones and addresses alone join, never in a chain and never under names that may be two people's; everything else is a suggestion with its reason. Brazil's ninth digit is a suggestion too, and a join only for an app that passes `{ joinNinthDigit: true }`.
+- Contact files (SPEC section 11.24), TypeScript only: `parseContactFile` (vCard 2.1 to 4.0, and the CSV of Google Contacts and of Outlook in English, of up to 100,000 contacts), which never throws, `exportVCard` (vCard 3.0), and `splitBookCards`, which cuts an import into records.
 - Six vector files: `platform/address-book-v1/keys.json`, `contents.json`, `reading.json` and `matching.json`, and `platform/contract-v1/wire-address-book.json` and `wire-v013.json`.
 - Two new error codes of the platform profile, `address_book` (`ErrAddressBook`) and `book_plaintext` (`ErrBookPlaintext`). In TypeScript they join the `PlatformErrorCode` union, so an exhaustive `Record<PlatformErrorCode, ...>` or `switch` of a consumer needs both.
+- TypeScript's root wraps zero the copy of a raw key they give the engine.
 - No vector file of an earlier release and no byte of any profile changes.
 
 ## v0.12.0

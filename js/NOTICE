@@ -130,6 +130,24 @@ were produced by the kit's code (contract/contractvec_entitlements_test.go,
 contract/contractvec_usage_test.go, contract/contractvec_trialcodes_test.go,
 contract/contractvec_trim_test.go, contract/contractvec_v012_test.go).
 
+The platform's address book (profiles/platform: addressbook.go,
+addressbook_text.go, addressbook_reading.go and addressbook_seal.go;
+js/src/internal/platform: addressbook.ts, addressbooktext.ts,
+addressbookread.ts, addressbookseal.ts, addressbooknorm.ts,
+addressbookmatch.ts and addressbookfile.ts; with their tests) was written in
+the kit from the platform's docs/protocol/address-book-v1.md at commit
+42a1de4a and section 4 of docs/design/2026-12-24/address-book-plan.md at
+commit 7270025c, under the platform's decision 0077; and its part of the
+product contract (contract: addressbook.go, addressbook_client.go, with their
+tests; contract/contracttest/addressbook.go) from section 2 of
+docs/design/2026-12-24/address-book-build-plan.md at commit 7270025c. The six
+vector files kit v0.13.0 adds are the kit's: keys.json, contents.json and
+reading.json under vectors/platform/address-book-v1 were produced by its code
+(profiles/platform/addressbookvec_test.go and addressbookvec_reading_test.go),
+matching.json there was written by hand, and wire-address-book.json and
+wire-v013.json under vectors/platform/contract-v1 were produced by its code
+(contract/contractvec_addressbook_test.go, contract/contractvec_v013_test.go).
+
 This project includes dependencies distributed under their own licenses. Go
 dependencies and versions are recorded in go.mod/go.sum (golang.org/x/crypto,
 golang.org/x/text and github.com/google/uuid, all BSD-3-Clause; and

@@ -4,15 +4,24 @@ One version covers both languages. Before 1.0.0 a minor version may change APIs 
 
 ## Unreleased
 
-- The platform's address book (SPEC section 11.21, spec version 13), Go `profiles/platform` and TypeScript `@thehappieco/kit/profiles/platform`, from the platform's `docs/protocol/address-book-v1.md` at platform commit `7270025c`: one book of contacts per account that the person's own pages read and write and no server can read.
+- The platform's address book (SPEC section 11.21, spec version 13), Go `profiles/platform` and TypeScript `@thehappieco/kit/profiles/platform`, from the platform's `docs/protocol/address-book-v1.md` at platform commit `42a1de4a`: one book of contacts per account that the person's own pages read and write and no server can read.
   - Keys: `BookKey`, `BookPublicKey`, `BookFeedKey`, `BookRecordsKey`, `BookRefKey`, `BookTagKey` (`deriveBookKey`, `bookPublicKey`, `bookFeedKey`, `bookRecordsKey`, `bookRefKey`, `bookTagKey`; in TypeScript the last three are non-extractable).
   - The grant that gives an app the book's key: `SealBookGrant`, which opens and compares what it made, `OpenBookGrant`, `BookGrantAAD`.
   - The answer to the feeder's challenge: `FeedAccept`, `CheckFeedAccept`. The seal that carries the challenge is the feeder's own.
   - Snapshots: `SealSnapshot`, `OpenSnapshot`, which checks the tag, the count and the hashes before it opens anything, `CheckSnapshot`, `SnapshotTag`, `SnapshotManifest`, `SnapshotChunkAAD`.
   - Records: `SealBookRecord`, `OpenBookRecord`, `BookRecordAAD`, which refuses sources out of order or repeated.
-  - The plaintext: `EncodeBookChunk`, `DecodeBookChunk`, `EncodeBookRecord`, `DecodeBookRecord`, strict both ways, with the kit's own bounds.
+  - The plaintext: `EncodeBookChunk`, `DecodeBookChunk`, `EncodeBookRecord`, `DecodeBookRecord`, strict both ways. Writers refuse a card id repeated; `OpenSnapshot` and `OpenBookRecord` keep the first; a ref's `mail` is held to its one spelling.
+  - For a writer: `BookRecordSources` (`bookRecordSources`), the sorted list of the sources a record's refs use, from the record and the ids of the open book's sources; `SealBookRecord` refuses a record that leaves one out where it can tell. For a reader: `UniqueBookCards`, `IsSelfLink`.
+  - The one spelling to compare: `NormalizeBookEmail`, and `NormalizeBookPhone`, E.164 only when a text says one number for certain, with rules of its own for Brazil.
   - A contact's ref between two apps: `BookRef`, `ValidBookRef` (`bookRef`, `isBookRef`).
-  - Two vector files, `platform/address-book-v1/keys.json` and `contents.json`, written by Go and written again and opened by both languages.
+- The address book over the product contract (SPEC section 11.22), Go, package `contract`, ahead of the platform's release:
+  - `AccountDoc.AddressBook`, the account document's optional `address_book`. The document of an account that never allowed the app is byte for byte what it was, and every release since v0.8.0 ignores the member.
+  - The bodies and answers of the ten calls, each with `Validate` (`AddressBook`, `BookSource`, `BookSnapshot`, `BookSourceRequest`, `BookSourceAnswer`, `BookChunk`, `BookCommit`, `BookReconcile`, `BookReconciled`, `BookRecordWrite`, `BookRecordDelete`, `BookRecordItem`, `BookRecordPage`), `Base64URL`, which prints its length alone, and the calls' limits.
+  - Ten methods of `Client`: `AddressBook`, `AddBookSource`, `DeleteBookSource`, `PutBookChunk`, `CommitBookSnapshot`, `ReconcileBookSources`, `BookChunk`, `BookRecords`, `PutBookRecord`, `DeleteBookRecord`.
+  - `contracttest` plays them, with what the person does on id. and in the console: `AllowAddressBook`, `StopAddressBook`, `SwitchBookSourceOff`, `DeleteAddressBook`, `DropAddressBookGrants`, and `Options.AddressBookFeeder`. A struct literal of `Options` by position misses the new field.
+- Who of the book's contacts is one person (SPEC section 11.23), TypeScript only: `matchBook`, `bookNamesAgree`, `otherNinthDigitForm`. Exact phones and addresses alone join, never in a chain; everything else is a suggestion with its reason.
+- Contact files (SPEC section 11.24), TypeScript only: `parseContactFile` (vCard 2.1 to 4.0, and the CSV of Google Contacts and of Outlook in English), which never throws, `exportVCard` (vCard 3.0), and `splitBookCards`, which cuts an import into records.
+- Five vector files: `platform/address-book-v1/keys.json`, `contents.json`, `reading.json` and `matching.json`, and `platform/contract-v1/wire-address-book.json`.
 - Two new error codes of the platform profile, `address_book` (`ErrAddressBook`) and `book_plaintext` (`ErrBookPlaintext`). In TypeScript they join the `PlatformErrorCode` union, so an exhaustive `Record<PlatformErrorCode, ...>` or `switch` of a consumer needs both.
 - No vector file of an earlier release and no byte of any profile changes.
 

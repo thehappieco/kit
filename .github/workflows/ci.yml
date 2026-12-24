@@ -58,6 +58,14 @@ jobs:
       # own profile: it must write all fourteen platform files byte for byte.
       - name: the platform's files reproduce from the kit's copy of its generator
         run: make vectors-platform-regen
+      # The fuzz engine of go1.26.9 can end a clean run as "context deadline
+      # exceeded" (go.dev/issue/75804); 1.26.12 is the first 1.26 release
+      # without that. Everything above ran on 1.26.9.
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version: '1.26.12'
+          cache: false
+      - run: go version | grep -q 'go1.26.12 '
       # The parsers a server runs on untrusted input: the envelope, the
       # request signature, the key bundle, every field of the platform's
       # requests (addresses, base64url, recovery codes, relying party ids,

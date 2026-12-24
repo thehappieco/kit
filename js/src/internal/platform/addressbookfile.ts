@@ -15,7 +15,7 @@
 //
 // TypeScript only: a file is read, and written, in the person's browser.
 
-import { formatUUID, type Bytes } from '../../bytes.js'
+import { encodeUTF8, formatUUID, type Bytes } from '../../bytes.js'
 import { PlatformError } from '../../errors.js'
 import { utf8Length } from '../strictjson.js'
 import { normalizeBookEmail, normalizeBookPhone } from './addressbooknorm.js'
@@ -32,12 +32,18 @@ import {
 
 /** MAX_CONTACT_FILE is the size of the largest file read, in bytes, or in UTF-16 units for a text: contacts with their photos. */
 export const MAX_CONTACT_FILE = 32 * 1024 * 1024
-/** MAX_FILE_CONTACTS is the most contacts a file may hold, the most people a book may (the platform's decision 0077). */
-export const MAX_FILE_CONTACTS = 10_000
+/**
+ * MAX_FILE_CONTACTS is the most contacts a file may hold: well over the
+ * 10,000 people of a book (the platform's decision 0077), which the app
+ * counts, since a person is several cards and a book's export must read back.
+ */
+export const MAX_FILE_CONTACTS = 100_000
 
 // The longest value held; a longer one is cut there. Every bound of a card is
 // far below it, so what is cut is dropped, and counted, as any other too long.
 const MAX_VALUE = 64 * 1024
+// The longest name and parameters of a vCard's property that are looked at.
+const MAX_HEAD = 1024
 // Google's own header has under 200 columns.
 const MAX_COLUMNS = 2_000
 
@@ -112,24 +118,59 @@ function decodeAs(encoding: string, bytes: Uint8Array): string | undefined {
   }
 }
 
-/** decode takes UTF-16 by its byte order mark, else UTF-8, else the Windows code page old exports use, which has a letter for every byte. */
+/** decode takes UTF-16 by its byte order mark, else UTF-8; and in a file that is neither, each line that is not UTF-8 in the Windows code page old exports use. */
 function decode(b: Uint8Array): string {
   const utf16 = b[0] === 0xff && b[1] === 0xfe ? 'utf-16le' : b[0] === 0xfe && b[1] === 0xff ? 'utf-16be' : undefined
   if (utf16 !== undefined) return new TextDecoder(utf16).decode(b)
-  // An old phone folds a vCard's line inside a letter, which unfolding mends.
-  return decodeAs('utf-8', b) ?? decodeAs('utf-8', unfold(b)) ?? new TextDecoder('windows-1252').decode(b)
+  return decodeAs('utf-8', b) ?? new TextDecoder('utf-8', { ignoreBOM: true }).decode(mended(whole(b)))
 }
 
-/** unfold joins a vCard's folded lines: a line break before a space or a tab goes, with it. */
-function unfold(b: Uint8Array): Bytes {
+/** whole joins the letters an old phone cut in half where it folded a vCard's line. The other folds are readVCards'. */
+function whole(b: Uint8Array): Bytes {
   const out = new Uint8Array(b.length)
   let n = 0
   for (let i = 0; i < b.length; i++) {
     const brk = b[i] === 0x0a ? 1 : b[i] === 0x0d && b[i + 1] === 0x0a ? 2 : 0
-    if (brk > 0 && (b[i + brk] === 0x20 || b[i + brk] === 0x09)) i += brk
+    if (brk > 0 && b[i - 1] >= 0x80 && (b[i + brk] === 0x20 || b[i + brk] === 0x09) && b[i + brk + 1] >> 6 === 0b10) i += brk
     else out[n++] = b[i]
   }
   return out.subarray(0, n)
+}
+
+/** mended gives the text in UTF-8: a line that is not is taken as windows-1252, which has a letter for every byte, and the others stay as they are. */
+function mended(b: Uint8Array): Bytes {
+  const letters = Array.from({ length: 128 }, (_, i) => encodeUTF8(new TextDecoder('windows-1252').decode(Uint8Array.of(128 + i))))
+  const out = new Uint8Array(3 * b.length)
+  let n = 0
+  for (let at = 0; at < b.length; ) {
+    const next = b.indexOf(0x0a, at)
+    const end = next < 0 ? b.length : next + 1
+    if (isUTF8(b, at, end)) {
+      out.set(b.subarray(at, end), n)
+      n += end - at
+    } else {
+      for (let i = at; i < end; i++) {
+        if (b[i] < 0x80) out[n++] = b[i]
+        else for (const c of letters[b[i] - 128]) out[n++] = c
+      }
+    }
+    at = end
+  }
+  return out.subarray(0, n)
+}
+
+/** isUTF8 says whether b[at:end] is UTF-8 (RFC 3629, section 4), without a decoder's cost for each of a file's lines. */
+function isUTF8(b: Uint8Array, at: number, end: number): boolean {
+  const rest = (i: number, low = 0x80, high = 0xbf): boolean => i < end && b[i] >= low && b[i] <= high
+  for (let i = at; i < end; ) {
+    const c = b[i]
+    if (c < 0x80) i++
+    else if (c >= 0xc2 && c <= 0xdf && rest(i + 1)) i += 2
+    else if (c >= 0xe0 && c <= 0xef && rest(i + 1, c === 0xe0 ? 0xa0 : 0x80, c === 0xed ? 0x9f : 0xbf) && rest(i + 2)) i += 3
+    else if (c >= 0xf0 && c <= 0xf4 && rest(i + 1, c === 0xf0 ? 0x90 : 0x80, c === 0xf4 ? 0x8f : 0xbf) && rest(i + 2) && rest(i + 3)) i += 4
+    else return false
+  }
+  return true
 }
 
 /** plain gives a value as one line of well-formed Unicode: control characters and white space are one space. */
@@ -209,7 +250,8 @@ class CardMaker {
 
   #phone({ text, wa }: Contact['phones'][number]): BookPhone | undefined | '' {
     const raw = plain(text)
-    const e164 = normalizeBookPhone(raw, this.#options.country) ?? this.#asked(raw) ?? (wa !== undefined && /^[1-9][0-9]{6,14}$/.test(wa) ? `+${wa}` : undefined)
+    // An E.164 number as it is written is one, however short: a book may hold it.
+    const e164 = normalizeBookPhone(raw, this.#options.country) ?? this.#asked(raw) ?? (E164.test(raw) ? raw : undefined) ?? (wa !== undefined && /^[1-9][0-9]{6,14}$/.test(wa) ? `+${wa}` : undefined)
     if (e164 !== undefined) return { e164 }
     if (raw === '') return ''
     return isBookText(raw, 1, MAX_CARD_ADDRESS_LEN) ? { raw } : undefined
@@ -264,8 +306,11 @@ function readVCards(text: string, maker: CardMaker): 'vcard' {
   let size = 0
   let kept = false
   // Whether the property is quoted-printable, and goes on in the next line.
+  // Known of one that is not kept too: a note's next line may read "TEL:".
   let printable = false
   let soft = false
+  // Its text up to the ':', which a fold may cut, or undefined after it.
+  let head: string | undefined
 
   const property = (): void => {
     if (line.length === 0) return
@@ -286,6 +331,16 @@ function readVCards(text: string, maker: CardMaker): 'vcard' {
     while (end < text.length && text.charCodeAt(end) !== 0x0a && text.charCodeAt(end) !== 0x0d) end++
     const first = text.charCodeAt(at)
     const folded = first === 0x20 || first === 0x09
+    if (!folded && !soft) {
+      head = ''
+      printable = false
+    }
+    if (head !== undefined) {
+      const colon = text.slice(at, Math.min(end, at + MAX_HEAD)).indexOf(':')
+      head += text.slice(folded ? at + 1 : at, colon < 0 ? Math.min(end, at + MAX_HEAD) : at + colon)
+      if (colon >= 0) printable = /QUOTED-PRINTABLE/i.test(head)
+      if (colon >= 0 || head.length >= MAX_HEAD) head = undefined
+    }
     if (folded || soft) {
       // Past the bound, only its length is known: the value is not taken.
       if (kept) {
@@ -294,17 +349,16 @@ function readVCards(text: string, maker: CardMaker): 'vcard' {
       }
     } else {
       property()
-      const head = /^(?:[A-Za-z0-9-]{1,64}\.)?([A-Za-z0-9-]{1,64})[;:]/.exec(text.slice(at, Math.min(end, at + 130)))
-      kept = head !== null && KEPT.has(head[1].toUpperCase())
+      const name = /^(?:[A-Za-z0-9-]{1,64}\.)?([A-Za-z0-9-]{1,64})[;:]/.exec(text.slice(at, Math.min(end, at + 130)))
+      kept = name !== null && KEPT.has(name[1].toUpperCase())
       if (kept) {
         size = end - at
         line = [text.slice(at, Math.min(end, at + MAX_VALUE))]
-        printable = /QUOTED-PRINTABLE/i.test(line[0].slice(0, line[0].indexOf(':') + 1))
       }
     }
     // Quoted-printable goes on after a line that ends with "=".
-    soft = kept && printable && end > at && text[end - 1] === '='
-    if (soft && size <= MAX_VALUE) line.push((line.pop() as string).slice(0, -1))
+    soft = printable && end > at && text[end - 1] === '='
+    if (soft && kept && size <= MAX_VALUE) line.push((line.pop() as string).slice(0, -1))
     at = end + (text.charCodeAt(end) === 0x0d && text.charCodeAt(end + 1) === 0x0a ? 2 : 1)
   }
   property()

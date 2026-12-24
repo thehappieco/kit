@@ -51,6 +51,25 @@ describe('parseContactFile, a vCard', () => {
     expect(got.cards).toEqual([card({ name: 'José Gonçalves', given: 'José', family: 'Gonçalves', company: 'Café', phones: [{ e164: '+12025550123' }] })])
   })
 
+  it.each([
+    ['a note', 'NOTE;ENCODING=QUOTED-PRINTABLE:Esposa Ana=0D=0A='],
+    ['a note of 2.1, its encoding bare', 'NOTE;CHARSET=UTF-8;QUOTED-PRINTABLE:Esposa=0D=0A='],
+    ['an address', 'item1.ADR;HOME;ENCODING=QUOTED-PRINTABLE:;;Rua A=0D=0A='],
+    ['a label', 'LABEL;WORK;encoding=quoted-printable:Rua A='],
+    ['a property nobody knows', 'X-ANYTHING;ENCODING=QUOTED-PRINTABLE:a='],
+    ['a note whose head is folded', 'NOTE;CHARSET=UTF-8;\r\n ENCODING=\r\n QUOTED-PRINTABLE:Esposa=0D=0A='],
+  ])('walks past %s, whatever its next lines look like', (_, head) => {
+    const rest = ['Tel: +55 11 98888-7777=', 'EMAIL:ana@example.com=0D=0A=', 'N:foo=', 'END:VCARD=', ' BEGIN:VCARD=', 'the end']
+    const file = ['BEGIN:VCARD', 'VERSION:2.1', 'FN:Bruno Costa', head, ...rest, 'TEL;CELL:+12025550123', 'END:VCARD', ''].join('\r\n')
+    expect(read(file)).toEqual({ ok: true, format: 'vcard', skipped: 0, dropped: 0, cards: [card({ name: 'Bruno Costa', phones: [{ e164: '+12025550123' }] })] })
+  })
+
+  it('reads the line after a note that is not quoted-printable, though it ends with "="', () => {
+    expect(read(vcard('FN:Ana', 'NOTE:a=', 'TEL:+12025550123', 'URL:https://example.com/?q=', 'NOTE;X=QUOTED-PRINTABLE:b', 'nothing=', 'EMAIL:ana@example.com')).cards).toEqual([
+      card({ name: 'Ana', phones: [{ e164: '+12025550123' }], emails: ['ana@example.com'] }),
+    ])
+  })
+
   it('takes the number of a WAID only where the text has none', () => {
     const got = read(vcard('FN:Ana', 'TEL;waid=551188887777:98888-7777') + vcard('FN:Bia', 'TEL;waid=551188887777:+55 11 98888-7777') + vcard('FN:Caio', 'TEL;waid=x:123'))
     expect(got.cards.map((c) => c.phones)).toEqual([[{ e164: '+551188887777' }], [{ e164: '+5511988887777' }], [{ raw: '123' }]])
@@ -67,6 +86,34 @@ describe('parseContactFile, a vCard', () => {
     const text = vcard('FN:José')
     const wide = (little: boolean): Uint8Array => Uint8Array.from([...`\ufeff${text}`].flatMap((c) => { const n = c.charCodeAt(0); return little ? [n & 255, n >> 8] : [n >> 8, n & 255] }))
     for (const file of [text, `\ufeff${text}`, utf8(text), utf8(`\ufeff${text}`), wide(true), wide(false), Uint8Array.from([...text].map((c) => c.charCodeAt(0)))]) expect(read(file).cards[0].name).toBe('José')
+  })
+
+  it('reads each line of a file of two encodings in its own', () => {
+    const latin1 = (t: string): number[] => [...t].map((c) => c.charCodeAt(0))
+    const file = Uint8Array.from([...utf8(vcard('FN:João Conceição')), ...latin1(vcard('FN:José')), ...utf8(vcard('FN:Zoë 😀', 'N:Zo'))])
+    expect(read(file)).toMatchObject({ dropped: 0, cards: [{ name: 'João Conceição' }, { name: 'José' }, { name: 'Zoë 😀' }] })
+    // A line whose quoted-printable goes on, and a letter a fold cut in half.
+    const letter = utf8('é')
+    const cut = Uint8Array.from([...latin1('BEGIN:VCARD\nFN;ENCODING=QUOTED-PRINTABLE:Jos=C3=A9=\n Silva\nORG:Caf'), letter[0], ...latin1('\r\n '), letter[1], ...latin1('\nEMAIL:a@b\nNOTE:\xe9\nEND:VCARD\n')])
+    expect(read(cut).cards).toEqual([card({ name: 'José Silva', company: 'Café', emails: ['a@b'] })])
+    // A row that starts with a tab is no fold.
+    const row = Uint8Array.from([...latin1('First Name\tLast Name\tE-mail Address\nAna\tSilva\ta@b\n\t'), 0x80, ...latin1('uro\tc@d\n')])
+    expect(read(row).cards).toMatchObject([{ name: 'Ana Silva' }, { name: '€uro' }])
+    // Any bytes at all, as the platform's own decoders read the line alone.
+    const strict = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true })
+    const r = random(3)
+    const BYTES = [0x41, 0x7f, 0x80, 0x8f, 0x90, 0x9f, 0xa0, 0xbf, 0xc0, 0xc1, 0xc2, 0xdf, 0xe0, 0xe1, 0xed, 0xef, 0xf0, 0xf1, 0xf4, 0xf5, 0xff]
+    for (let i = 0; i < 5000; i++) {
+      const b = Uint8Array.from({ length: 1 + r(5) }, () => BYTES[r(BYTES.length)])
+      let want: string
+      try {
+        want = strict.decode(b)
+      } catch {
+        want = new TextDecoder('windows-1252').decode(b)
+      }
+      const got = read(Uint8Array.from([...latin1('BEGIN:VCARD\nNOTE:\xe9\nEMAIL:a@b\nFN:x'), ...b, ...latin1('x\nEND:VCARD\n')])).cards[0].name
+      expect(got, `bytes ${[...b].map((c) => c.toString(16)).join(' ')}`).toBe(`x${want}x`.replace(/[\s\p{Cc}]+/gu, ' '))
+    }
   })
 
   it('names a card by its parts when it has no name, and skips one with nothing', () => {
@@ -145,7 +192,8 @@ describe('parseContactFile, refusing a file whole', () => {
     ['a byte too many', new Uint8Array(platform.MAX_CONTACT_FILE + 1), 'too_large'],
   ])('%s', (_, file, want) => expect(reason(parse(file))).toBe(want))
 
-  it('and takes as many contacts as a book', () => {
+  it('and takes ten times the people of a book', () => {
+    expect(platform.MAX_FILE_CONTACTS).toBe(100_000)
     expect(read(contacts(platform.MAX_FILE_CONTACTS)).cards).toHaveLength(platform.MAX_FILE_CONTACTS)
   })
 })
@@ -162,7 +210,7 @@ function random(seed: number): (n: number) => number {
 }
 
 const PIECES = [
-  'BEGIN:VCARD', 'END:VCARD', 'VERSION:3.0', 'FN:', 'N:', 'ORG:', 'TEL', 'EMAIL', ';TYPE=', ';waid=', ';ENCODING=QUOTED-PRINTABLE', ';ENCODING=b', ':', ';', ',', '"', '""', '\\', '\\n', '=', '=\r\n', '=C3', '=A9',
+  'BEGIN:VCARD', 'END:VCARD', 'VERSION:3.0', 'FN:', 'N:', 'ORG:', 'TEL', 'EMAIL', ';TYPE=', ';waid=', ';ENCODING=QUOTED-PRINTABLE', ';ENCODING=b', ':', ';', ',', '"', '""', '\\', '\\n', '=', '=\r\n', '=C3', '=A9', '=0D=0A=\r\n', 'NOTE;ENCODING=QUOTED-PRINTABLE:', 'LABEL', 'ADR',
   '\r\n', '\n', '\r', ' ', '\t', '\r\n ', ' ::: ', 'First Name', 'Last Name', 'E-mail Address', 'E-mail 1 - Value', 'Phone 1 - Value', 'Phone 1 - Label', 'Labels', 'Ana', 'Silva', '+12025550123', 'a@b', 'tel:', 'é', '😀', '\ud83d', '\u0000', '\u2028', '\ufeff',
 ]
 const HEADS = ['', 'BEGIN:VCARD\n', 'First Name,Last Name,E-mail Address,Mobile Phone\n', 'First Name;Last Name;Phone 1 - Label;Phone 1 - Value;E-mail 1 - Value\n']
@@ -197,6 +245,27 @@ describe('parseContactFile, whatever the bytes', () => {
     expect(read).toBeGreaterThan(2000)
   })
 
+  it('takes nothing from a note, whatever it holds and however it is written', () => {
+    const NOTES = ['Tel: +55 11 98888-7777', 'TEL:+12025550199', 'EMAIL:b@example.com', 'END:VCARD', 'BEGIN:VCARD', 'FN:Bia', 'é', 'a=b', '', ' x', ';', ':']
+    const NAMES = ['NOTE', 'ADR;HOME', 'LABEL;WORK', 'item1.X-NOTE', 'TITLE']
+    // Every "=" and byte over 0x7e is written "=XX", and a line breaks where it likes.
+    const printed = (r: (n: number) => number, t: string): string =>
+      [...utf8(t)].map((b) => (b === 0x3d || b > 0x7e || b < 0x20 ? `=${b.toString(16).toUpperCase().padStart(2, '0')}` : String.fromCharCode(b)) + (r(6) === 0 ? '=\r\n' : '')).join('')
+    for (let seed = 0; seed < 3000; seed++) {
+      const r = random(seed)
+      const note = (): string => {
+        const text = Array.from({ length: 1 + r(5) }, () => NOTES[r(NOTES.length)]).join('\r\n')
+        const breaks = r(2) === 0 ? printed(r, text) : text.replace(/[=é]/g, (c) => (c === '=' ? '=3D' : '=C3=A9')).replaceAll('\r\n', '=0D=0A=\r\n')
+        return `${NAMES[r(NAMES.length)]};ENCODING=QUOTED-PRINTABLE:${breaks}`
+      }
+      const name = ['Ana Silva', 'João Pedro Souza', 'Sr. José Conceição'][r(3)]
+      const lines = [`FN;CHARSET=UTF-8;ENCODING=QUOTED-PRINTABLE:${printed(r, name)}`, 'TEL;CELL:+12025550123', 'EMAIL:ana@example.com']
+      for (let i = r(4); i > 0; i--) lines.splice(r(lines.length + 1), 0, note())
+      const got = read(['BEGIN:VCARD', 'VERSION:2.1', ...lines, 'END:VCARD', ''].join('\r\n'))
+      expect(got, `seed ${seed}`).toEqual({ ok: true, format: 'vcard', skipped: 0, dropped: 0, cards: [card({ name, phones: [{ e164: '+12025550123' }], emails: ['ana@example.com'] })] })
+    }
+  })
+
   it('stays quick on a large file made to be slow', () => {
     const n = 4_000_000
     const slow: Record<string, string> = {
@@ -206,6 +275,8 @@ describe('parseContactFile, whatever the bytes', () => {
       'line breaks': `BEGIN:VCARD${'\n'.repeat(n)}END:VCARD`,
       'folds': `BEGIN:VCARD\nFN:a${'\n '.repeat(n / 2)}\nEND:VCARD`,
       'soft breaks': `BEGIN:VCARD\nFN;ENCODING=QUOTED-PRINTABLE:a${'=\n'.repeat(n / 2)}\nEND:VCARD`,
+      'soft breaks of a note': `BEGIN:VCARD\nNOTE;ENCODING=QUOTED-PRINTABLE:a${'=\n'.repeat(n / 2)}\nEND:VCARD`,
+      'a head folded for ever': `BEGIN:VCARD\nNOTE;${'\n ;'.repeat(n / 3)}\nEND:VCARD`,
       'semicolons': `BEGIN:VCARD\nN:${';'.repeat(n)}\nEND:VCARD`,
       'names without a value': `BEGIN:VCARD\n${'FN\n'.repeat(n / 3)}END:VCARD`,
       'empty properties': `BEGIN:VCARD\n${'TEL:\n'.repeat(n / 5)}END:VCARD`,
@@ -220,6 +291,12 @@ describe('parseContactFile, whatever the bytes', () => {
       holds(parse(file), name)
       expect(performance.now() - start, name).toBeLessThan(10000)
     }
+    // Lines in the one encoding and the other by turns.
+    const start = performance.now()
+    const lines = new Uint8Array(n)
+    for (let i = 0; i < n; i++) lines[i] = [0xe9, 0x0a, 0x61, 0x0a][i % 4]
+    expect(parse(lines)).toEqual({ ok: false, reason: 'unknown_format' })
+    expect(performance.now() - start).toBeLessThan(10000)
   })
 })
 
@@ -252,7 +329,8 @@ describe('exportVCard', () => {
       const line = (s: string): string => s.replace(/[\s\p{Cc}]+/gu, ' ').trim()
       const cards: BookCard[] = Array.from({ length: r(4) }, (_, i) => ({
         id: `c${i}`, name: `N${text()}`, given: text(), family: text(), company: text(),
-        phones: Array.from({ length: r(3) }, (_, n) => (r(2) === 0 ? { e164: `+1202555010${n}` } : { raw: `x${n}${text()}` })),
+        // An e164 of a book has 2 to 15 digits.
+        phones: Array.from({ length: r(3) }, (_, n) => (r(2) === 0 ? { e164: `+1${n}20255501234567`.slice(0, 3 + r(14)) } : { raw: `x${n}${text()}` })),
         emails: Array.from({ length: r(3) }, (_, n) => `a${n}@example.com`),
       }))
       const file = platform.exportVCard(cards)
@@ -268,6 +346,15 @@ describe('exportVCard', () => {
         cards.map(({ id: _, ...c }) => ({ ...c, name: line(c.name), given: line(c.given), family: line(c.family), company: line(c.company), phones: c.phones.map((p) => ('raw' in p ? { raw: line(p.raw) } : p)) })),
       )
     }
+  })
+})
+
+describe('exportVCard, of a whole book', () => {
+  it('comes back though its people are more cards than people', () => {
+    const cards = Array.from({ length: 30_000 }, (_, i): BookCard => ({ id: `c${i}`, name: `N ${i}`, given: '', family: '', phones: [{ e164: `+1${i}0` }], emails: [], company: '' }))
+    const back = read(platform.exportVCard(cards))
+    expect(back.skipped + back.dropped).toBe(0)
+    expect(back.cards).toEqual(cards.map(({ id: _, ...c }) => c))
   })
 })
 

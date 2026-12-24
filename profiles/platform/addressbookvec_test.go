@@ -1,8 +1,8 @@
 package platform_test
 
 // The generator of the address book's vector files (SPEC sections 11.21 and
-// 12.5, vectors/platform/address-book-v1). Nothing in it is random: every
-// key, nonce and ephemeral key is a hash of its name, so the two files are a
+// 12.2, vectors/platform/address-book-v1). Nothing in it is random: every
+// key, nonce and ephemeral key is a hash of its name, so the files are a
 // function of the kit's code, and TestTheKitWritesTheAddressBookVectorsAgain
 // writes them again byte for byte in every run. Every value is made up.
 //

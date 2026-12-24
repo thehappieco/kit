@@ -306,21 +306,33 @@ func TestASnapshotReplacesTheOldOneOnlyWhole(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	refusedWith(t, "a chunk below the staged seq", put(4, 1, 1), contract.CodeConflict)
 	refusedWith(t, "a commit short of a chunk", commit(5, hash(1)), contract.CodeConflict)
 	refusedWith(t, "a commit in another order", commit(5, hash(2), hash(1)), contract.CodeConflict)
 	refusedWith(t, "a commit of another seq", commit(6, hash(1), hash(2)), contract.CodeConflict)
 	if a, _ := s.read(t); a.Sources[0].Snapshot.Seq != 3 {
 		t.Fatal("a refused commit replaced the snapshot")
 	}
-	// A higher seq drops what was staged.
-	if err := put(7, 2, 2); err != nil {
-		t.Fatal(err)
+	sent := func(seq int64, i int, b byte) {
+		t.Helper()
+		if err := put(seq, i, b); err != nil {
+			t.Fatalf("chunk %d of %d: %v", i, seq, err)
+		}
 	}
-	refusedWith(t, "a commit with its first chunk missing", commit(7, hash(2)), contract.CodeConflict)
-	if err := put(7, 1, 1); err != nil {
-		t.Fatal(err)
+	// A chunk of another seq, a lower one too, drops what was staged.
+	sent(4, 2, 2)
+	refusedWith(t, "a commit with its first chunk missing", commit(4, hash(2)), contract.CodeConflict)
+	refusedWith(t, "a commit of the upload it dropped", commit(5, hash(1), hash(2)), contract.CodeConflict)
+	// Chunk 1 drops what was sent before it, of its own seq.
+	sent(7, 2, 2)
+	sent(7, 1, 1)
+	refusedWith(t, "a commit of chunks sent the other way round", commit(7, hash(1), hash(2)), contract.CodeConflict)
+	// An upload of three chunks cut short, and one of two at the same seq.
+	for i, b := range []byte{4, 5, 6} {
+		sent(7, i+1, b)
 	}
+	sent(7, 1, 1)
+	sent(7, 2, 9)
+	sent(7, 2, 2) // sent again, it replaces itself
 	for range 2 { // the second is a retry whose first answer was lost
 		if err := commit(7, hash(1), hash(2)); err != nil {
 			t.Fatal(err)
@@ -498,10 +510,61 @@ func TestAfterARestoreNothingIsServedUntilTheFeederReconciles(t *testing.T) {
 		t.Fatalf("%v, %v", kept, err)
 	}
 	s.allow(t, "wappie", grantNew)
+	// The book waits no more, so what the feeder leaves out stays.
+	for _, feeding := range [][]string{nil, {grantNew}} {
+		if kept, err = s.mailie.ReconcileBookSources(t.Context(), anaSub, bookID, feeding); err != nil || !slices.Equal(kept, []string{one}) {
+			t.Fatalf("%v, %v", kept, err)
+		}
+	}
 	a, _ := s.read(t)
 	page, err := s.wappie.BookRecords(t.Context(), anaSub, contract.FirstBookRecord)
 	if err != nil || len(a.Sources) != 1 || a.Sources[0].SourceID != one || len(page.Records) != 1 || page.Records[0].RecordID != recordA {
 		t.Fatalf("%+v, %d records, %v", a.Sources, len(page.Records), err)
+	}
+}
+
+// The person switched a source off while the book waited: the answer leaves
+// it out, as it does one made after the backup.
+func TestASourceSwitchedOffWhileTheBookWaitsIsNotInTheAnswer(t *testing.T) {
+	s := newBook(t)
+	s.allow(t, "mailie", grantM)
+	one, two := s.source(t, "m1"), s.source(t, "m2")
+	s.p.DropAddressBookGrants()
+	if err := s.p.SwitchBookSourceOff(anaSub, one); err != nil {
+		t.Fatal(err)
+	}
+	kept, err := s.mailie.ReconcileBookSources(t.Context(), anaSub, bookID, []string{one, two})
+	if err != nil || !slices.Equal(kept, []string{two}) {
+		t.Fatalf("%v, %v", kept, err)
+	}
+}
+
+// A restore brought back a book the person had replaced: its feeder, which
+// holds the later one, cannot reconcile it, and it waits until the person
+// deletes it.
+func TestABookOlderThanItsFeedersWaitsUntilItIsDeleted(t *testing.T) {
+	s := newBook(t)
+	s.allow(t, "mailie", grantM)
+	src := s.source(t, "m1")
+	s.p.DropAddressBookGrants()
+	allow := func(app, book string) error {
+		return s.p.AllowAddressBook(app, anaSub, contracttest.BookGrant{BookID: book, GrantID: grantNew, ProductKeyID: app + ":1", Grant: append([]byte{1}, make([]byte, 60)...)})
+	}
+	for range 2 {
+		_, err := s.mailie.ReconcileBookSources(t.Context(), anaSub, bookTwo, []string{src})
+		refusedWith(t, "the later book", err, contract.CodeConflict)
+		if err := allow("mailie", bookID); !errors.Is(err, contracttest.ErrInvalid) {
+			t.Fatalf("the older book is served: %v", err)
+		}
+	}
+	if err := s.p.DeleteAddressBook(anaSub); err != nil {
+		t.Fatal(err)
+	}
+	if err := allow("mailie", bookTwo); err != nil {
+		t.Fatal(err)
+	}
+	if m := member(t, s.mailie); m == nil || m.BookID != bookTwo || len(m.Sources) != 0 {
+		t.Fatalf("%+v", m)
 	}
 }
 

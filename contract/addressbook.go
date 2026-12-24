@@ -306,7 +306,8 @@ func validBookNumber(n int64) bool { return n >= 1 && n <= maxBookNumber }
 // request whose answer was lost is sent again.
 type BookSourceRequest struct {
 	// BookID is the book the feeder pinned. Another one is a signed conflict:
-	// the person deleted that book and made a new one.
+	// the person deleted that book and made a new one, or a restore brought an
+	// older book back (BookReconcile).
 	BookID   string `json:"book_id"`
 	ItemID   string `json:"item_id"`
 	Provider string `json:"provider"`
@@ -393,10 +394,13 @@ func (c BookCommit) Validate() error {
 
 // BookReconcile lists the sources the feeder still feeds, after a restore of
 // the platform's database: POST .../sources/reconcile, which needs no grant.
-// The platform deletes every other source of the feeder, and what rests on
-// it.
+// While the book waits for it, the platform deletes every other source of the
+// feeder, and what rests on it; at any other time it deletes nothing.
 type BookReconcile struct {
-	// BookID is as BookSourceRequest's.
+	// BookID is the book the feeder pinned. Another one is a signed conflict,
+	// and deletes nothing. After a restore it says that the book brought back
+	// is older than the feeder's: the feeder never takes an older book, and
+	// this one waits until the person deletes it in the console.
 	BookID  string   `json:"book_id"`
 	Sources []string `json:"sources"`
 }
@@ -413,8 +417,11 @@ func (r BookReconcile) Validate() error {
 }
 
 // BookReconciled lists the feeder's sources the platform holds now. One the
-// feeder sent that is not here was made after the backup: the feeder makes
-// it again, once the person allows it again.
+// feeder sent that is not here is off: the person switched it off, or made it
+// after the backup, and the feeder cannot tell which. It stops fetching that
+// mailbox, and never makes the source again by itself: the person switches it
+// on again. One that is here and that the feeder no longer feeds, it deletes
+// (Client.DeleteBookSource).
 type BookReconciled struct {
 	Sources []string `json:"sources"`
 }

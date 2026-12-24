@@ -62,8 +62,8 @@ type bookSource struct {
 	chunks                  [][]byte
 	tag                     contract.Base64URL
 	updated                 time.Time
-	// staged are the chunks sent for stagedSeq, not committed yet, by their
-	// place.
+	// staged are the chunks of the one upload under way, of stagedSeq, by
+	// their place.
 	stagedSeq int64
 	staged    map[int][]byte
 }
@@ -527,21 +527,25 @@ func (p *Platform) deleteBookSource(rq *request) answer {
 	})
 }
 
-// reconcileBook answers POST {book}/sources/reconcile.
+// reconcileBook answers POST {book}/sources/reconcile. Only a book that waits
+// after a restore loses the sources the feeder left out.
 func (p *Platform) reconcileBook(rq *request) answer {
 	var r contract.BookReconcile
 	return p.inBook(rq, noGrant, &r, func(c *bookCall) answer {
 		if r.BookID != c.book.id {
 			return refusal(contract.CodeConflict, "another book")
 		}
-		c.book.dropSources(func(s *bookSource) bool { return s.app == rq.app.id && !slices.Contains(r.Sources, s.id) })
-		c.book.due = false
-		p.republishLocked()
+		if c.book.due {
+			c.book.dropSources(func(s *bookSource) bool { return s.app == rq.app.id && !slices.Contains(r.Sources, s.id) })
+			c.book.due = false
+			p.republishLocked()
+		}
 		return answer{status: http.StatusOK, body: contract.BookReconciled{Sources: c.book.sourcesOf(rq.app.id)}}
 	})
 }
 
-// putBookChunk answers PUT .../chunks/{i}.
+// putBookChunk answers PUT .../chunks/{i}. Chunk 1 starts an upload, and so
+// drops what an abandoned one left, of the same seq too.
 func (p *Platform) putBookChunk(rq *request) answer {
 	var body contract.BookChunk
 	return p.inBook(rq, feederOnly, &body, func(c *bookCall) answer {
@@ -549,13 +553,14 @@ func (p *Platform) putBookChunk(rq *request) answer {
 		if s == nil || s.app != rq.app.id {
 			return bookNotFound
 		}
-		if seq <= s.seq || seq < s.stagedSeq {
+		if seq <= s.seq {
 			return refusal(contract.CodeConflict, "the seq only rises")
 		}
-		if seq > s.stagedSeq {
+		i := int(c.number(2))
+		if i == 1 || seq != s.stagedSeq {
 			s.stagedSeq, s.staged = seq, map[int][]byte{}
 		}
-		s.staged[int(c.number(2))] = body.Chunk
+		s.staged[i] = body.Chunk
 		return takenAnswer()
 	})
 }

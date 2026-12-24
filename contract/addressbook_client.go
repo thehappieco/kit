@@ -120,10 +120,12 @@ func (c *Client) taken(ctx context.Context, method, path string, body any, what 
 }
 
 // PutBookChunk sends chunk i, from 1, of the snapshot seq of a source, for
-// the feeder: PUT .../sources/{id}/snapshots/{seq}/chunks/{i}. A higher seq
-// than the chunks sent so far drops them; one at or below the source's
-// current snapshot, or below the chunks sent so far, is a conflict. Nothing
-// is served of it before CommitBookSnapshot.
+// the feeder: PUT .../sources/{id}/snapshots/{seq}/chunks/{i}. Chunk 1 goes
+// first: it starts an upload, and drops every chunk of the source not
+// committed yet, of this seq too, so an upload cut short is simply started
+// again. A later chunk replaces itself, and drops those of another seq. Only
+// a seq at or below the source's current snapshot is a conflict. Nothing is
+// served of it before CommitBookSnapshot.
 func (c *Client) PutBookChunk(ctx context.Context, sub, sourceID string, seq int64, i int, chunk []byte) error {
 	path, err := chunkPath(sub, sourceID, seq, i)
 	if err != nil {
@@ -154,8 +156,9 @@ func (c *Client) CommitBookSnapshot(ctx context.Context, sub, sourceID string, s
 
 // ReconcileBookSources sends the ids of the sources the feeder still feeds,
 // after a new generation, and returns those the platform holds now:
-// POST .../address-book/sources/reconcile. It needs no grant, and the
-// platform deletes every other source of the feeder.
+// POST .../address-book/sources/reconcile. It needs no grant. Only a book
+// that waits after a restore loses the feeder's other sources (BookReconcile);
+// BookReconciled says what the feeder does with the answer.
 func (c *Client) ReconcileBookSources(ctx context.Context, sub, bookID string, sourceIDs []string) ([]string, error) {
 	path, err := bookPath(sub)
 	if err != nil {

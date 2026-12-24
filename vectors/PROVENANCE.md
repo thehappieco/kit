@@ -403,6 +403,35 @@ sha256 at `ee45e3a`. The kit's `contract` is the platform's `internal/contract` 
 
 `trial-codes.json`, `wire-events-codes.json` and `wire-v012.json` hold UTF-8 (a non-ASCII letter an address keeps, a hint's `…`); the other six are ASCII. Each ends with one newline. `wire-usage.json` is 1.6 MB: it holds a report padded past the call's 1 MiB, and reports of 2000 and 2001 items. The kit's `contract` runs every case (`contract/vectors_v012_test.go`), and `vectors/vectors_test.go` checks the files' sha256 and counts. The fourteen earlier files of the directory are unchanged, byte for byte.
 
+## The platform's address book, written by the kit
+
+- **Source:** the platform's `docs/protocol/address-book-v1.md` at platform commit `7270025c` (its decision 0077), and for `reading.json` its section 6.1 as settled at `42a1de4a`; for `matching.json`, the decision and section 4 of `docs/design/2026-12-24/address-book-plan.md` at `7270025c`. The platform copies the files byte for byte. The platform's repository was only read.
+- **Written:** by the kit, as test code (`profiles/platform/addressbookvec_test.go`): `KIT_ADDRESS_BOOK_OUT=vectors/platform/address-book-v1 go test -count=1 -run TestWriteTheAddressBookVectors ./profiles/platform` writes a file that is not there and keeps one that is. Every test run writes the three again byte for byte (`TestTheKitWritesTheAddressBookVectorsAgain`). `matching.json` is written by hand, its expected people and suggestions from the rules and not from the code: there is no Go matcher, and TypeScript runs it (`js/test/addressbook-match.spec.ts`).
+- **Nothing random, nothing real:** every root, key, nonce and ephemeral key is SHA-256 of `kit address-book-v1 vectors|<what it is>|<n>`, the ids are made up, the names are invented, and the numbers and addresses are the ones reserved for examples (`+1 202 555 01xx`, `example.com`), or made up where a rule is about a country's own numbers (Brazil's, `+55 11 98888-7777` and its like) or a provider's own addresses (Gmail's).
+- **Computed twice:** the expected values are the profile's, and the runner computes each again from the spec's formulas with the standard library alone (`specHKDF`, `specGCM`, `specHMAC`, `specArray`). The HPKE seals, and everything a must-fail case opens that the profile refuses to make, come from the standard library and `internal/forge`, with the ephemeral key recorded.
+- **Toolchains:** on 2026-12-24 the kit's test wrote them on go1.27.1 (darwin/arm64), and wrote them again byte for byte on go1.26.7.
+- **Format:** the platform's, described in `README.md` ("The address book's files").
+
+| File | Kind | Cases | sha256 |
+|---|---|---|---|
+| `platform/address-book-v1/keys.json` | address-book-keys | 63 (52 must fail) | `c0702165ed970ddb7391abc9b798c4c55fce3a603a4ce122128aed67289c3f0a` |
+| `platform/address-book-v1/contents.json` | address-book-contents | 161 (135 must fail) | `f4c97f2cf7cf60a4b362c06d176349afd83066598215bb7f7e13646a9e59143c` |
+| `platform/address-book-v1/reading.json` | address-book-reading | 85 (11 must fail) | `a5ed958c1da9f396f5c183878be556764721cd634602c8e19ee0a60d835ec068` |
+| `platform/address-book-v1/matching.json` | address-book-matching | 130 | `20d36f24870dcc40483ae7e3067dbf7a8f86aabec297ae27b565ed215122f806` |
+
+## The platform's contract, the address book, written by the kit
+
+- **Source:** the platform's build plan `docs/design/2026-12-24/address-book-build-plan.md`, section 2, at platform commit `7270025c` (its decision 0077), with the rules of SPEC section 11.22 marked "the kit's", which the plan does not have. The platform's repository was only read.
+- **Written:** by the kit, ahead of the platform, as test code over its own `contract` (`contract/contractvec_addressbook_test.go`), so that the platform's generator, once it takes this kit, writes the same bytes. Nothing random and nothing real: made-up ids, and sealed values that are only as long as sealed ones. Every test run writes it again byte for byte.
+- **No earlier file changes:** the earlier files of the directory are unchanged, byte for byte.
+
+| File | Kind | Cases | sha256 |
+|---|---|---|---|
+| `platform/contract-v1/wire-address-book.json` | wire-address-book | 18 documents (9 valid), 44 bodies (12 valid), 31 answers (11 valid) | `eca2ae95c3393518fd687b5482579129d4b6fcdba90da8d9b6d6ae91edafedb7` |
+| `platform/contract-v1/wire-v013.json` | wire-v013 | 24 persons (6 valid) | `b4e35692fc59db748970ab5655462901c15196ed5b3d64d95257100b95bc3317` |
+
+`wire-v013.json` is Wappie's proposal of 2026-12-24 for the notice `credentials_revoked` (section 8.2 of its plan of membership enforcement's edges, relayed by the platform), written by `contract/contractvec_v013_test.go`. It holds the UTF-8 of a hint's `…`.
+
 ## Mailie's platform wrap, written by the kit
 
 - **Source:** the kit itself, v0.6.0: package `platformwrap` under `profiles/mailie.PlatformWrap()`, Mailie's labels (SPEC section 6.8 and Appendix D: salt `mailie/platform-wrap/v1`, label `mailie/platform-wrap`), at `5b2021640b8fbd72a255b574b61d1cddb6567f2a` ("Mailie's platform wrap"), the commit that added the file. Mailie asked for the construction under its labels and for these vectors (2026-10-08); Mailie's own code is not their source, and its repositories were only read. The file's `generated_by.source` names the kit's version and packages rather than a commit, because later trees must write the same bytes.

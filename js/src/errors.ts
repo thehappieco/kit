@@ -133,6 +133,10 @@ export type PlatformErrorCode =
   | 'pkce'
   /** WebAuthn client extension results outside the allowlist of SPEC section 11.16, above all a PRF output; what was there is not said. */
   | 'client_extensions'
+  /** A key, grant, feeder's answer, snapshot, record or ref of the address book (SPEC section 11.21) that cannot be made, did not open or did not verify; which check failed is not said. */
+  | 'address_book'
+  /** The text of a snapshot chunk or a record outside SPEC section 11.21; what was there is not said. */
+  | 'book_plaintext'
   /** A value not in its one accepted spelling where no other name fits (a verifier's inputs). */
   | 'encoding'
 

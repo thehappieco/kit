@@ -51,6 +51,18 @@ var (
 	// 11.16: anything but credProps {rk: boolean} and prf {enabled: boolean},
 	// above all a PRF output. What was there is deliberately not reported.
 	ErrClientExtensions = errors.New("platform: client extension results outside the allowlist")
+	// ErrAddressBook means a key, grant, feeder's answer, snapshot, record or
+	// ref of the address book (section 11.21) cannot be made, did not open or
+	// did not verify: an id, key, seq, version or place outside its spelling
+	// or range, another account, book, product key, grant, source or record,
+	// a tag, count or hash that does not hold, or altered bytes. Which one is
+	// deliberately not reported.
+	ErrAddressBook = errors.New("platform: address book refused")
+	// ErrBookPlaintext means the text of a snapshot chunk or a record is
+	// outside section 11.21: its padding, its JSON, a member unknown, missing
+	// or repeated, or a value out of its bounds. What was there is
+	// deliberately not reported.
+	ErrBookPlaintext = errors.New("platform: not an address book text")
 	// ErrEncoding means a value is not in its one accepted spelling: strict
 	// base64url of the right length, a lowercase UUID, or a restricted JSON
 	// array element.
@@ -73,6 +85,8 @@ var errorCodes = []struct {
 	{ErrKeyDelivery, "key_delivery"},
 	{ErrPKCE, "pkce"},
 	{ErrClientExtensions, "client_extensions"},
+	{ErrAddressBook, "address_book"},
+	{ErrBookPlaintext, "book_plaintext"},
 	// Last, because it is the generic one: a specific error that also wraps
 	// it keeps its own name.
 	{ErrEncoding, "encoding"},

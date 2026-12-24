@@ -2,7 +2,7 @@
 
 The kit's conformance data. Go reads it through the `vectors` package (`vectors.FS`, so a consumer's tests can run the vectors of the kit version it imports); the TypeScript tests read it from this directory. It is not in the npm tarball.
 
-There are four file formats: the kit's own (below), used by everything under `wappie/`, `kit/` and `mailie/`; the platform's (`platform/id-v1/`, described in "The platform's format"); THCSEAL's (`platform/thcseal-v1/`, described in "THCSEAL's format"); and the platform's contract's (`platform/contract-v1/`, described in "The contract's format").
+There are four file formats: the kit's own (below), used by everything under `wappie/`, `kit/` and `mailie/`; the platform's (`platform/id-v1/` and `platform/address-book-v1/`, described in "The platform's format"); THCSEAL's (`platform/thcseal-v1/`, described in "THCSEAL's format"); and the platform's contract's (`platform/contract-v1/`, described in "The contract's format").
 
 ## Layout
 
@@ -19,6 +19,7 @@ There are four file formats: the kit's own (below), used by everything under `wa
 | `platform/_generators/` | The platform's generator at `5e66d84`, kept for provenance. Not built, not embedded. |
 | `platform/_generators-4476bf4/` | The platform's generator at `4476bf4`, which wrote part 2 and writes the part-1 files unchanged. Not built, not embedded. |
 | `platform/_generators-b5d9f69/` | The platform's generator at `b5d9f69`, which wrote part 3 and writes the files of parts 1 and 2 unchanged. Not built, not embedded. |
+| `platform/address-book-v1/` | The golden vectors of the platform's address book, in the platform's format: `keys.json`, `contents.json` and `reading.json` (SPEC section 11.21), written by the kit's Go code with nothing random, of which TypeScript runs every case and writes again every seal; and `matching.json` (SPEC section 11.23), written by hand, which TypeScript alone runs (`PROVENANCE.md`). |
 | `platform/thcseal-v1/` | The platform's golden vectors of THCSEAL v1 (SPEC section 14), `thcseal-v1.json`, byte for byte as the platform's Go code wrote them, captured at `d32b663` (`PROVENANCE.md`), in THCSEAL's own format. No copy of its generator is kept here: it is a function of the platform's test, which the kit's `thcseal` tests carry and run, writing the file again byte for byte. |
 | `platform/contract-v1/` | The golden vectors of the platform's product contract, in the contract's own format. Of its membership part (SPEC section 11.17), the platform's: `signatures.json`, `wire.json` and `labels.json`, byte for byte as the platform's Go code wrote them, captured at `a78bf16`, and `wire-item-ids.json`, added at `ee45e3a` once `wire.json` was frozen. Of its token part (SPEC section 11.18), with an item's ordinal and tokens and an event's stop, the kit's own, written in v0.9.0 from the platform's design at `509cc65`, ahead of the platform's generator: `tokens.json`, `reading-keys.json`, `wire-tokens.json`, `wire-snapshot-tokens.json` and `wire-events-stop.json` (`PROVENANCE.md`). Of its settings part (SPEC section 11.19), the kit's own too, written in v0.10.0 from the same design: `wire-settings.json`, `wire-commands.json` and `command-macs.json`. Of the relink (SPEC section 11.19) and what rides its release, the kit's own, written in v0.11.0 from the platform's spec 14.13 at `958c3b4` and its logs: `wire-pairing.json` and `wire-v011.json`. Of the entitlements and usage part (SPEC section 11.20) and what rides its release, the kit's own, written in v0.12.0 from the platform's spec section 15 at `cfbd3eb` (earlier stages `a831000`, `a80d9b0` and `3b7a200`): `wire-entitlements.json`, `wire-usage.json`, `usage-dates.json`, `trial-codes.json`, `wire-link-check.json`, `wire-events-codes.json`, `wire-trim.json`, `trim-macs.json` and `wire-v012.json`. No copy of a generator is kept here: each is a function of the contract's code, and `contract`'s tests carry them and write the twenty-three files again byte for byte in every run (`KIT_CONTRACT_OUT` adds a new one; the generators of v0.10.0's files read kit v0.10.1's kinds and codes, so a later kind or code changes none of them). |
 | `platform/_generators-75b6b94/` | The platform's generator at `75b6b94`, which wrote `rp-id-ends-in-number.json` and writes the thirteen earlier files unchanged. It imports only the standard library and the kit's `profiles/platform`, so `make vectors-platform-regen` builds it against the kit's own tree; not built by the go tool, not embedded. |
@@ -65,7 +66,7 @@ Files are append-only once a release is tagged: a changed case is a new id, and 
 | jcs | `jcs` |
 | wappie.platform_wrap, mailie.platform_wrap | `platform_wrap` |
 | Mailie's key scheme (`mailie/key-scheme-v1/`) | its own `binding`, `shape`, `public_key` (Go only) and `vault` (TypeScript only, no vector); and the kit's: account's `password`, `kdf` and `wrap` with their reasons, the platform's `recovery_code` (Mailie's account ops read a recovery code in the platform's canonical form), `platform_wrap`, and seal's |
-| platform (its own format) | `password_invalid`, `password_too_short`, `password_too_long`, `kdf_policy`, `wrap`, `recovery_code`, `email`, `product_key`, `bundle`, `key_delivery`, `pkce`, `client_extensions`, `encoding` |
+| platform (its own format) | `password_invalid`, `password_too_short`, `password_too_long`, `kdf_policy`, `wrap`, `recovery_code`, `email`, `product_key`, `bundle`, `key_delivery`, `pkce`, `client_extensions`, `address_book`, `book_plaintext`, `encoding` |
 | THCSEAL (its own format) | `malformed`, `provider_mismatch`, `decrypt` |
 | the contract (its own format) | an answer check's `result`: reqhmac's `hmac_missing`, `hmac_stale`, `hmac_bad`, and `answer_nonce`; a reading key's `result`: `encoding`, `not_canonical`, `low_order`, `fingerprint`; a refused token's `step`; an action's `code`; a command's `action`: `run`, `reset`, `expired`, `invalid_command`; a token feed page's `action`: `apply`, `reset`, `narrow`, `refuse`; a refusal code's `class`: `retry`, `final`; the other lists record `valid` |
 
@@ -170,6 +171,50 @@ Every dispatcher fails on a case for its language whose op it does not handle.
 - Argon2id cases use the floor parameters (m 65536, t 3, p 1), and one uses p = 4.
 - The runners decode strictly: a member a runner does not read fails the run, and so does a refusal with any error other than the recorded one.
 
+### The address book's files
+
+`platform/address-book-v1/keys.json` (kind `address-book-keys`), `contents.json` (kind `address-book-contents`), `reading.json` (kind `address-book-reading`) and `matching.json` (kind `address-book-matching`) are in the platform's format, written by the kit. Every case carries an `op`, and is identified and cited by its `op` and `name`. A must-fail case has `error`, `address_book` or `book_plaintext`; `keys` and `ref`, and the two text ops, have both kinds of case, and the ops `seal-grant`, `open-grant`, `check-accept`, `open-snapshot` and `open-record` must fail in every case.
+
+| Op | Inputs | Outputs |
+|---|---|---|
+| `keys` | `root`, `sub`, `book_id` | `sk_b`, `pk_b`, `k_feed`, `k_rec`, `k_ref`, `k_tag` |
+| `grant` | `sub`, `book_id`, `sk_p`, `product_key_id`, `grant_id`, `sk_b`, `nonce` | `k_grant`, `aad`, `grant` |
+| `seal-grant`, `open-grant` | the same without `nonce`; `open-grant` has `grant` in place of `sk_b` | |
+| `accept` | `sub`, `book_id`, `pk_b`, `k_feed`, `challenge` | `message` (what the MAC covers), `accept` |
+| `check-accept` | the same, and `accept` | |
+| `chunk-text`, `record-text` | `text`, or `text_b64url` for one that is not UTF-8; `pad`, the number of spaces that follow it, when it is not what fills the next 16 KiB step | `canonical`, the text a writer writes for what it holds, when that is not `text` |
+| `snapshot` | `sk_b`, `sub`, `book_id`, `source_id`, `seq`, `texts` (each chunk's, without its padding), `eph_privs` (each chunk's ephemeral key, which only a test can inject) | `aads`, `chunks`, `hashes`, `k_tag`, `manifest`, `tag` |
+| `open-snapshot` | `sk_b`, `sub`, `book_id`, `source_id`, `seq`, `chunks`, `hashes`, `tag`; `flip` | |
+| `record` | `k_rec`, `sub`, `book_id`, `record_id`, `version`, `sources` (absent for none), `text`, `nonce` | `aad`, `record` |
+| `open-record` | the same without `text` and `nonce`, and `record`; `flip` | |
+| `ref` | `k_ref`, `in`, `card_id` | `ref` |
+
+`reading.json`, where a refusal is `address_book` in `sources` and `seal-record` and `book_plaintext` elsewhere:
+
+| Op | Inputs | Outputs |
+|---|---|---|
+| `sources` | `text` (a record's), `source_ids` (the open book's) | `sources`, those to name |
+| `seal-record` | `k_rec`, `sub`, `book_id`, `record_id`, `version`, `sources`, `text`: a record whose `sources` leave one of its own out | must fail |
+| `snapshot` | as `open-snapshot`'s, with the chunks themselves in `chunks` | `canonical`, the cards a reader keeps, as one chunk's text |
+| `record` | as `open-record`'s, with the record itself in `record` | `canonical`, the record a reader keeps |
+| `write-chunk`, `write-record` | `text`, which a reader takes | must fail: a writer does not write it |
+| `record-text` | as `contents.json`'s | |
+| `self-link` | `text` | `self` |
+| `phone` | `input`, `country` (absent for none) | `want`, absent for no answer |
+| `email` | `input` | `want` |
+
+`matching.json`, in which nothing fails:
+
+| Op | Inputs | Outputs |
+|---|---|---|
+| `match` | `book`: `sources` (`id`, `cards`), `records` (`id`, `record`), `numbers`, `addresses`; `options`: `joinNinthDigit`, absent for none | `people`, `suggestions`, `shared`, `unapplied`, in order |
+| `names` | `a`, `b`: cards | `agree`, either way round |
+| `ninth-digit` | `input` | `want`, absent when there is no other form |
+
+- `chunks` and `record` name entries of the file's `blobs`, so that a sealed chunk many cases refuse is written once.
+- `flip` is the offset of the byte whose lowest bit the runner flips, in the first chunk or in the record, before it opens it.
+- An `open-snapshot` case named `..., tagged again` carries a tag that holds over the hashes it lists, as a dishonest feeder could make: what refuses it is the chunk's own additional data.
+
 ## THCSEAL's format
 
 `platform/thcseal-v1/thcseal-v1.json` is the platform's own file, carried byte for byte (SPEC section 12.3):
@@ -195,7 +240,7 @@ Every dispatcher fails on a case for its language whose op it does not handle.
 
 ## The contract's format
 
-`platform/contract-v1/*.json` are the platform's own files, carried byte for byte (SPEC section 11.17), and the five kit v0.9.0 adds, the three of v0.10.0, the two of v0.11.0 and the nine of v0.12.0, which the kit writes for the platform's generator to write again (SPEC sections 11.18 to 11.20). Each is `{"format": "thehappie-contract/vectors", "version": 1, "kind": "<kind>", "description": "...", ...}`, with the lists of its kind:
+`platform/contract-v1/*.json` are the platform's own files, carried byte for byte (SPEC section 11.17), and the five kit v0.9.0 adds, the three of v0.10.0, the two of v0.11.0, the nine of v0.12.0 and the two of v0.13.0, which the kit writes for the platform's generator to write again (SPEC sections 11.18 to 11.20 and 11.22). Each is `{"format": "thehappie-contract/vectors", "version": 1, "kind": "<kind>", "description": "...", ...}`, with the lists of its kind:
 
 | Kind | Lists | A case |
 |---|---|---|
@@ -259,6 +304,10 @@ Every dispatcher fails on a case for its language whose op it does not handle.
 | `trim-macs` (`trim-macs.json`, kit v0.12.0; also `label`, the MAC's) | `macs` | `name`, `app`, `plan_source` (of the expired document carrying the order), `secrets`, `order` (the exact text received); `jcs`, `mac` as `command-macs`'s; `valid`, whether `contract.VerifyTrimOrder` takes it; `mac_fails`, whether it refuses it with `contract.ErrTrimMAC` (it verifies under none of `secrets`, which sends a feed's copy to the GET first) |
 | `wire-v012` (`wire-v012.json`, kit v0.12.0: what rides the part's release) | `snapshots` | as `wire`'s, decoded strictly: an item's `server` and `pending` |
 | | `sections`, `results` | as `wire-settings`'s and `wire-commands`'s: Mailie's `email-accounts` header (`storage_paused`, `can_link`, `places_free`), and Mailie's `capacity_reached` and `storage_paused` refusals |
+| `wire-address-book` (`wire-address-book.json`, kit v0.13.0: the address book) | `documents` | as `wire`'s: `address_book` absent, `null` (as absent) or present, read as an app reads what the platform sends |
+| | `bodies` | `name`, `of` (`source`, `chunk`, `commit`, `reconcile`, `record`, `record-delete`: the call), `value`; `valid`: decoded strictly, and the body's `Validate` |
+| | `answers` | `name`, `of` (`book`, `source`, `reconcile`, `records`), `value`, and for `records` `from`, the id asked from; `valid`: read as an app reads what the platform sends, and the answer's `Validate`, or `contract.BookRecordPage`'s `ValidateFrom(from)` |
+| `wire-v013` (`wire-v013.json`, kit v0.13.0: what rides the address book's release) | `persons` | as `wire-settings`'s: Wappie's notice `credentials_revoked` |
 | `command-macs` (`command-macs.json`; also `label`, the MAC's) | `macs` | `name`, `app`, `secrets` (those the app holds), `command` (the exact text received); `jcs`, its canonical text without `mac` (`""` when it has none); `mac`, what a signer computes over `jcs` for `app` under the first secret (`""` when `jcs` is); `valid`, whether `contract.VerifyCommand` takes `command` for `app` under `secrets` |
 | `labels` | `clean` | `raw`; `clean`, what `contract.CleanLabel` makes of it (`""`: no label) |
 | | `hints` | `hint`; `valid` (`contract.ValidHint`) |
@@ -268,7 +317,7 @@ Every dispatcher fails on a case for its language whose op it does not handle.
 - A case is identified by its list and its name, and in `labels.json`, whose cases have none, by its list and its `raw` or `hint`, all unique; cited as `platform/contract-v1/wire.json#events/<name>` or `platform/contract-v1/labels.json#clean/<raw>`.
 - The settings part's files take their moments from the same `2026-10-13T12:00:00Z` (a `state_seq` of `1791892800000`, that time in milliseconds), and their ids, names and hosts are made up, but for the public resolver `8.8.8.8`, the vectors' public IPv4 address.
 - The entitlements and usage part's files take their moments from the same `2026-10-13T12:00:00Z`; their trial key is the bytes 0 to 31, and their orders are signed with `SecretA` of `signatures.json` (generation 2) but where a case names `SecretB` or a third made-up secret, the bytes 64 to 95. What an app does is written as a small model of the spec in the generator (`contract/contractvec_entitlements_test.go`, `contract/contractvec_trim_test.go`), which the runners replay (`contract/vectors_v012_test.go`).
-- `signatures.json`, `wire-item-ids.json`, `reading-keys.json`, `wire-tokens.json` and `command-macs.json` are ASCII, and so are `wire-entitlements.json`, `wire-usage.json`, `usage-dates.json`, `wire-link-check.json`, `wire-trim.json` and `trim-macs.json`; `wire.json`, `labels.json`, `tokens.json`, `wire-snapshot-tokens.json`, `wire-events-stop.json`, `wire-settings.json`, `wire-commands.json`, `trial-codes.json`, `wire-events-codes.json` and `wire-v012.json` hold the UTF-8 of `…` and of the characters their cases spell. Each ends with one newline. `wire-tokens.json` is 2.1 MB: its limits are proved by values at them and one over them (200 and 201 records a page; 1000 and 1001 items, waiting or suspended entries, permissions kept off, days of use, usage refusals and tokens on an item; and a usage body over 256 KiB), and `contract`'s Go tests hold every count limit at its count too (`TestEveryCountLimitHoldsAtItsCount`). `wire-settings.json` is 6.6 MB, for the same reason: every bound of a section's lists at its count and one over it (1000 and 1001 numbers and mailboxes, 5000 and 5001 members, consenters, readers who saw a connection and days of activity, 500 and 501 connections, integrations and move-out holders, and the rest); the documents' call limits are pinned by Go tests instead of documents of megabytes (`TestADocumentAtItsCallsLimitIsValidAndOneByteMoreIsNot`). `wire-commands.json` (1.2 MB) holds results bodies at 256 KiB and over, and feed pages of 100 and 101 commands. The TypeScript tests leave the contract's `wire*.json` files out of their bundle, since only Go reads them. A value whose compact JSON is over 16 KiB is written compact on one line, not indented. The TypeScript reads `reading-keys.json` (`js/test/contract.spec.ts`) for the one function it mirrors, the fingerprint, and `command-macs.json`, whose canonical texts and MACs it reproduces with its `jcs` and WebCrypto's HMAC. The runners (`contract/vectors_test.go`, and `profiles/platform/contract_test.go` for the signatures under the profile's names) decode strictly: a member they do not read fails the run.
+- `signatures.json`, `wire-item-ids.json`, `reading-keys.json`, `wire-tokens.json` and `command-macs.json` are ASCII, and so are `wire-entitlements.json`, `wire-usage.json`, `usage-dates.json`, `wire-link-check.json`, `wire-trim.json`, `trim-macs.json` and `wire-address-book.json`; `wire.json`, `labels.json`, `tokens.json`, `wire-snapshot-tokens.json`, `wire-events-stop.json`, `wire-settings.json`, `wire-commands.json`, `trial-codes.json`, `wire-events-codes.json`, `wire-v012.json` and `wire-v013.json` hold the UTF-8 of `…` and of the characters their cases spell. Each ends with one newline. `wire-tokens.json` is 2.1 MB: its limits are proved by values at them and one over them (200 and 201 records a page; 1000 and 1001 items, waiting or suspended entries, permissions kept off, days of use, usage refusals and tokens on an item; and a usage body over 256 KiB), and `contract`'s Go tests hold every count limit at its count too (`TestEveryCountLimitHoldsAtItsCount`). `wire-settings.json` is 6.6 MB, for the same reason: every bound of a section's lists at its count and one over it (1000 and 1001 numbers and mailboxes, 5000 and 5001 members, consenters, readers who saw a connection and days of activity, 500 and 501 connections, integrations and move-out holders, and the rest); the documents' call limits are pinned by Go tests instead of documents of megabytes (`TestADocumentAtItsCallsLimitIsValidAndOneByteMoreIsNot`). `wire-commands.json` (1.2 MB) holds results bodies at 256 KiB and over, and feed pages of 100 and 101 commands. The TypeScript tests leave the contract's `wire*.json` files out of their bundle, since only Go reads them. A value whose compact JSON is over 16 KiB is written compact on one line, not indented. The TypeScript reads `reading-keys.json` (`js/test/contract.spec.ts`) for the one function it mirrors, the fingerprint, and `command-macs.json`, whose canonical texts and MACs it reproduces with its `jcs` and WebCrypto's HMAC. The runners (`contract/vectors_test.go`, and `profiles/platform/contract_test.go` for the signatures under the profile's names) decode strictly: a member they do not read fails the run.
 
 ## Running
 

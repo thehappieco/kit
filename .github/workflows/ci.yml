@@ -58,12 +58,21 @@ jobs:
       # own profile: it must write all fourteen platform files byte for byte.
       - name: the platform's files reproduce from the kit's copy of its generator
         run: make vectors-platform-regen
+      # The fuzz engine of go1.26.9 can end a clean run as "context deadline
+      # exceeded" (go.dev/issue/75804); 1.26.12 is the first 1.26 release
+      # without that. Everything above ran on 1.26.9.
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version: '1.26.12'
+          cache: false
+      - run: go version | grep -q 'go1.26.12 '
       # The parsers a server runs on untrusted input: the envelope, the
       # request signature, the key bundle, every field of the platform's
       # requests (addresses, base64url, recovery codes, relying party ids,
-      # client extension results), what a relying party is sent, the
-      # platform wrap an export carries (Wappie's, and the generic one under
-      # every product's profile), THCSEAL's decoder and opener, Mailie's
+      # client extension results), the address book's grant and texts, which
+      # an app's page reads, what a relying party is sent, the platform wrap
+      # an export carries (Wappie's, and the generic one under every
+      # product's profile), THCSEAL's decoder and opener, Mailie's
       # checks of the wraps, grants, ids and public keys its server stores,
       # and, of the contract, the label mask, which the platform applies
       # again to every label an app sends, the hint, the wire's times, an
@@ -82,6 +91,10 @@ jobs:
           go test -run '^$' -fuzz '^FuzzNormalizeEmail$' -fuzztime 30s ./profiles/platform
           go test -run '^$' -fuzz '^FuzzDecodeB64$' -fuzztime 30s ./profiles/platform
           go test -run '^$' -fuzz '^FuzzCanonicalRecoveryCode$' -fuzztime 30s ./profiles/platform
+          go test -run '^$' -fuzz '^FuzzDecodeBookChunk$' -fuzztime 30s ./profiles/platform
+          go test -run '^$' -fuzz '^FuzzDecodeBookRecord$' -fuzztime 30s ./profiles/platform
+          go test -run '^$' -fuzz '^FuzzOpenBookGrant$' -fuzztime 30s ./profiles/platform
+          go test -run '^$' -fuzz '^FuzzNormalizeBookPhone$' -fuzztime 30s ./profiles/platform
           go test -run '^$' -fuzz '^FuzzReadUserinfo$' -fuzztime 30s ./oidcrp
           go test -run '^$' -fuzz '^FuzzOpenPlatformWrap$' -fuzztime 30s ./profiles/wappie
           go test -run '^$' -fuzz '^FuzzOpen$' -fuzztime 30s ./platformwrap
@@ -96,6 +109,7 @@ jobs:
           go test -run '^$' -fuzz '^FuzzAValidReadingKeyIsCanonicalAndOfFullOrder$' -fuzztime 30s ./contract
           go test -run '^$' -fuzz '^FuzzACommandVerifiesOnlyUnderItsMAC$' -fuzztime 30s ./contract
           go test -run '^$' -fuzz '^FuzzASettingsDocumentThatValidatesReadsAgainTheSame$' -fuzztime 30s ./contract
+          go test -run '^$' -fuzz '^FuzzAnAddressBookAnswerThatValidatesReadsAgainTheSame$' -fuzztime 30s ./contract
 
   # What only the toolchain that wrote the vectors can check. The seeded
   # replays of Wappie's Go vectors run only on the toolchain a file records,
@@ -155,9 +169,9 @@ jobs:
       - run: go vet ./...
       - run: go test -race -count=1 ./...
       # Go 1.27 builds encoding/json on its json/v2 engine, and Go 1.26 on
-      # the classic one; the strict readers of the key bundle and of the
-      # client-extension allowlist walk its token stream, so they are fuzzed
-      # on this toolchain too. The contract's label mask reads the Unicode
+      # the classic one; the strict readers of the key bundle, of the address
+      # book's texts and of the client-extension allowlist walk its token
+      # stream, so they are fuzzed on this toolchain too. The contract's label mask reads the Unicode
       # tables of the toolchain it is built with, which a new Go may extend,
       # and its other parsers lean on the standard library's regexp, time
       # and HMAC, and its settings documents and commands on encoding/json,
@@ -166,6 +180,8 @@ jobs:
         run: |
           go test -run '^$' -fuzz '^FuzzCheckClientExtensions$' -fuzztime 30s ./profiles/platform
           go test -run '^$' -fuzz '^FuzzParseKeyBundle$' -fuzztime 30s ./profiles/platform
+          go test -run '^$' -fuzz '^FuzzDecodeBookChunk$' -fuzztime 30s ./profiles/platform
+          go test -run '^$' -fuzz '^FuzzDecodeBookRecord$' -fuzztime 30s ./profiles/platform
           go test -run '^$' -fuzz '^FuzzCleaningALabelTwiceChangesNothing$' -fuzztime 30s ./contract
           go test -run '^$' -fuzz '^FuzzAValidHintHoldsNoNumberOrAddress$' -fuzztime 30s ./contract
           go test -run '^$' -fuzz '^FuzzReadingATimeTakesOnlyRFC3339InUTC$' -fuzztime 30s ./contract
@@ -174,11 +190,11 @@ jobs:
           go test -run '^$' -fuzz '^FuzzAValidReadingKeyIsCanonicalAndOfFullOrder$' -fuzztime 30s ./contract
           go test -run '^$' -fuzz '^FuzzACommandVerifiesOnlyUnderItsMAC$' -fuzztime 30s ./contract
           go test -run '^$' -fuzz '^FuzzASettingsDocumentThatValidatesReadsAgainTheSame$' -fuzztime 30s ./contract
+          go test -run '^$' -fuzz '^FuzzAnAddressBookAnswerThatValidatesReadsAgainTheSame$' -fuzztime 30s ./contract
 
-  # On the toolchain Wappie builds what it ships with, 1.26.11 (the first
-  # 1.26 release without GO-2026-6859, net/http, which govulncheck reports
-  # for 1.26.10; 1.26.10 was the first without GO-2026-6809, crypto/x509,
-  # reported for 1.26.9 since the 2026-10-21 database), and on the newest
+  # On 1.26.12, the first 1.26 release without GO-2026-7049, GO-2026-7051 and
+  # GO-2026-7052 (net/http), which govulncheck reports for 1.26.11 since the
+  # 2026-12-08 database; Wappie builds what it ships on 1.26. And on the newest
   # one; one job, so the check keeps its name. GOTOOLCHAIN=local, so each
   # scan sees the standard library of the toolchain just set up. The other
   # jobs stay on 1.26.9: they scan nothing, and the seeded replays list
@@ -193,12 +209,12 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
-          go-version: '1.26.11'
+          go-version: '1.26.12'
           cache: false
-      - run: go version | grep -q 'go1.26.11 '
+      - run: go version | grep -q 'go1.26.12 '
       # With the tag, so the local KEK is scanned too; kms/awskms, and the
       # AWS SDK it calls, build either way.
-      - name: govulncheck on go1.26.11
+      - name: govulncheck on go1.26.12
         run: go run golang.org/x/vuln/cmd/govulncheck@v1.8.0 -tags kitdevkek ./...
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:

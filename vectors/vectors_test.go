@@ -102,7 +102,7 @@ func TestSpecCitations(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	cite := regexp.MustCompile("`((?:kit/|wappie/golden/|mailie/golden/|mailie/key-scheme-v1/|platform/id-v1/|platform/thcseal-v1/|platform/contract-v1/)?[a-z0-9-]+\\.json)#([^`]+)`")
+	cite := regexp.MustCompile("`((?:kit/|wappie/golden/|mailie/golden/|mailie/key-scheme-v1/|platform/id-v1/|platform/address-book-v1/|platform/thcseal-v1/|platform/contract-v1/)?[a-z0-9-]+\\.json)#([^`]+)`")
 	matches := cite.FindAllStringSubmatch(string(spec), -1)
 	if len(matches) < 10 {
 		t.Fatalf("only %d citations found", len(matches))
@@ -181,7 +181,9 @@ func TestSpecCitations(t *testing.T) {
 			Orders     []named `json:"orders"`
 			Decisions  []named `json:"decisions"`
 			Runs       []named `json:"runs"`
-			Clean      []struct {
+			// Kit v0.13.0's.
+			Bodies []named `json:"bodies"`
+			Clean  []struct {
 				Raw string `json:"raw"`
 			} `json:"clean"`
 			Hints []struct {
@@ -193,7 +195,7 @@ func TestSpecCitations(t *testing.T) {
 		}
 		var ids []string
 		for _, c := range f.Cases {
-			if strings.HasPrefix(file, "platform/id-v1/") {
+			if strings.HasPrefix(file, "platform/id-v1/") || strings.HasPrefix(file, "platform/address-book-v1/") {
 				c.ID = platformCaseID(c.Op, c.Name)
 			}
 			ids = append(ids, c.ID)
@@ -215,7 +217,7 @@ func TestSpecCitations(t *testing.T) {
 			"freeze": f.Freeze, "caps": f.Caps, "codes_after": f.CodesAfter, "places": f.Places, "trial_stops": f.TrialStops,
 			"cap_stops": f.CapStops, "placed_at": f.PlacedAt, "link_outcomes": f.Outcomes, "reports": f.Reports, "intake": f.Intake, "dates": f.Dates, "floors": f.Floors,
 			"codes": f.Codes, "meet": f.Meet, "differ": f.Differ, "no_code": f.NoCode, "orders": f.Orders,
-			"decisions": f.Decisions, "runs": f.Runs,
+			"decisions": f.Decisions, "runs": f.Runs, "bodies": f.Bodies,
 		} {
 			for _, c := range cases {
 				ids = append(ids, list+"/"+c.Name)
@@ -387,6 +389,77 @@ func TestPlatformVectorFiles(t *testing.T) {
 	}
 	if total != 486 || failing != 356 {
 		t.Errorf("%d cases, %d must fail; want 486 and 356", total, failing)
+	}
+}
+
+// The address book's two files (SPEC section 11.21), which the kit writes:
+// each has the sha256 PROVENANCE.md records, so an edit fails here even after
+// `make manifest` has recorded it, and is ASCII with one final newline; then
+// their header, unique case ids (op and name), and their counts.
+func TestAddressBookVectorFiles(t *testing.T) {
+	want := []struct {
+		file, kind      string
+		cases, mustFail int
+		sha256          string
+	}{
+		{"keys.json", "address-book-keys", 63, 52, "c0702165ed970ddb7391abc9b798c4c55fce3a603a4ce122128aed67289c3f0a"},
+		{"contents.json", "address-book-contents", 161, 135, "f4c97f2cf7cf60a4b362c06d176349afd83066598215bb7f7e13646a9e59143c"},
+		{"reading.json", "address-book-reading", 85, 11, "a5ed958c1da9f396f5c183878be556764721cd634602c8e19ee0a60d835ec068"},
+		{"matching.json", "address-book-matching", 130, 0, "20d36f24870dcc40483ae7e3067dbf7a8f86aabec297ae27b565ed215122f806"},
+	}
+	entries, err := fs.ReadDir(vectors.FS, "platform/address-book-v1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(entries) != len(want) {
+		t.Errorf("platform/address-book-v1 holds %d files, want %d", len(entries), len(want))
+	}
+	for _, w := range want {
+		raw, err := fs.ReadFile(vectors.FS, "platform/address-book-v1/"+w.file)
+		if err != nil {
+			t.Error(err)
+			continue
+		}
+		if sum := sha256.Sum256(raw); hex.EncodeToString(sum[:]) != w.sha256 {
+			t.Errorf("%s is not the file PROVENANCE.md records", w.file)
+		}
+		if bytes.ContainsFunc(raw, func(r rune) bool { return r >= 0x80 }) {
+			t.Errorf("%s holds a non-ASCII byte", w.file)
+		}
+		if !bytes.HasSuffix(raw, []byte("}\n")) {
+			t.Errorf("%s does not end with exactly one newline", w.file)
+		}
+		var f struct {
+			Format  string `json:"format"`
+			Version int    `json:"version"`
+			Kind    string `json:"kind"`
+			Cases   []struct {
+				Name  string `json:"name"`
+				Op    string `json:"op"`
+				Error string `json:"error"`
+			} `json:"cases"`
+		}
+		if err := json.Unmarshal(raw, &f); err != nil {
+			t.Fatalf("%s: %v", w.file, err)
+		}
+		if f.Format != "thehappie-id/vectors" || f.Version != 1 || f.Kind != w.kind {
+			t.Errorf("%s: header %q %d %q", w.file, f.Format, f.Version, f.Kind)
+		}
+		ids := map[string]bool{}
+		bad := 0
+		for _, c := range f.Cases {
+			id := platformCaseID(c.Op, c.Name)
+			if c.Name == "" || c.Op == "" || ids[id] {
+				t.Errorf("%s: a case without its op or name, or repeated: %q", w.file, id)
+			}
+			ids[id] = true
+			if c.Error != "" {
+				bad++
+			}
+		}
+		if len(f.Cases) != w.cases || bad != w.mustFail {
+			t.Errorf("%s: %d cases, %d must fail; want %d and %d", w.file, len(f.Cases), bad, w.cases, w.mustFail)
+		}
 	}
 }
 
@@ -743,7 +816,9 @@ func TestPlatformContractVectorFiles(t *testing.T) {
 		Orders     []named `json:"orders"`
 		Decisions  []named `json:"decisions"`
 		Runs       []named `json:"runs"`
-		Classes    []struct {
+		// Kit v0.13.0's.
+		Bodies  []named `json:"bodies"`
+		Classes []struct {
 			Code       string `json:"code"`
 			Tightening bool   `json:"tightening"`
 			Class      string `json:"class"`
@@ -819,6 +894,13 @@ func TestPlatformContractVectorFiles(t *testing.T) {
 			"macs 22 (8 valid)"},
 		{"wire-v012.json", "wire-v012", "kit v0.12.0", false, "2c0be71eff8f1deef3ebe2bc7ab6c2fc9a15bdf066dcf53bdabf062d85787d60",
 			"snapshots 15 (6 valid), sections 15 (5 valid), results 8 (4 valid)"},
+		// Kit v0.13.0's, from the platform's build plan of the address book
+		// (section 2) at 42a1de4a.
+		{"wire-address-book.json", "wire-address-book", "kit v0.13.0", true, "eca2ae95c3393518fd687b5482579129d4b6fcdba90da8d9b6d6ae91edafedb7",
+			"answers 31 (11 valid), documents 18 (9 valid), bodies 44 (12 valid)"},
+		// and Wappie's notice that rides its release.
+		{"wire-v013.json", "wire-v013", "kit v0.13.0", false, "b4e35692fc59db748970ab5655462901c15196ed5b3d64d95257100b95bc3317",
+			"persons 24 (6 valid)"},
 	}
 	entries, err := fs.ReadDir(vectors.FS, "platform/contract-v1")
 	if err != nil {
@@ -946,7 +1028,7 @@ func TestPlatformContractVectorFiles(t *testing.T) {
 			{"freeze", f.Freeze}, {"caps", f.Caps}, {"codes_after", f.CodesAfter}, {"places", f.Places}, {"trial_stops", f.TrialStops},
 			{"cap_stops", f.CapStops}, {"placed_at", f.PlacedAt}, {"link_outcomes", f.Outcomes}, {"reports", f.Reports}, {"intake", f.Intake}, {"dates", f.Dates}, {"floors", f.Floors},
 			{"codes", f.Codes}, {"meet", f.Meet}, {"differ", f.Differ}, {"no_code", f.NoCode}, {"orders", f.Orders},
-			{"decisions", f.Decisions}, {"runs", f.Runs},
+			{"decisions", f.Decisions}, {"runs", f.Runs}, {"bodies", f.Bodies},
 		} {
 			list(l.name, l.cases)
 		}

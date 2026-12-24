@@ -184,10 +184,9 @@ jobs:
           go test -run '^$' -fuzz '^FuzzASettingsDocumentThatValidatesReadsAgainTheSame$' -fuzztime 30s ./contract
           go test -run '^$' -fuzz '^FuzzAnAddressBookAnswerThatValidatesReadsAgainTheSame$' -fuzztime 30s ./contract
 
-  # On the toolchain Wappie builds what it ships with, 1.26.11 (the first
-  # 1.26 release without GO-2026-6859, net/http, which govulncheck reports
-  # for 1.26.10; 1.26.10 was the first without GO-2026-6809, crypto/x509,
-  # reported for 1.26.9 since the 2026-10-21 database), and on the newest
+  # On 1.26.12, the first 1.26 release without GO-2026-7049, GO-2026-7051 and
+  # GO-2026-7052 (net/http), which govulncheck reports for 1.26.11 since the
+  # 2026-12-08 database; Wappie builds what it ships on 1.26. And on the newest
   # one; one job, so the check keeps its name. GOTOOLCHAIN=local, so each
   # scan sees the standard library of the toolchain just set up. The other
   # jobs stay on 1.26.9: they scan nothing, and the seeded replays list
@@ -202,12 +201,12 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
-          go-version: '1.26.11'
+          go-version: '1.26.12'
           cache: false
-      - run: go version | grep -q 'go1.26.11 '
+      - run: go version | grep -q 'go1.26.12 '
       # With the tag, so the local KEK is scanned too; kms/awskms, and the
       # AWS SDK it calls, build either way.
-      - name: govulncheck on go1.26.11
+      - name: govulncheck on go1.26.12
         run: go run golang.org/x/vuln/cmd/govulncheck@v1.8.0 -tags kitdevkek ./...
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:

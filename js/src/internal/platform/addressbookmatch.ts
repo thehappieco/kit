@@ -16,10 +16,12 @@
 //     two, else none is joined and each match is a suggestion;
 //   - "different" wins over everything, and what it keeps apart is not
 //     suggested either; then what the person confirmed; then these rules;
-//   - Brazil's ninth digit is a second try for a number no card holds, and
-//     joins only while the number's other form is not a contact too;
+//   - Brazil's ninth digit is a second try for a number no card holds, and a
+//     suggestion unless the app asks for the join (joinNinthDigit);
 //   - everything else is a suggestion with its reason, and a name alone is
 //     never more than that.
+//
+// In doubt it suggests: two people shown as one is worse than one shown twice.
 //
 // The person's own cards and imported files count as one source. A raw phone
 // takes no part: no country is known for it, so it equals nothing for sure.
@@ -40,7 +42,7 @@ export interface OpenBook {
   addresses?: readonly string[]
 }
 
-/** JoinReason says why two contacts are one person. */
+/** JoinReason says why two contacts are one person; ninth_digit only when the app asked for it (MatchOptions). */
 export type JoinReason = 'confirmed' | 'phone' | 'email' | 'ninth_digit'
 
 /**
@@ -109,20 +111,35 @@ export const MAX_SUGGESTED_PEOPLE = 4
 
 const words = (s: string): Set<string> => new Set(s.split(' '))
 const PARTICLES = words('a da das de del della den der di do dos du e el la las le los of the van von y')
-const TITLES = words('dom don dona dr dra eng miss mr mrs ms prof profa sr sra srta')
+// A title says nothing of who it is, but Mr. and Mrs. Smith are two. "Sr." is
+// a title in front of a name alone: after it, it is English for the father.
+const HIS = words('dom don dr mr prof sr')
+const HERS = words('dona dra miss mrs ms profa sra srta')
+const TITLES = new Set([...HIS, ...HERS, 'eng'])
 // A company's legal form. "SA" and "ME" are not here: Sá is a surname.
 const LEGAL_FORMS = words('cia corp eireli epp gmbh inc lda llc ltd ltda srl')
-// Words that tell a father from a son: two names that differ by one do not agree.
-const GENERATIONS = words('filha filho ii iii iv jr junior neta neto senior sobrinha sobrinho')
+// Words that tell a father from a son: two names that differ by one do not
+// agree. "Pai" is one only at the end, and "mãe" none: Mae is a given name.
+const GENERATIONS = words('filha filho ii iii iv jr junior neta neto senior sobrinha sobrinho sr')
+const ONE_GENERATION = new Map([
+  ['jr', 'junior'],
+  ['sr', 'senior'],
+])
+// Between two given names, "Ana e João Silva". "E." with its period is an initial.
+const AND = words('& and e y')
 
-/** tokens gives a text's words: letters and digits, without accents, in lower case. */
+/**
+ * tokens gives a text's words: letters and digits in lower case, without
+ * accents. Only the marks of the Latin, Greek and Cyrillic accents go: in
+ * other scripts a mark is a vowel, and tells one name from another.
+ */
 function tokens(text: string): string[] {
   return (
     text
       .normalize('NFKD')
-      .replace(/\p{M}+/gu, '')
+      .replace(/[\u0300-\u036f]/g, '')
       .toLowerCase()
-      .match(/[\p{L}\p{N}]+/gu) ?? []
+      .match(/[\p{L}\p{N}][\p{L}\p{N}\p{M}]*/gu) ?? []
   )
 }
 
@@ -132,33 +149,58 @@ const fullName = (c: BookCard): string => c.name.trim() || `${c.given} ${c.famil
 interface Name {
   /** The words that count, the given name first. */
   words: string[]
+  /** The same without the card's company at either end, unless nothing would be left. */
+  person: string[]
+  /** What tells two people of one name apart: "junior", and that the name is a couple's. */
   generation: string
+  /** Whose the titles are: "his", "hers", both or neither. */
+  title: string
 }
+
+const NO_NAME: Name = { words: [], person: [], generation: '', title: '' }
 
 function nameOf(c: BookCard): Name {
   let text = fullName(c)
-  // "Silva, Ana" is Ana Silva.
+  // An address for a name is one word: joao@a.example is not joao@b.example.
+  if (isAddress(text)) {
+    const address = [normalizeBookEmail(text)]
+    return { ...NO_NAME, words: address, person: address }
+  }
+  // "Silva, Ana" is Ana Silva, and "Ana Silva, Jr." is as it stands.
   const parts = text.split(',')
-  if (parts.length === 2) text = `${parts[1]} ${parts[0]}`
+  if (parts.length === 2 && !tokens(parts[1]).every((w) => GENERATIONS.has(w) || TITLES.has(w) || w === 'pai')) text = `${parts[1]} ${parts[0]}`
   const all = tokens(text)
-    .filter((w) => !TITLES.has(w))
+  const isTitle = (w: string, i: number): boolean => TITLES.has(w) && (w !== 'sr' || i === 0)
+  const named = all
+    .filter((w, i) => !isTitle(w, i))
     // The first word is never a particle: "E. Silva" is not "Silva".
     .filter((w, i) => i === 0 || !PARTICLES.has(w))
-  const generation = all.filter((w, i) => i > 0 && GENERATIONS.has(w))
+  const isGeneration = (w: string, i: number): boolean => i > 0 && (GENERATIONS.has(w) || (w === 'pai' && i === named.length - 1))
+  const generation = named.filter(isGeneration).map((w) => ONE_GENERATION.get(w) ?? w)
+  if (isCouple(text)) generation.push('&')
+  const own = withoutLegalForm(named.filter((w, i) => !isGeneration(w, i)))
   return {
-    words: withoutCompany(
-      all.filter((w, i) => i === 0 || !GENERATIONS.has(w)),
-      tokens(c.company),
-    ),
+    words: own,
+    person: withoutCompany(own, tokens(c.company)),
     generation: generation.sort().join(' '),
+    title: [HIS, HERS].map((of, k) => (all.some((w, i) => isTitle(w, i) && of.has(w)) ? ['his', 'hers'][k] : '')).join(''),
   }
 }
 
-/** withoutCompany drops the company a name ends or starts with, whole ("Ana Acme", of Acme), and a company's legal form, unless nothing would be left. */
-function withoutCompany(name: string[], company: string[]): string[] {
-  const legal = (list: string[]): string[] => list.filter((w, i) => i === 0 || !LEGAL_FORMS.has(w))
-  const own = legal(name)
-  const firm = legal(company).filter((w, i) => i === 0 || !PARTICLES.has(w))
+/** isCouple says whether a name is two people's: "Ana e João Silva", "Sr. & Sra. Silva". "Costa e Silva" after a given name is a surname. */
+function isCouple(text: string): boolean {
+  const parts = text.toLowerCase().replaceAll('&', ' & ').trim().split(/\s+/)
+  const isTitle = (part?: string): boolean => part !== undefined && TITLES.has(part.replace(/\.$/, ''))
+  const at = parts.findIndex((part, i) => i > 0 && AND.has(part))
+  const before = parts.slice(0, Math.max(at, 0)).filter((part) => !isTitle(part)).length
+  return at > 0 && (before === 1 || (before === 0 && isTitle(parts[at + 1])))
+}
+
+const withoutLegalForm = (name: string[]): string[] => name.filter((w, i) => i === 0 || !LEGAL_FORMS.has(w))
+
+/** withoutCompany drops the company a name ends or starts with, whole ("Ana Acme", of Acme), unless nothing would be left. */
+function withoutCompany(own: string[], company: string[]): string[] {
+  const firm = withoutLegalForm(company).filter((w, i) => i === 0 || !PARTICLES.has(w))
   const n = own.length - firm.length
   if (firm.length === 0 || n < 1) return own
   if (firm.every((w, i) => own[n + i] === w)) return own.slice(0, n)
@@ -168,22 +210,33 @@ function withoutCompany(name: string[], company: string[]): string[] {
 
 /**
  * bookNamesAgree says whether two cards' names may be one person's: they are
- * the same, or one has the other's given name and surname, given name first
- * in both. Accents, capitals, particles ("da", "dos"), titles and the card's
- * company do not count; "Filho", "Neto" or "Júnior" on one side alone does. A
- * card without a name agrees with none.
+ * the same, or every word of the shorter, two at least, is in the longer, in
+ * the same order and with the same first word. So "Ana Santos" is "Ana Paula
+ * Santos", and "Maria Clara Silva" is not "Maria Eduarda Silva".
+ *
+ * Accents, capitals, particles ("da", "dos") and a company's legal form do
+ * not count. Neither does a title, but for "Sr. Silva" and "Sra. Silva",
+ * which it alone tells apart. The card's company counts unless the other
+ * name is the same without it. "Filho", "Neto" or "Júnior" on one side alone
+ * counts, and so does a couple's "Ana e João". A name that is an email
+ * address agrees with itself alone, and a card without a name with none.
  */
 export function bookNamesAgree(a: BookCard, b: BookCard): boolean {
   return agree(nameOf(a), nameOf(b))
 }
 
-const nameKey = (n: Name): string => `${n.words.join(' ')}, ${n.generation}`
+/** nameKey is the same for two names that agree with the same names. */
+const nameKey = (n: Name): string => [n.words.join(' '), n.person.join(' '), n.generation, n.title].join()
 
 function agree(a: Name, b: Name): boolean {
   if (a.words.length === 0 || b.words.length === 0 || a.generation !== b.generation) return false
-  if (a.words.join(' ') === b.words.join(' ')) return true
+  const equal = (x: string[], y: string[]): boolean => x.join(' ') === y.join(' ') && (x.length > 1 || a.title === '' || b.title === '' || a.title === b.title)
+  // Without its company a name must be the whole of the other: João Pedro
+  // Ford, of Ford, is not João Pedro Tesla, of Tesla.
+  if (equal(a.person, b.words) || equal(a.words, b.person)) return true
   const [short, long] = a.words.length <= b.words.length ? [a.words, b.words] : [b.words, a.words]
-  return short.length >= 2 && short[0] === long[0] && long.indexOf(short[short.length - 1], 1) > 0
+  let from = 0
+  return short.length >= 2 && short[0] === long[0] && short.every((w) => (from = long.indexOf(w, from) + 1) > 0)
 }
 
 // ---------------------------------------------------------------------------
@@ -229,7 +282,6 @@ interface Node {
 }
 
 const refKey = (r: CardRef): string => ('in' in r ? `card ${r.in} ${r.id}` : 'wa' in r ? `wa ${r.wa}` : `mail ${r.mail}`)
-const NO_NAME: Name = { words: [], generation: '' }
 
 /** Groups is a union-find whose root is always the lowest node, so its answers do not depend on the order of the joins. */
 class Groups {
@@ -261,8 +313,19 @@ interface Edge {
   reason: 'phone' | 'email'
 }
 
+/** MatchOptions are the app's choices for matchBook. */
+export interface MatchOptions {
+  /**
+   * Join a number to the one card that holds its other ninth-digit form
+   * (otherNinthDigitForm), while that form is not a contact too. Off unless
+   * true, and then the match is a suggestion: only an exact phone joins, and
+   * a number of eight digits may have become someone else's.
+   */
+  joinNinthDigit?: boolean
+}
+
 /** matchBook joins the contacts of an open book into people, and suggests the rest. */
-export function matchBook(book: OpenBook): BookMatch {
+export function matchBook(book: OpenBook, options: MatchOptions = {}): BookMatch {
   const nodes: Node[] = []
   const at = new Map<string, number>()
   const add = (n: Node): number => {
@@ -287,8 +350,6 @@ export function matchBook(book: OpenBook): BookMatch {
     .map(normalizeBookEmail)
     .filter(isAddress)
     .map((mail) => contact({ mail }))
-  const wanted = new Set([...numbers, ...addresses])
-
   // What the person said. A ref to a card that is not there is ignored; a
   // number or an address needs no card.
   const find = (ref: CardRef): number | undefined => ('in' in ref ? at.get(refKey(ref)) : contact(ref))
@@ -298,11 +359,15 @@ export function matchBook(book: OpenBook): BookMatch {
       const [a, b] = [find(record.a), find(record.b)]
       return a === undefined || b === undefined ? [] : [{ id, a, b }]
     })
-  // A number the person named is somebody, without a card too.
   const corrections = records.flatMap(({ record }) => {
     const of = record.kind === 'edit' ? find(record.of) : undefined
     return record.kind !== 'edit' || of === undefined ? [] : [{ of, name: record.name.trim(), company: record.company.trim() }]
   })
+  /** latest gives each thing's last correction, unless that one takes the names away. Records are in the order of their ids. */
+  const latest = (of: (n: number) => number): Map<number, (typeof corrections)[number]> =>
+    new Map([...new Map(corrections.map((c) => [of(c.of), c]))].filter(([, c]) => c.name !== '' || c.company !== ''))
+  // A number or an address the person named is one the app knows, whoever's it is.
+  const wanted = new Set([...numbers, ...addresses, ...latest((n) => n).keys()])
   const groups = new Groups()
   const apart = said('different')
   /** blockedPairs gives every two groups that hold what the person told apart. */
@@ -418,9 +483,17 @@ export function matchBook(book: OpenBook): BookMatch {
   // has it. Those the person linked to one another go together, and one they
   // linked to a card stays where they put it.
   const variants = new Map<string, number[]>()
+  // One card of each person is enough, or a thousand spellings of one
+  // address would each go through a thousand cards.
+  const spelt = new Set<string>()
   for (const [mail, held] of mails) {
     const key = gmailKey(mail)
-    if (key !== undefined) for (const n of held) hold(variants, key, n)
+    if (key === undefined) continue
+    for (const n of held) {
+      const by = `${groups.root(n)} ${key}`
+      if (!spelt.has(by)) hold(variants, key, n)
+      spelt.add(by)
+    }
   }
   const loose = new Map<number, number[]>()
   for (let n = cardCount; n < nodes.length; n++) {
@@ -431,13 +504,14 @@ export function matchBook(book: OpenBook): BookMatch {
   const ofContacts: typeof maybe = []
   for (const [root, contacts] of loose) {
     if (contacts.length === 1 && !wanted.has(root)) continue
-    /** candidates gives, for each person that holds what one of the contacts looks for, the first contact that finds them. */
+    /** candidates gives, for each person that holds what one of the contacts looks for, the first contact that finds them; past MAX_SUGGESTED_PEOPLE it stops, since then none is suggested. */
     const candidates = (heldBy: (ref: CardRef) => readonly number[] | undefined): { a: number; b: number }[] => {
       const found = new Map<number, { a: number; b: number }>()
       for (const b of contacts)
         for (const a of heldBy(nodes[b].ref) ?? []) {
           const person = groups.root(a)
           if (!found.has(person) && !blocked.has(Pairs.key(root, person))) found.set(person, { a, b })
+          if (found.size > MAX_SUGGESTED_PEOPLE) return [...found.values()]
         }
       return [...found.values()]
     }
@@ -458,7 +532,7 @@ export function matchBook(book: OpenBook): BookMatch {
       both ||= at.has(refKey({ wa: other })) || phones.has(ref.wa)
       return phones.get(other)
     })
-    if (second.length === 1 && !both) contactJoins.push({ ...second[0], reason: 'ninth_digit' })
+    if (options.joinNinthDigit === true && second.length === 1 && !both) contactJoins.push({ ...second[0], reason: 'ninth_digit' })
     else several(second, 'ninth_digit')
     several(
       candidates((ref) => ('mail' in ref ? variants.get(gmailKey(ref.mail) ?? '') : undefined)),
@@ -502,7 +576,8 @@ export function matchBook(book: OpenBook): BookMatch {
   for (const held of variants.values()) pairs(held, 'gmail_variant')
   const byName = new Map<string, number[]>()
   for (let n = 0; n < cardCount; n++) {
-    if (nodes[n].name.words.length >= 2) hold(byName, nameKey(nodes[n].name), n)
+    const { words, person, generation } = nodes[n].name
+    for (const name of [words, person]) if (name.length >= 2 || name[0]?.includes('@')) hold(byName, `${name.join(' ')}, ${generation}`, n)
   }
   for (const held of byName.values()) pairs(held, 'name')
 
@@ -514,10 +589,10 @@ export function matchBook(book: OpenBook): BookMatch {
     const index = new Map<number, number>()
     const members = new Map<number, number[]>()
     for (let n = 0; n < nodes.length; n++) hold(members, groups.root(n), n)
-    const named = new Set(corrections.filter((c) => c.name !== '' || c.company !== '').map((c) => groups.root(c.of)))
+    const corrected = latest((n) => groups.root(n))
     for (const [root, all] of members) {
       // A number or an address alone, that the person never named, is nobody.
-      if (all.length === 1 && nodes[all[0]].card === undefined && !named.has(root)) continue
+      if (all.length === 1 && nodes[all[0]].card === undefined && !corrected.has(root)) continue
       index.set(root, people.length)
       const person: BookPerson = { cards: [], numbers: [], addresses: [], name: '', company: '', joins: [] }
       for (const n of all) {
@@ -538,11 +613,10 @@ export function matchBook(book: OpenBook): BookMatch {
       if (j.record !== undefined) join.record = j.record
       people[personOf(j.a) as number].joins.push(join)
     }
-    // Records are in the order of their ids, so the last correction stays.
-    const corrected = new Map(corrections.map((c) => [personOf(c.of) as number, c]))
-    for (const [p, { name, company }] of corrected) {
-      people[p].name = name || people[p].name
-      people[p].company = company || people[p].company
+    for (const [root, { name, company }] of corrected) {
+      const person = people[index.get(root) as number]
+      person.name = name || person.name
+      person.company = company || person.company
     }
 
     const shared: SharedContact[] = []

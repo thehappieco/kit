@@ -207,7 +207,7 @@ Every dispatcher fails on a case for its language whose op it does not handle.
 
 | Op | Inputs | Outputs |
 |---|---|---|
-| `match` | `book`: `sources` (`id`, `cards`), `records` (`id`, `record`), `numbers`, `addresses` | `people`, `suggestions`, `shared`, `unapplied`, in order |
+| `match` | `book`: `sources` (`id`, `cards`), `records` (`id`, `record`), `numbers`, `addresses`; `options`: `joinNinthDigit`, absent for none | `people`, `suggestions`, `shared`, `unapplied`, in order |
 | `names` | `a`, `b`: cards | `agree`, either way round |
 | `ninth-digit` | `input` | `want`, absent when there is no other form |
 

@@ -61,9 +61,10 @@ jobs:
       # The parsers a server runs on untrusted input: the envelope, the
       # request signature, the key bundle, every field of the platform's
       # requests (addresses, base64url, recovery codes, relying party ids,
-      # client extension results), what a relying party is sent, the
-      # platform wrap an export carries (Wappie's, and the generic one under
-      # every product's profile), THCSEAL's decoder and opener, Mailie's
+      # client extension results), the address book's grant and texts, which
+      # an app's page reads, what a relying party is sent, the platform wrap
+      # an export carries (Wappie's, and the generic one under every
+      # product's profile), THCSEAL's decoder and opener, Mailie's
       # checks of the wraps, grants, ids and public keys its server stores,
       # and, of the contract, the label mask, which the platform applies
       # again to every label an app sends, the hint, the wire's times, an
@@ -82,6 +83,9 @@ jobs:
           go test -run '^$' -fuzz '^FuzzNormalizeEmail$' -fuzztime 30s ./profiles/platform
           go test -run '^$' -fuzz '^FuzzDecodeB64$' -fuzztime 30s ./profiles/platform
           go test -run '^$' -fuzz '^FuzzCanonicalRecoveryCode$' -fuzztime 30s ./profiles/platform
+          go test -run '^$' -fuzz '^FuzzDecodeBookChunk$' -fuzztime 30s ./profiles/platform
+          go test -run '^$' -fuzz '^FuzzDecodeBookRecord$' -fuzztime 30s ./profiles/platform
+          go test -run '^$' -fuzz '^FuzzOpenBookGrant$' -fuzztime 30s ./profiles/platform
           go test -run '^$' -fuzz '^FuzzReadUserinfo$' -fuzztime 30s ./oidcrp
           go test -run '^$' -fuzz '^FuzzOpenPlatformWrap$' -fuzztime 30s ./profiles/wappie
           go test -run '^$' -fuzz '^FuzzOpen$' -fuzztime 30s ./platformwrap
@@ -155,9 +159,9 @@ jobs:
       - run: go vet ./...
       - run: go test -race -count=1 ./...
       # Go 1.27 builds encoding/json on its json/v2 engine, and Go 1.26 on
-      # the classic one; the strict readers of the key bundle and of the
-      # client-extension allowlist walk its token stream, so they are fuzzed
-      # on this toolchain too. The contract's label mask reads the Unicode
+      # the classic one; the strict readers of the key bundle, of the address
+      # book's texts and of the client-extension allowlist walk its token
+      # stream, so they are fuzzed on this toolchain too. The contract's label mask reads the Unicode
       # tables of the toolchain it is built with, which a new Go may extend,
       # and its other parsers lean on the standard library's regexp, time
       # and HMAC, and its settings documents and commands on encoding/json,
@@ -166,6 +170,8 @@ jobs:
         run: |
           go test -run '^$' -fuzz '^FuzzCheckClientExtensions$' -fuzztime 30s ./profiles/platform
           go test -run '^$' -fuzz '^FuzzParseKeyBundle$' -fuzztime 30s ./profiles/platform
+          go test -run '^$' -fuzz '^FuzzDecodeBookChunk$' -fuzztime 30s ./profiles/platform
+          go test -run '^$' -fuzz '^FuzzDecodeBookRecord$' -fuzztime 30s ./profiles/platform
           go test -run '^$' -fuzz '^FuzzCleaningALabelTwiceChangesNothing$' -fuzztime 30s ./contract
           go test -run '^$' -fuzz '^FuzzAValidHintHoldsNoNumberOrAddress$' -fuzztime 30s ./contract
           go test -run '^$' -fuzz '^FuzzReadingATimeTakesOnlyRFC3339InUTC$' -fuzztime 30s ./contract

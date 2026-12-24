@@ -20,6 +20,7 @@ It was extracted from [Wappie](https://github.com/thehappieco/wappie) at commit 
 | The platform profile, part 1: the account core of id-v1 (password profile, KDF policy, root wraps, recovery code, product keys, verifiers, email, key bundle) | `profiles/platform` | `profiles/platform`, and `profiles/platform/core` without the kit's KDF worker |
 | The platform profile, part 2: sealed key delivery and PKCE | `profiles/platform` | `profiles/platform` |
 | The platform profile, part 3: passkeys with PRF (the relying party id's one spelling, which does not end in a number, the PRF salt, `K_pk`, the kind-3 root wrap) and the allowlist of WebAuthn client extension results | `profiles/platform` | `profiles/platform` |
+| The platform's address book (SPEC 11.21): the book's keys, the grant that gives an app the book's key, the answer to its feeder's challenge, sealed snapshots and records with their strict plaintext, and a contact's ref between two apps | `profiles/platform` | `profiles/platform` |
 | The relying party of the platform's id., the page: begin, callback, and keeping a delivered key only once the product's server has pinned it | | `oidc-rp` |
 | The relying party's server: the userinfo call and its checks, the client check, the insert-only pin | `oidcrp` | |
 | THCSEAL v1, the envelope of a server's tier-2 secrets (SPEC 14): one data key per envelope, AES-256-GCM, the header and the context `{service, env, purpose, ref}` as additional data | `thcseal` | |
@@ -86,6 +87,7 @@ make vectors-platform-check PLATFORM=../platform PLATFORM_COMMIT=4476bf4 PLATFOR
 make vectors-platform-check PLATFORM=../platform PLATFORM_COMMIT=5e66d84 PLATFORM_FILES=8   # the eight part-1 files at 5e66d84
 make vectors-platform-regen   # the same fourteen files from the kit's own copy of the platform's generator, against this tree (CI runs it)
 make vectors-regen-check WAPPIE=../whatserver2   # Wappie's vectors from Wappie's code at 8c0c1f7
+KIT_ADDRESS_BOOK_OUT=vectors/platform/address-book-v1 go test -count=1 -run TestWriteTheAddressBookVectors ./profiles/platform   # writes a new file of the address book's vectors; one that is there is kept
 make vectors-cloud-regen-check WAPPIE_CLOUD=../whatserver2/commercial   # the platform wrap's vectors from Wappie's console
 make vectors-thcseal-check PLATFORM=../platform   # THCSEAL's vectors from the platform's own generator at d32b663
 make vectors-mailie-regen   # Mailie's golden file from the kit's own generator, on go1.26.7, against this tree (CI runs it)

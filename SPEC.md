@@ -1,8 +1,8 @@
 # The Happie Co kit: specification
 
-- Spec version: 12 (kit v0.12.0)
-- Status: normative for the Wappie profile, which is frozen but for the addition of its platform wrap (section 6.8), for the Mailie profile (Appendix D: its account scheme, seal domain and grants, browser vault and platform wrap), for parts 1 to 3 of the platform profile (section 11), for the membership part of the platform's product contract (section 11.17), its token part (section 11.18), its settings part (section 11.19) and its entitlements and usage part (section 11.20), and for THCSEAL v1 and its key wrappers (section 14).
-- Vectors: every byte below is pinned by a case in `vectors/`. A case is cited as `file#case-id`, the file by its bare name under `vectors/wappie/golden/` and by its path under `vectors/` otherwise (Mailie's as `mailie/golden/platform-wrap-go.json` and `mailie/key-scheme-v1/grant-go.json`), or for the platform's files as `platform/id-v1/<kind>.json#<case name>`, and `#<op>/<case name>` for a case that carries an op; a case of THCSEAL's file, `platform/thcseal-v1/thcseal-v1.json`, is cited by its list and name, `#valid/<case name>` or `#invalid/<case name>`, and so is a case of the contract's files, `platform/contract-v1/<file>.json#<list>/<case name>` (the file `<kind>.json` or `wire-item-ids.json`), or in `labels.json`, whose cases have no name, by its list and its raw label or hint (`#clean/<raw>`, `#hints/<hint>`).
+- Spec version: 13 (unreleased; 12 is kit v0.12.0)
+- Status: normative for the Wappie profile, which is frozen but for the addition of its platform wrap (section 6.8), for the Mailie profile (Appendix D: its account scheme, seal domain and grants, browser vault and platform wrap), for parts 1 to 3 of the platform profile (section 11), for the membership part of the platform's product contract (section 11.17), its token part (section 11.18), its settings part (section 11.19) and its entitlements and usage part (section 11.20), for the platform's address book (section 11.21), and for THCSEAL v1 and its key wrappers (section 14).
+- Vectors: every byte below is pinned by a case in `vectors/`. A case is cited as `file#case-id`, the file by its bare name under `vectors/wappie/golden/` and by its path under `vectors/` otherwise (Mailie's as `mailie/golden/platform-wrap-go.json` and `mailie/key-scheme-v1/grant-go.json`), or for the platform's files as `platform/id-v1/<kind>.json#<case name>`, and `#<op>/<case name>` for a case that carries an op, as every case of `platform/address-book-v1/` does; a case of THCSEAL's file, `platform/thcseal-v1/thcseal-v1.json`, is cited by its list and name, `#valid/<case name>` or `#invalid/<case name>`, and so is a case of the contract's files, `platform/contract-v1/<file>.json#<list>/<case name>` (the file `<kind>.json` or `wire-item-ids.json`), or in `labels.json`, whose cases have no name, by its list and its raw label or hint (`#clean/<raw>`, `#hints/<hint>`).
 
 ## 1. Status and scope
 
@@ -22,6 +22,7 @@ The kit standardises the client-side cryptography The Happie Co's products share
 - the token part of the platform's product contract: the platform's API tokens, their check and hash, their reading keys, the records, feed, acknowledgement and usage that cross the contract, and an item's tokens, Go, with the reading key's fingerprint in TypeScript too (section 11.18);
 - the settings part of the platform's product contract, Go only: the settings documents each app sends per workspace section and per person with the closed lists of their codes, the commands the platform issues with their kinds, feed and results, and each command's MAC over its canonical text, and, since spec version 11, the relink of a WhatsApp number its phone logged out, with the pairing route that carries WhatsApp's link code to the console's page (section 11.19);
 - the entitlements and usage part of the platform's product contract, Go only: the entitlements document each app follows per workspace, with its feed, acknowledgement and GET; the usage report and the date rule; the trial codes and the link check; the events of a link; and the trim order, its MAC, its result and its answer (section 11.20);
+- the platform's address book: its keys, the grant that gives an app the book's key, the answer to its feeder's challenge, its sealed snapshots and records with their plaintext, and a contact's ref between two apps (section 11.21);
 - the envelope of a server's tier-2 secrets, THCSEAL v1, and its key wrappers, AWS KMS and a local key-encryption key for development and tests (section 14).
 
 What a product chooses is a **profile** (section 3): labels, prefixes, magic bytes, kind names, AAD builders and bounds. Everything else is fixed, and changing it is a new format version, never a profile.
@@ -321,9 +322,9 @@ Both implementations write RFC 8785 text: object keys sorted by UTF-16 code unit
 
 ## 11. The platform profile
 
-- Status: **parts 1 to 3 are normative**: the account core of the platform's protocol `id-v1` (`thehappie-id/v1`, sections 11.1 to 11.11), from the platform's `docs/protocol/id-v1.md` sections 1, 2 and 6 at platform commit `5e66d84`, with one change: the run rule of the password profile (section 11.2, step 2) counts more, so that Go and ICU never prepare one password two ways; key delivery, PKCE and the relying party (sections 11.12 to 11.15), from its sections 7.5, 7.6, 7.8, 7.10 and 7.14 at platform commit `4476bf4`; and passkeys with PRF (section 11.16), from its sections 8.2 and 8.5 at platform commit `b5d9f69`, with the relying party rule of its section 8.1 at platform commit `75b6b94`; and, Go only, the membership part of the platform's product contract (section 11.17), from its `docs/contract/v1/README.md` and `internal/contract`, taken at platform commit `a78bf16` and brought to `ee45e3a`, and the README to `fadae37`, whose `internal/contract` is unchanged; and its token part (section 11.18), from the platform's design of 2026-10-26 at platform commit `509cc65`.
+- Status: **parts 1 to 3 are normative**: the account core of the platform's protocol `id-v1` (`thehappie-id/v1`, sections 11.1 to 11.11), from the platform's `docs/protocol/id-v1.md` sections 1, 2 and 6 at platform commit `5e66d84`, with one change: the run rule of the password profile (section 11.2, step 2) counts more, so that Go and ICU never prepare one password two ways; key delivery, PKCE and the relying party (sections 11.12 to 11.15), from its sections 7.5, 7.6, 7.8, 7.10 and 7.14 at platform commit `4476bf4`; and passkeys with PRF (section 11.16), from its sections 8.2 and 8.5 at platform commit `b5d9f69`, with the relying party rule of its section 8.1 at platform commit `75b6b94`; and, Go only, the membership part of the platform's product contract (section 11.17), from its `docs/contract/v1/README.md` and `internal/contract`, taken at platform commit `a78bf16` and brought to `ee45e3a`, and the README to `fadae37`, whose `internal/contract` is unchanged; and its token part (section 11.18), from the platform's design of 2026-10-26 at platform commit `509cc65`; and, in both languages, its address book (section 11.21), from its `docs/protocol/address-book-v1.md` at platform commit `7270025c`.
 - Implementations: Go `profiles/platform`, TypeScript `@thehappieco/kit/profiles/platform`; for the relying party, Go `oidcrp` (its server) and TypeScript `@thehappieco/kit/oidc-rp` (its page); for the contract, Go `contract` and `contract/contracttest`, with the signature's values named in `profiles/platform` too, and TypeScript `@thehappieco/kit/contract`, a token's reading-key fingerprint alone (section 11.18). Unlike the other modules, their functions take no profile argument: they are the platform's protocol. Where a generic module does the work, they hand it the platform's values (Appendix C): sections 6.3, 6.5 and 6.7 with the platform's labels, header and canonical form, section 10 for the AAD, and section 4.4's suite for product keys and their delivery.
-- Vectors: `vectors/platform/id-v1/*.json`, written by the platform's Go code and carried byte for byte (section 12.2), and the contract's, `vectors/platform/contract-v1/*.json` (section 12.4). An implementation conforms when it reproduces every case and refuses every must-fail case with the error name the case records.
+- Vectors: `vectors/platform/id-v1/*.json`, written by the platform's Go code and carried byte for byte (section 12.2), the address book's, `vectors/platform/address-book-v1/*.json`, written by the kit (section 12.2), and the contract's, `vectors/platform/contract-v1/*.json` (section 12.4). An implementation conforms when it reproduces every case and refuses every must-fail case with the error name the case records.
 
 ### 11.1 Values and conventions
 
@@ -341,6 +342,8 @@ Both implementations write RFC 8785 text: object keys sorted by UTF-16 code unit
 | Relying-party flow AAD tag | `thehappie-rp/flow` (11.14) |
 | Passkey PRF salt (SHA-256 input prefix) | `thehappie-id/v1/passkey-prf\|` (11.16) |
 | Passkey wrap key (HKDF info) | `thehappie-id/v1/passkey/wrap` (11.16) |
+| Address book (HKDF salt, AAD tag) | `thehappie-id/v1/address-book` (11.21) |
+| Address-book snapshot (HPKE info) | `thehappie-id/v1/address-book/snapshot` (11.21) |
 | Text encoding of keys and proofs | base64url without padding |
 
 The platform's server-side labels (`thehappie-platform/v1/...`: decoy salts, email codes, mail references) and its secrets are the platform's and are not in the kit.
@@ -520,6 +523,8 @@ A reader uses the root and the product keys only after step 4. A writer (the pla
 | `key_delivery` | a key delivery that cannot be sealed or did not open (11.12): an `akd_pub` 11.4 refuses, a binding with no AAD, a sealed key that is not 80 bytes, an `enc` that is not canonical, another recipient or flow, altered bytes; which one is not said |
 | `pkce` | a code verifier outside RFC 7636 (11.13) |
 | `client_extensions` | WebAuthn client extension results outside the allowlist of 11.16; what was there is not said |
+| `address_book` | a key, grant, feeder's answer, snapshot, record or ref of the address book that cannot be made, did not open or did not verify (11.21); which check failed is not said |
+| `book_plaintext` | the text of a snapshot chunk or a record outside 11.21, read or about to be written; what was there is not said |
 | `encoding` | a value not in its one accepted spelling where no other name fits (a verifier's inputs) |
 
 Where an input has several defects, the order of checks in sections 11.2 to 11.9 decides the name. Errors of the kit's generic modules never escape the platform profile: they are reported as one of these names. The one exception is an engine that lacks a primitive, which is not a verdict on any input: in TypeScript, on an engine without X25519, deriving a product key (and so opening a key bundle), sealing or opening a key delivery, and the X25519 helpers of 11.12 throw the `hpke` module's `HPKEError` `invalid_key`, with the engine's `NotSupportedError` as its `cause`, rather than `product_key` or `key_delivery`, which would say that a bundle's listed keys are not its root's or that a blob is bad. An engine that fails to generate an X25519 key four times in a row (section 13) is the same `HPKEError`, with its last error as the `cause`, wherever key delivery and those helpers generate one: the probe of the check of 11.4, the sealer's ephemeral key and a relying party's pair (11.14). Nor is a derivation that fails for no reason of its input (Argon2id itself, or the KDF worker after it was sent the password, section 13): it throws the account module's `AccountError` `kdf`/`kdf_failed`, not `kdf_policy`, which says that the parameters are outside the bounds. A product's own rules (for example a page refusing a password equal to the address) use the product's own codes.
@@ -1337,9 +1342,111 @@ Every answer to a request whose signature held is signed, refusals included. `{i
 
 Vectors: `wire-entitlements.json` (162 documents, 34 valid; 28 feed pages, 10 valid; 21 acknowledgements, 7 valid; 18 pages with what an app does with their document: 2 `apply`, 2 `ignore`, 1 `invalid`, 1 `keep`, 9 `refuse`, 3 `reset`; 10 GET answers; 6 sequences of freshness held back and given back; 4 version pairs; 17 link decisions; 2 resets; 17 freeze cases; 14 caps; 6 `codes_after` cases; 13 place counts; 10 trial stops; 6 cap stops; 9 `placed_at` events: 6 `set`, 3 `keep`; 13 link outcomes: 3 `commit`, 1 `link_paused`, 4 `undo_link`, 5 `undo_pairing`), `wire-usage.json` (44 reports, 12 valid; 11 intakes; 11 answers, 4 valid), `usage-dates.json` (14 sets of rows, 2 floors), `trial-codes.json` (24 codes under the key `000102…1f`, 10 pairs that meet, 11 that differ, 25 identities that make no code), `wire-link-check.json` (23 requests, 7 valid; 20 answers, 7 valid), `wire-events-codes.json` (38 events, 9 valid), `wire-trim.json` (40 orders, 13 valid; 47 decisions: 13 `run`, 21 `refused`, 10 `wait`, 3 `resend`; 16 runs; 38 results, 14 valid; 15 answers, 7 valid), `trim-macs.json` (22 orders with their canonical text and MAC, 9 whose MAC verifies and 8 valid: the ninth, a `null` floor beside a granting document, is refused `ErrTrimFloor`) and `wire-v012.json` (15 snapshots, 6 valid; 15 Mailie sections, 5 valid; 8 results, 4 valid), written by the kit in v0.12.0 from the platform's spec section 15 at `cfbd3eb`, ahead of the platform's generator. What an app does with a document, an answer or an order is written as a small model of the spec in the generator, which the runners replay; the files say each list's fields (section 12.4).
 
+### 11.21 The address book
+
+One book of contacts per account, which the person's own pages read and write and no server can read. The normative text is the platform's `docs/protocol/address-book-v1.md` at platform commit `7270025c` (its decision 0077); this section is its cryptography and its plaintext. How the platform stores and serves what is sealed, how an app is allowed and stopped, and the seal that carries the feeder's challenge are outside the kit, as are the contract's wire types for the book. Go `profiles/platform`, TypeScript `@thehappieco/kit/profiles/platform`. Vectors: `vectors/platform/address-book-v1/`, written by the kit (section 12.2). The scheme joins the platform's external review as an addition; until then only the platform's own operator uses it.
+
+`L` is `thehappie-id/v1/address-book`. `HKDF(ikm, info)` below is HKDF-SHA256 with salt `L` and 32 bytes out, and `JCS([...])` a restricted JSON AAD (11.1): strings and integers, never a nested array, so a list goes last, flat.
+
+**Ids.** `sub`, `grant_id` and `source_id` are UUIDs spelled as 11.1 spells `sub`, their version not checked. `book_id` and `record_id` are UUIDv7: version 7 and the RFC 9562 variant are checked too, since `book_id`s are ordered by their time (`platform/address-book-v1/keys.json#keys/a book id that is a UUIDv4`, `platform/address-book-v1/keys.json#keys/a book id of version 7 and another variant`). `seq` and `version` are integers from 1 to 2^31 − 1.
+
+**Keys**
+
+```
+sk_b    = HKDF(root, JCS(["book-key", sub, book_id]))                      an X25519 private key
+pk_b    = X25519(sk_b, 9)
+K_feed  = HKDF(sk_b, JCS(["feed", sub, book_id]))                          the feeder's server
+K_rec   = HKDF(sk_b, JCS(["records", sub, book_id]))                       what the person writes
+K_ref   = HKDF(sk_b, JCS(["ref", sub, book_id]))                           naming a contact
+K_tag   = HKDF(K_feed, JCS(["feed-tag", sub, book_id]))                    a snapshot's tag
+K_grant = HKDF(sk_p, JCS(["grant", sub, book_id, product_key_id, grant_id]))
+```
+
+`sk_b` and `sk_p` enter HKDF as the 32 bytes derived, unclamped (`platform/address-book-v1/keys.json#keys/an sk_b that is not clamped`). The platform must never be sent `pk_b`: with it, it could seal a chunk that opens. In TypeScript `K_rec`, `K_ref` and `K_tag` are non-extractable; `sk_b` and `K_feed` are raw bytes, because the page seals the first into its vault and sends the second to its server.
+
+**`GCM(k, aad, m)`** is `0x01 || nonce (12, random) || AES-256-GCM(k, nonce, m, aad)`, the layout of a grant and of a record.
+
+**The grant** gives one app the book's key, made on the id. page inside that app's own sign-in:
+
+```
+grant = GCM(K_grant, JCS([L, 1, "grant", sub, book_id, product_key_id, grant_id]), sk_b)      61 bytes
+```
+
+- The page opens every new grant and compares before it returns it (the self-test).
+- A grant opens only with `sk_p`, never with a public key, so nobody who knows `pk_p` or an account's public key can plant a book of their own (`platform/address-book-v1/keys.json#open-grant/sealed to pk_p`, `platform/address-book-v1/keys.json#open-grant/sealed to an account's public key`, `platform/address-book-v1/keys.json#open-grant/sealed under a key derived from pk_p`).
+- Another account, book, product key, grant or length and altered bytes are not told apart.
+
+**The feeder's challenge.** The feeder's page gives its server `pk_b` and `K_feed`, which the server cannot judge alone. The server sends 32 random bytes `c` sealed to the account key it already pinned (the feeder's own seal, not the kit's), and the page answers
+
+```
+accept = HMAC-SHA256(c, JCS([L, 1, "feed-accept", sub, book_id, base64url(pk_b), base64url(SHA-256(K_feed))]))
+```
+
+which the server checks in constant time before it pins `(book_id, pk_b, K_feed)`. `pk_b` passes the check of 11.4 on both sides (`platform/address-book-v1/keys.json#check-accept/a pk_b that is the low-order point 0`, `platform/address-book-v1/keys.json#check-accept/another pk_b`, `platform/address-book-v1/keys.json#check-accept/another K_feed`, `platform/address-book-v1/keys.json#check-accept/another book`). That the challenge is used once, within its time and session, is the server's.
+
+**A snapshot** is everything one source (a connected email account) holds, in `n` chunks, `i` counting from 1:
+
+```
+aad(i)   = JCS([L, 1, "snapshot", sub, book_id, source_id, seq, i, n])
+chunk(i) = enc (32) || ct || tag (16) = HPKE.SealBase(pk_b, info = L "/snapshot", aad(i), plaintext(i))
+manifest = JCS([L, 1, "manifest", sub, book_id, source_id, seq, n,
+                base64url(SHA-256(chunk(1))), ..., base64url(SHA-256(chunk(n)))])
+tag      = HMAC-SHA256(K_tag, manifest)
+```
+
+The suite is section 4.4's. `n` is at most 1024 here; the platform's own cap is lower. The feeder packs cards in their order, as many as fit in each chunk, and never splits one.
+
+Base mode does not authenticate the sender: whoever holds `pk_b` can seal a chunk that opens. The tag is what makes a snapshot the feeder's. So a reader, in this order, and opening nothing before the third:
+
+1. as many chunks as hashes, and the tag over the manifest of those hashes, in constant time (`platform/address-book-v1/contents.json#open-snapshot/a changed tag`, `platform/address-book-v1/contents.json#open-snapshot/a chunk missing`);
+2. each chunk's length and its hash (`platform/address-book-v1/contents.json#open-snapshot/a flipped bit in a chunk`, `platform/address-book-v1/contents.json#open-snapshot/a chunk another party sealed for the same place`);
+3. each chunk in order: `enc` in its canonical spelling, as 11.12; OpenBase; the plaintext below (`platform/address-book-v1/contents.json#open-snapshot/another seq, tagged again`, `platform/address-book-v1/contents.json#open-snapshot/the first two chunks the other way round, tagged again`, `platform/address-book-v1/contents.json#open-snapshot/an enc spelled with bit 255 set by the sealer`).
+
+Any failure drops the whole snapshot.
+
+**A record** is one version of one thing the person wrote:
+
+```
+record = GCM(K_rec, JCS([L, 1, "record", sub, book_id, record_id, version, dep(1), ..., dep(k)]), plaintext)
+```
+
+`dep(1..k)` are the `source_id`s the record rests on, in ascending order without repeats, none for the person's own cards, at most 16. Others are refused, never sorted, on both sides (`platform/address-book-v1/contents.json#open-record/sources out of order, sealed so`, `platform/address-book-v1/contents.json#open-record/a source repeated, sealed so`). The platform deletes a record with any source it rests on, without reading it, so a writer must name every source its refs are in; the kit cannot tell a source from a record in a ref and does not check that.
+
+**The plaintext** of a chunk and of a record is strict JSON in UTF-8 followed by ASCII spaces up to the next multiple of 16384 bytes, at most 524288 in all; a text that is already a multiple gets none.
+
+```
+chunk   {"v":1,"cards":[card,...]}                       an empty source is one chunk with no card
+card    {"id":string,"name":string,"given":string,"family":string,
+         "phones":[phone,...],"emails":[string,...],"company":string}
+phone   {"e164":"+..."} or {"raw":string}                raw when no country is known
+record  {"v":1,"app":"mailie"|"wappie","kind":kind,...}
+  "cards"               "cards":[card,...]
+  "same", "different"   "a":ref,"b":ref
+  "edit"                "of":ref,"name":string,"company":string
+ref     {"in":source_id or record_id,"id":card id}, {"wa":"+..."} or {"mail":string}
+```
+
+- **Members.** Every member shown is present exactly once and no other is, at every level (`platform/address-book-v1/contents.json#chunk-text/an unknown member`, `platform/address-book-v1/contents.json#chunk-text/a card without an id`, `platform/address-book-v1/contents.json#chunk-text/a card with a repeated member spelled with an escape`). A card's name, given name, family name and company, and an edit's name and company, may be empty.
+- **Strings** are well-formed Unicode: a lone surrogate escape and bytes that are not UTF-8 are refused, never replaced.
+- **Bounds**, in UTF-8 bytes: a card's id 1 to 1024; a name, given name, family name or company 0 to 4096; an email, a raw phone and a ref's `mail` 1 to 1024; at most 500 phones and 500 emails a card. `e164` and `wa` are `+` and 2 to 15 digits, the first not 0. The platform's text gives no bounds; these are the kit's.
+- **A writer** writes the members in the order shown, without spaces, strings as section 10 writes them, so Go and TypeScript write the same bytes. **A reader** takes any order, any JSON escape and JSON's white space between tokens, but the text starts at the first byte with `{` and ends with `}`, and only spaces follow (`platform/address-book-v1/contents.json#chunk-text/members in another order, spaced and escaped`, `platform/address-book-v1/contents.json#chunk-text/a line feed after the text`, `platform/address-book-v1/contents.json#chunk-text/padded a step too far`).
+- **Not checked:** that card ids are unique in a source, that the two refs of a link differ, that an address is normalised, and that a ref's card exists. `different` winning over `same`, and ignoring a ref to a card that is not found, are the reader's rules, not the text's.
+
+**A ref** names a contact in a link from one app to the other, and says nothing about it:
+
+```
+ref = base64url(first 16 bytes of HMAC-SHA256(K_ref, JCS([in, base64url(SHA-256(UTF-8(card id)))])))      22 characters
+```
+
+`in` is the `source_id` or `record_id` that holds the card. The card id enters hashed, so it may hold any text (`platform/address-book-v1/contents.json#ref/a card id outside the JCS alphabet`).
+
+**Errors.** `book_plaintext` for a text, card or record outside the plaintext's rules, whether read or about to be written; `address_book` for everything else. A chunk or record that opens to a text outside the rules is `book_plaintext` (`platform/address-book-v1/contents.json#open-snapshot/a chunk that holds a card without an id`). In TypeScript an engine without X25519 is the `hpke` module's `HPKEError`, as 11.10 says.
+
+**What this does not do.** Nothing sealed here says whether it is the current one: a server can serve an old grant, snapshot or record, and only a page that remembers the highest `seq` and `version` it saw can notice. The key does not change while the book lives, so an app that kept it after it was stopped opens whatever sealed data it still gets.
+
 ## 12. Vectors
 
-The layout, the op catalogue and the provenance of every file are in `vectors/README.md` and `vectors/PROVENANCE.md`. Mailie's golden file of its platform wrap is under `vectors/mailie/golden/`, in the kit's format, written by the kit's own generator, which `make vectors-mailie-regen` runs again; Mailie's own files of its key scheme are under `vectors/mailie/key-scheme-v1/`, in the kit's format, carried byte for byte from Mailie (`vectors/PROVENANCE.md`): the kit's Go code writes them again byte for byte in every test run, the seeded seals of two of them on the toolchains `vectors/PROVENANCE.md` lists (on any other those skip and say so, and the seals are opened), and `make vectors-mailie-check` has Mailie's own generator write them. The platform's contract's files are under `vectors/platform/contract-v1/`, in their own format (section 12.4): the four of its membership part carried byte for byte from the platform, and the five of spec version 9, the three of spec version 10 and the two of spec version 11 written by the kit ahead of the platform's generator; the kit's Go code writes all fourteen again byte for byte in every test run, and `make vectors-contract-check` has the platform's own generator check the four it writes. Run the conformance suites with `make test` (both languages), `make test-go-1.26.7` (adds the byte-for-byte replays of Wappie's Go vectors), and `make cross` (fresh round trips in both directions); the Go targets pass the build tag `kitdevkek`, which THCSEAL's runner needs (section 14.3). Files are append-only once a release is tagged.
+The layout, the op catalogue and the provenance of every file are in `vectors/README.md` and `vectors/PROVENANCE.md`. Mailie's golden file of its platform wrap is under `vectors/mailie/golden/`, in the kit's format, written by the kit's own generator, which `make vectors-mailie-regen` runs again; Mailie's own files of its key scheme are under `vectors/mailie/key-scheme-v1/`, in the kit's format, carried byte for byte from Mailie (`vectors/PROVENANCE.md`): the kit's Go code writes them again byte for byte in every test run, the seeded seals of two of them on the toolchains `vectors/PROVENANCE.md` lists (on any other those skip and say so, and the seals are opened), and `make vectors-mailie-check` has Mailie's own generator write them. The files of the platform's address book (section 11.21) are under `vectors/platform/address-book-v1/`, in the platform's format, written by the kit's Go code, which writes them again byte for byte in every test run. The platform's contract's files are under `vectors/platform/contract-v1/`, in their own format (section 12.4): the four of its membership part carried byte for byte from the platform, and the five of spec version 9, the three of spec version 10 and the two of spec version 11 written by the kit ahead of the platform's generator; the kit's Go code writes all fourteen again byte for byte in every test run, and `make vectors-contract-check` has the platform's own generator check the four it writes. Run the conformance suites with `make test` (both languages), `make test-go-1.26.7` (adds the byte-for-byte replays of Wappie's Go vectors), and `make cross` (fresh round trips in both directions); the Go targets pass the build tag `kitdevkek`, which THCSEAL's runner needs (section 14.3). Files are append-only once a release is tagged.
 
 ### 12.1 The kit's format
 
@@ -1348,6 +1455,8 @@ Everything under `vectors/wappie/`, `vectors/kit/` and `vectors/mailie/` is in t
 ### 12.2 The platform's format
 
 `vectors/platform/id-v1/*.json` are the platform's own files, carried byte for byte (provenance in `vectors/PROVENANCE.md`). Each is `{"format": "thehappie-id/vectors", "version": 1, "kind": "<kind>", "cases": [...]}`; a case has a unique `name`, or, in a file whose cases carry `op`, a unique `op` and `name`, and either its outputs or `"error": "<name>"` (section 11.10). Binary values are base64url without padding; texts are JSON strings; the files are ASCII. Kinds and members: `password-profile` (`password`, or `password_utf16` with `password_utf8_b64url` for a string that is not Unicode, each language taking its own form; `new`; `prepared_b64url`), `kdf` (`prepared_b64url`, `salt`, `kdf`; `k_auth`, `k_wrap`, `auth_key`), `root-wrap` (`kind`, `key`, `nonce`, `root`, `sub`, `epoch`, `rp_id`, `credential_id`; `aad`, `wrap`), `recovery-code` (`bytes` or `input`; `display`, `canonical`, `k_rwrap`, `recovery_auth`), `product-key` (`root`, `product`, `epoch`; `sk`, `pub`, `product_key_id`), `verifier` (`sub`, `k_auth` or `r_proof`; `auth_verifier` or `recovery_verifier`), `email` (`input`; `email_norm`), `key-bundle` (`password` or `recovery_code`, `bundle` as a JSON value or `bundle_text` as the exact file text; `root`), `password-stream-safe` (the members of `password-profile`), `key-delivery` (`op` on must-fail cases, `open` or `seal`; `root`, `product`, `epoch`, `iss`, `client_id`, `redirect_uri`, `sub`, `product_key_id`, `pk_p`, `code_challenge`, `nonce`, `akd_priv`, `akd_pub`, `eph_priv`; `aad`, `akd_sealed`), `pkce` (`code_verifier`; `code_challenge`), `passkey` (`op` on must-fail cases, `salt`, `key` or `open`; `rp_id`, `prf`, `root`, `sub`, `epoch`, `credential_id`, `nonce`; `prf_salt`, `k_pk`, `aad`, `wrap`), `client-extensions` (`client_extension_results`, the exact JSON text as a string), `rp-id-ends-in-number` (`rp_id`; `ends_in_a_number`, `prf_salt`). A binary member the generator left empty is omitted; `prf`, `rp_id` and `client_extension_results` are written even when empty, and `rp_id` and `ends_in_a_number` on every case of their kind. Argon2id cases use the floor parameters, and one uses p = 4. A runner decodes strictly: a member it does not read fails it.
+
+`vectors/platform/address-book-v1/keys.json` (kind `address-book-keys`) and `contents.json` (kind `address-book-contents`) are in the same format, written by the kit; every case carries an `op` and is cited by `op` and `name`. Their ops and members are in `vectors/README.md`. `contents.json` also has `blobs`, sealed bytes by name, which its cases refer to.
 
 ### 12.3 THCSEAL's format
 
@@ -1492,6 +1601,7 @@ Vectors: `platform/thcseal-v1/thcseal-v1.json`, 26 cases: 5 envelopes that open 
 - Spec 10, kit v0.10.1: section 11.19's "Taken" says that the platform keeps the highest cursor acknowledged in a generation, every read storing it within the stored acknowledgement's generation and, across one, only the read whose page answers the request, and "After the platform's restore" that a request answered in a generation the app was not served before acknowledges nothing in it, however often it reads while it waits, so the app's reset to 0 that follows gets no command `again`, and what is left, as the platform's feed answers, the app restored with the platform from an older backup among it, with what the operator does then; and one rule of an app is new, "One request at a time": an app keeps at most one command feed request outstanding, and cancels or lets finish one it no longer wants before its reset's first request. The wire and the vectors are unchanged.
 - Spec 11 (kit v0.11.0): in section 11.19, the relink of a WhatsApp number its phone logged out (the kind `item.relink` with its ten refusals and its `in_progress`, never answered `app_only`; the codes `other_account`, `link_timeout` and `number_held`, each final; `item_busy` on `item.move_out`; the ledger's, order's and expiry's rules for a kind in progress; and the pairing route, `PUT /contract/v1/commands/{id}/pairing`, its body, answer and refusals and the QR held in memory only, the one exception to the never-list), from the platform's spec `docs/contract/v1/README.md` section 14.13 at platform commit `958c3b4` (decision 0057); the platform's spec 14.6, 14.8 and 14.9 on `item.move_out` (platform commit `d662535`): its final result may be written in a short transaction after the act's last write, keyed by the app's record of the move, and a move taken in time but judged again past its `expires_at` after a restart or a takeover, with nothing moved, is `expired`, its pause undone, the second exception to "a command taken in time never expires"; where a kind shows, as the platform's spec 14.7 lists it whole (Wappie's `integrations` for its switches, both workspaces' documents for a move out); and, riding the same release, a numbers row's optional `can_relink`, `label_changed` with a `null` `cleaned` on an `item.rename`, Mailie's `item.rename`, the mailbox reason `grant_ended`, a mailbox's sync off with its index kept, the `activity` reading of a draft and a send, and the compatibility rule that an app lists, answers or sends what a later kit adds only once the platform's release that knows it is live; in section 11.18, a token feed page of another generation than the app's is a reset, and a record in a page of the app's generation that names another is a bad record, never a reset, and Mailie's key terms are `2026-11-api-keys-3`; with two vector files the kit wrote, `wire-pairing.json` and `wire-v011.json`; sections 1, 11.17, 11.18, 12, 12.4 and 13 and Appendix C extended. No byte of any vector file of v0.10.1 or of any profile changes, and nothing the platform already sends gains a member; what an app sends gains one optional member, `can_relink`.
 - Spec 12 (kit v0.12.0): section 11.20, the entitlements and usage part of the platform's product contract (the entitlements document, its feed, acknowledgement and GET; the usage report and the date rule; trial codes and the link check; the events `item.linked` and `item.identity_updated`; trim orders, their MAC, the app's checks, run, result and answer), from the platform's spec `docs/contract/v1/README.md` section 15 at platform commit `cfbd3eb` (decision 0066; earlier stages `a831000`, `a80d9b0` and `3b7a200`), with nine vector files the kit wrote; in section 11.17 a snapshot item's optional `server` and `pending`, and the two event types with their `codes`; in section 11.19 Mailie's `email-accounts` header (`storage_paused`, `can_link`, `places_free`) and its refusals `capacity_reached` on `item.sync_now` and `item.sync_resume` and `storage_paused` on `item.sync_now`; in section 11.18 `api_paused`, reserved until now, carried by the `api` switch; sections 1, 12 and 12.4 extended. No byte of any vector file of v0.11.0 or of any profile changes, and nothing the platform already sends gains a member.
+- Spec 13 (unreleased): section 11.21, the platform's address book (its keys, grant, feeder's answer, snapshots, records, plaintext and refs), from the platform's `docs/protocol/address-book-v1.md` at platform commit `7270025c`, with two vector files the kit wrote; two error names, `address_book` and `book_plaintext`; sections 1, 11, 11.1, 11.10, 12 and 12.2 and Appendix C extended. No byte of any earlier section or vector file changes.
 
 ## Appendix C. The platform profile
 
@@ -1513,6 +1623,7 @@ Vectors: `platform/thcseal-v1/thcseal-v1.json`, 26 cases: 5 envelopes that open 
 | Pin verdicts | `new`, `same`, `account_key_changed` (section 11.15) |
 | Passkeys | PRF salt SHA-256(`thehappie-id/v1/passkey-prf\|` + rp_id); `K_pk` HKDF info `thehappie-id/v1/passkey/wrap`, salt rp_id; the kind-3 root wrap (section 11.16) |
 | Client extensions | `{}` or a subset of `credProps {rk: boolean}` and `prf {enabled: boolean}`, read on the exact text (section 11.16) |
+| Address book | HKDF salt and AAD tag `thehappie-id/v1/address-book`; infos `book-key`, `feed`, `records`, `ref`, `feed-tag`, `grant`; HPKE info `thehappie-id/v1/address-book/snapshot`; kinds `grant`, `feed-accept`, `snapshot`, `manifest`, `record`, version 1; a grant 61 bytes, a plaintext 16384 to 524288 bytes in steps of 16384, a ref 22 characters (section 11.21) |
 | Contract signature | section 9 under `thehappie-platform-hmac/v1`; `X-Happie-App`, `-Timestamp`, `-Nonce`, `-Signature`; `to-platform`, `to-app`; skew 60 s; replay lifetime 61 s, capacity 100,000 per app; an answer signed over its request's method, target and nonce, which it echoes (section 11.17) |
 | Contract secret | 43 characters of unpadded base64url, the text of 32 random bytes, keyed as written; a next secret differs from the current one (section 11.17) |
 | Contract labels and hints | a label cleaned by the mask of section 11.17 (`…` and the last four of a run of 7 or more digits, at most 80 code points); a hint `…` and four ASCII digits, or a lowercase letter or digit, `…@` and a lowercase domain with a dot and fewer than 7 digits |

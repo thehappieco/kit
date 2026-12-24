@@ -2,6 +2,20 @@
 
 One version covers both languages. Before 1.0.0 a minor version may change APIs but never bytes; a patch changes neither.
 
+## Unreleased
+
+- The platform's address book (SPEC section 11.21, spec version 13), Go `profiles/platform` and TypeScript `@thehappieco/kit/profiles/platform`, from the platform's `docs/protocol/address-book-v1.md` at platform commit `7270025c`: one book of contacts per account that the person's own pages read and write and no server can read.
+  - Keys: `BookKey`, `BookPublicKey`, `BookFeedKey`, `BookRecordsKey`, `BookRefKey`, `BookTagKey` (`deriveBookKey`, `bookPublicKey`, `bookFeedKey`, `bookRecordsKey`, `bookRefKey`, `bookTagKey`; in TypeScript the last three are non-extractable).
+  - The grant that gives an app the book's key: `SealBookGrant`, which opens and compares what it made, `OpenBookGrant`, `BookGrantAAD`.
+  - The answer to the feeder's challenge: `FeedAccept`, `CheckFeedAccept`. The seal that carries the challenge is the feeder's own.
+  - Snapshots: `SealSnapshot`, `OpenSnapshot`, which checks the tag, the count and the hashes before it opens anything, `CheckSnapshot`, `SnapshotTag`, `SnapshotManifest`, `SnapshotChunkAAD`.
+  - Records: `SealBookRecord`, `OpenBookRecord`, `BookRecordAAD`, which refuses sources out of order or repeated.
+  - The plaintext: `EncodeBookChunk`, `DecodeBookChunk`, `EncodeBookRecord`, `DecodeBookRecord`, strict both ways, with the kit's own bounds.
+  - A contact's ref between two apps: `BookRef`, `ValidBookRef` (`bookRef`, `isBookRef`).
+  - Two vector files, `platform/address-book-v1/keys.json` and `contents.json`, written by Go and written again and opened by both languages.
+- Two new error codes of the platform profile, `address_book` (`ErrAddressBook`) and `book_plaintext` (`ErrBookPlaintext`). In TypeScript they join the `PlatformErrorCode` union, so an exhaustive `Record<PlatformErrorCode, ...>` or `switch` of a consumer needs both.
+- No vector file of an earlier release and no byte of any profile changes.
+
 ## v0.12.0
 
 The release date is the tag's.

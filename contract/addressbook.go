@@ -459,7 +459,8 @@ type BookRecordWrite struct {
 	BookID  string `json:"book_id"`
 	Version int64  `json:"version"`
 	// Sources are the ids the record is sealed under, in its own order:
-	// ascending, without repeats (platform.BookRecordSources).
+	// ascending, without repeats (platform.BookRecordSources, or
+	// BookRecordSourcesFrom when an address or a number came from a source).
 	Sources []string  `json:"sources"`
 	Record  Base64URL `json:"record"`
 }

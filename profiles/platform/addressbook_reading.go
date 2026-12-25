@@ -26,6 +26,10 @@ import (
 // outlive what it rests on: it is refused, wrapping ErrAddressBook, as a
 // source id outside its spelling is. A record section 11.21 does not allow
 // wraps ErrBookPlaintext.
+//
+// A ref by Mail or by WA names no source, so this gives none for it. When the
+// writer took the address or the number from a card in a source, the record
+// rests on that source too: BookRecordSourcesFrom.
 func BookRecordSources(r BookRecord, sourceIDs []string) ([]string, error) {
 	if err := r.check(); err != nil {
 		return nil, err
@@ -50,6 +54,52 @@ func BookRecordSources(r BookRecord, sourceIDs []string) ([]string, error) {
 	return slices.Compact(out), nil
 }
 
+// BookRecordSourcesFrom is BookRecordSources for a record with a ref by Mail
+// or by WA that the writer took from a card in a source: from are the ids of
+// the sources it took them from, in any order. It gives the union of both
+// lists, sorted and without repeats, ready for BookRecordBinding.Sources. A
+// writer must use it for every such record: a record that did not name the
+// source would keep the address after the person switched the source off.
+// With no from it is BookRecordSources, right for a number or an address the
+// writer had by itself.
+//
+// Each of from must be a source of the open book, and never a record's id:
+// anything else is refused, wrapping ErrAddressBook, and so are a from for a
+// record with no ref by Mail or by WA, which nothing was taken for, and a
+// union over MaxRecordSources.
+func BookRecordSourcesFrom(r BookRecord, sourceIDs, from []string) ([]string, error) {
+	out, err := BookRecordSources(r, sourceIDs)
+	if err != nil {
+		return nil, err
+	}
+	if len(from) > 0 && !r.refsNoSource() {
+		return nil, fmt.Errorf("%w: a source for a record with no ref by an address or a number", ErrAddressBook)
+	}
+	for _, id := range from {
+		// BookRecordSources checked every id of sourceIDs.
+		if !slices.Contains(sourceIDs, id) {
+			return nil, fmt.Errorf("%w: an address or a number from a source the open book does not hold", ErrAddressBook)
+		}
+		out = append(out, id)
+	}
+	slices.Sort(out)
+	if out = slices.Compact(out); len(out) > MaxRecordSources {
+		return nil, fmt.Errorf("%w: a record on %d sources", ErrAddressBook, len(out))
+	}
+	return out, nil
+}
+
+// refsNoSource says whether a record has a ref by Mail or by WA, which names
+// no source.
+func (r BookRecord) refsNoSource() bool {
+	for _, ref := range []CardRef{r.A, r.B, r.Of} {
+		if ref.Mail != "" || ref.WA != "" {
+			return true
+		}
+	}
+	return false
+}
+
 // refsIn lists the In of each of a record's refs to a card.
 func (r BookRecord) refsIn() []string {
 	var out []string
@@ -63,7 +113,8 @@ func (r BookRecord) refsIn() []string {
 
 // checkSources refuses, for a writer, a record with a ref in a source its
 // binding does not name. An In that is a UUIDv7 may be a record's id, which
-// this cannot tell from a source's: BookRecordSources can.
+// this cannot tell from a source's: BookRecordSources can. Nor can it tell
+// that a ref by Mail or by WA was taken from a source: only the writer knows.
 func (r BookRecord) checkSources(sources []string) error {
 	for _, in := range r.refsIn() {
 		if !validUUIDv7(in) && !slices.Contains(sources, in) {

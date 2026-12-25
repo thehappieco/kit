@@ -39,7 +39,7 @@ import {
   sealBookGCM,
   sha256,
 } from './addressbook.js'
-import { checkRecordSources, uniqueBookCards } from './addressbookread.js'
+import { checkRecordSources, MAX_RECORD_SOURCES, uniqueBookCards } from './addressbookread.js'
 import { decodeBookChunk, decodeBookRecord, encodeBookRecord, isPaddedLen, packCards, type BookCard, type BookRecord } from './addressbooktext.js'
 import { ENC_LEN, openBase, sealBase, TAG_LEN } from './hpkebase.js'
 import { isEpoch, isSub } from './rootwrap.js'
@@ -50,9 +50,6 @@ export const SNAPSHOT_INFO = `${LABEL_ADDRESS_BOOK}/snapshot`
 
 /** MAX_SNAPSHOT_CHUNKS is the most chunks one snapshot may have here; the platform's own cap is lower. */
 export const MAX_SNAPSHOT_CHUNKS = 1024
-
-/** MAX_RECORD_SOURCES is the most sources one record may rest on. */
-export const MAX_RECORD_SOURCES = 16
 
 /** SnapshotBinding names one snapshot: everything one source holds, at seq. */
 export interface SnapshotBinding {
@@ -217,8 +214,10 @@ export interface BookRecordBinding {
   /**
    * The source ids the record rests on, sorted and without repeats: none for
    * the person's own cards. The platform deletes the record with any of
-   * them. They must name every source the record's refs are in: a writer
-   * takes them from bookRecordSources, never by hand.
+   * them. They must name every source the record's refs are in, and every
+   * source an address or a number was taken from: a writer takes them from
+   * bookRecordSources, or bookRecordSourcesFrom for the second, never by
+   * hand.
    */
   sources: readonly string[]
 }
@@ -243,7 +242,9 @@ export function bookRecordAAD(b: BookRecordBinding): string {
 /**
  * sealBookRecord seals one version of a record under K_rec (bookRecordsKey),
  * with a fresh nonce. A ref in a source the binding does not name is refused,
- * as far as an id shows it: bookRecordSources gives the list.
+ * as far as an id shows it: bookRecordSources and bookRecordSourcesFrom give
+ * the list. Nothing here can tell that an address or a number was taken from
+ * a source left unnamed.
  */
 export async function sealBookRecord(recordsKey: CryptoKey | Uint8Array, b: BookRecordBinding, record: BookRecord): Promise<Bytes> {
   const aad = bookRecordAAD(b)

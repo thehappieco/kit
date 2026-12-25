@@ -881,7 +881,11 @@ func generateBookVectors() ([]bookVectorFile, error) {
 	if err != nil {
 		return nil, err
 	}
-	return []bookVectorFile{{"keys.json", keys}, {"contents.json", contents}, {"reading.json", reading}}, nil
+	sources, err := bookJSON(generateBookSources())
+	if err != nil {
+		return nil, err
+	}
+	return []bookVectorFile{{"keys.json", keys}, {"contents.json", contents}, {"reading.json", reading}, {"sources.json", sources}}, nil
 }
 
 // bookJSON is the platform's format: two spaces, ASCII only, one final

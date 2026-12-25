@@ -1,4 +1,5 @@
-// The address book (SPEC section 11.21): every case of its two vector files,
+// The address book (SPEC section 11.21): every case of its vector files but
+// matching.json (addressbook-match.spec.ts),
 // which Go wrote, opened here and written again byte for byte with the
 // recorded nonces and ephemeral keys, and what no vector can say: the keys
 // that stay non-extractable, the self-test, the bounds, engines without
@@ -59,6 +60,9 @@ const READING: Record<string, string> = {
   phone: 'input country want',
   email: 'input want',
 }
+
+// And for sources.json.
+const SOURCES: Record<string, string> = { 'sources-from': 'text source_ids from sources' }
 
 function load(kind: string, membersOf = MEMBERS): File {
   const f = JSON.parse(text(`platform/address-book-v1/${kind}.json`)) as File
@@ -276,6 +280,21 @@ describe('platform/address-book-v1/contents.json', () => {
   it('uses every blob', () => {
     expect([...used].sort()).toEqual(Object.keys(file.blobs ?? {}).sort())
   })
+})
+
+describe('platform/address-book-v1/sources.json', () => {
+  for (const c of load('sources', SOURCES).cases) {
+    it(c.name, async () => {
+      const r = platform.decodeBookRecord(padded(c.text))
+      const [open, from]: [string[], string[]] = [c.source_ids ?? [], c.from ?? []]
+      const sources = () => platform.bookRecordSourcesFrom(r, open, from)
+      if (c.error !== undefined) return refused(sources, c.error)
+      expect(sources()).toEqual(c.sources ?? [])
+      // Any iterable, read once.
+      expect(platform.bookRecordSourcesFrom(r, new Set(open).values(), new Set(from).values())).toEqual(c.sources ?? [])
+      if (from.length === 0) expect(platform.bookRecordSources(r, open)).toEqual(c.sources ?? [])
+    })
+  }
 })
 
 describe('platform/address-book-v1/reading.json', () => {

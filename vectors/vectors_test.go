@@ -392,7 +392,7 @@ func TestPlatformVectorFiles(t *testing.T) {
 	}
 }
 
-// The address book's two files (SPEC section 11.21), which the kit writes:
+// The address book's files (SPEC sections 11.21 and 11.23), which the kit writes:
 // each has the sha256 PROVENANCE.md records, so an edit fails here even after
 // `make manifest` has recorded it, and is ASCII with one final newline; then
 // their header, unique case ids (op and name), and their counts.
@@ -406,6 +406,7 @@ func TestAddressBookVectorFiles(t *testing.T) {
 		{"contents.json", "address-book-contents", 161, 135, "f4c97f2cf7cf60a4b362c06d176349afd83066598215bb7f7e13646a9e59143c"},
 		{"reading.json", "address-book-reading", 85, 11, "a5ed958c1da9f396f5c183878be556764721cd634602c8e19ee0a60d835ec068"},
 		{"matching.json", "address-book-matching", 130, 0, "20d36f24870dcc40483ae7e3067dbf7a8f86aabec297ae27b565ed215122f806"},
+		{"sources.json", "address-book-sources", 23, 11, "PENDING: the sha256 once the file is generated"},
 	}
 	entries, err := fs.ReadDir(vectors.FS, "platform/address-book-v1")
 	if err != nil {

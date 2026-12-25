@@ -6,6 +6,9 @@ import { isUUIDv7, refuse } from './addressbook.js'
 import { checkBookRecord, type BookCard, type BookRecord, type CardRef } from './addressbooktext.js'
 import { isSub } from './rootwrap.js'
 
+/** MAX_RECORD_SOURCES is the most sources one record may rest on. */
+export const MAX_RECORD_SOURCES = 16
+
 /** refsIn lists the id of the source or record that each of a record's refs to a card is in. */
 function refsIn(r: BookRecord): string[] {
   const refs: CardRef[] = r.kind === 'edit' ? [r.of] : r.kind === 'cards' ? [] : [r.a, r.b]
@@ -23,6 +26,10 @@ function refsIn(r: BookRecord): string[] {
  * that is neither names a source this book does not hold, so the record would
  * outlive what it rests on: it is refused, address_book, as a source id
  * outside its spelling is. A record outside its bounds is book_plaintext.
+ *
+ * A ref by mail or by wa names no source, so this gives none for it. When the
+ * writer took the address or the number from a card in a source, the record
+ * rests on that source too: bookRecordSourcesFrom.
  */
 export function bookRecordSources(r: BookRecord, sourceIds: Iterable<string>): string[] {
   const refs = refsIn(checkBookRecord(r))
@@ -41,9 +48,46 @@ export function bookRecordSources(r: BookRecord, sourceIds: Iterable<string>): s
 }
 
 /**
+ * bookRecordSourcesFrom is bookRecordSources for a record with a ref by mail
+ * or by wa that the writer took from a card in a source: from are the ids of
+ * the sources it took them from, in any order. It gives the union of both
+ * lists, sorted and without repeats, ready for BookRecordBinding.sources. A
+ * writer must use it for every such record: a record that did not name the
+ * source would keep the address after the person switched the source off.
+ * With no from it is bookRecordSources, right for a number or an address the
+ * writer had by itself.
+ *
+ * Each of from must be a source of the open book, and never a record's id:
+ * anything else is refused, address_book, and so are a from for a record with
+ * no ref by mail or by wa, which nothing was taken for, and a union over
+ * MAX_RECORD_SOURCES.
+ */
+export function bookRecordSourcesFrom(r: BookRecord, sourceIds: Iterable<string>, from: Iterable<string>): string[] {
+  const known = [...sourceIds]
+  const out = new Set(bookRecordSources(r, known))
+  const taken = [...from]
+  if (taken.length > 0 && !refsNoSource(checkBookRecord(r))) refuse('a source for a record with no ref by an address or a number')
+  for (const id of taken) {
+    // bookRecordSources checked every id of sourceIds.
+    if (!known.includes(id)) refuse('an address or a number from a source the open book does not hold')
+    out.add(id)
+  }
+  if (out.size > MAX_RECORD_SOURCES) refuse('a record on too many sources')
+  return [...out].sort()
+}
+
+/** refsNoSource says whether a record has a ref by mail or by wa, which names no source. */
+function refsNoSource(r: BookRecord): boolean {
+  const refs: CardRef[] = r.kind === 'edit' ? [r.of] : r.kind === 'cards' ? [] : [r.a, r.b]
+  return refs.some((ref) => !('in' in ref))
+}
+
+/**
  * checkRecordSources refuses, for a writer, a record with a ref in a source
  * its binding does not name. An in that is a UUIDv7 may be a record's id,
- * which this cannot tell from a source's: bookRecordSources can.
+ * which this cannot tell from a source's: bookRecordSources can. Nor can it
+ * tell that a ref by mail or by wa was taken from a source: only the writer
+ * knows.
  */
 export function checkRecordSources(r: BookRecord, sources: readonly string[]): void {
   for (const id of refsIn(r)) {

@@ -144,11 +144,10 @@ export {
   type SuggestionReason,
 } from '../../internal/platform/addressbookmatch.js'
 export { normalizeBookEmail, normalizeBookPhone } from '../../internal/platform/addressbooknorm.js'
-export { bookRecordSources, isSelfLink, uniqueBookCards } from '../../internal/platform/addressbookread.js'
+export { bookRecordSources, bookRecordSourcesFrom, isSelfLink, MAX_RECORD_SOURCES, uniqueBookCards } from '../../internal/platform/addressbookread.js'
 export {
   bookRecordAAD,
   checkSnapshot,
-  MAX_RECORD_SOURCES,
   MAX_SNAPSHOT_CHUNKS,
   openBookRecord,
   openSnapshot,

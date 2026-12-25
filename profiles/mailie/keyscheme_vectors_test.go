@@ -1301,6 +1301,10 @@ func ksDispatch(a args, op string) (map[string]any, error) {
 		aad, err := mailie.BrowserVaultAAD(a.str("seal_id"), a.b64("account_public_key_b64"))
 		return map[string]any{"aad_b64": std(aad)}, err
 	}
+	// The kit's own file (feedchallenge_vectors_test.go) runs through here too.
+	if out, ok, err := fcDispatch(a, op); ok {
+		return out, err
+	}
 	a.t.Fatalf("%s: op %q is not handled by the Go tests", a.id, op)
 	return nil, nil
 }

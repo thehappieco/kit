@@ -30,7 +30,7 @@ func TestTheKindsAreAProfileTheKitAccepts(t *testing.T) {
 	if mailie.KindMailboxGrant != seal.KindGrant || mailie.KindContentKey != seal.KindContentKey || mailie.KindUserWrap != seal.KindUserWrap {
 		t.Fatal("a core kind has moved")
 	}
-	for k, want := range map[mailie.Kind]string{0x00: "kind(0x0)", 0x0b: "kind(0xb)", 0xff: "kind(0xff)", 0x07: "mailbox_grant", 0x0a: "draft"} {
+	for k, want := range map[mailie.Kind]string{0x00: "kind(0x0)", 0x0b: "kind(0xb)", 0xff: "kind(0xff)", 0x07: "mailbox_grant", 0x0a: "draft", 0x0f: "kind(0xf)", 0x10: "feed_challenge", 0x11: "kind(0x11)"} {
 		if got := k.String(); got != want {
 			t.Errorf("%d is %q, want %q", byte(k), got, want)
 		}

@@ -15,11 +15,15 @@
 // grantRow(namespace, namespace, seal id, epoch) that open only to the
 // mailbox's public key), the platform wrap's binding (the seal id as the
 // user id, never id.'s sub) and the browser vault (mailieBrowserVault).
+// v0.14.0 adds the feed challenge: the 32 bytes Mailie's server seals to the
+// account key it pinned for a person, so that a page proves it holds that key
+// before the server takes the feed key of the person's address book (SPEC
+// section 11.21).
 //
 // Parameters and the checks around them only, never a primitive of its own:
 // Argon2id and the auth/wrap split are the account module's (derive with
-// mailieAccount from @thehappieco/kit/account), a grant is the seal module's
-// direct mode, the platform wrap is the platformwrap module's, the password
+// mailieAccount from @thehappieco/kit/account), a grant and a feed challenge
+// are the seal module's direct mode, the platform wrap is the platformwrap module's, the password
 // preparation and the recovery code are the platform profile's, and the
 // browser vault is browserAccount's. It names no KDF worker: it reaches the
 // account scheme's core without one, and derive is the caller's. Nor does
@@ -44,7 +48,7 @@ import {
   type BrowserAccountProfile,
   type BrowserKeyEnvelope,
 } from '../browserAccount.js'
-import { encodeUTF8, equal, parseUUID, toBase64URL, type Bytes } from '../bytes.js'
+import { concat, encodeUTF8, equal, parseUUID, toBase64URL, type Bytes } from '../bytes.js'
 import { isPlatformWrapError, MailieError, PlatformWrapError, SealError, isMailieError, type MailieErrorCode } from '../errors.js'
 import { publicFromPrivate, type PrivateKey } from '../hpke.js'
 import { canonicalJSON } from '../jcs.js'
@@ -60,6 +64,7 @@ import {
   MODE_DIRECT,
   openDirect,
   parseHeader,
+  row as sealRow,
   sealDirect,
   SUITE_V1,
   VERSION,
@@ -308,9 +313,9 @@ export function checkAccountWrapShape(wrap: Uint8Array): void {
 /**
  * Kind is what a Mailie sealed value is. The byte is bound into the
  * additional data and the name into a direct envelope's HPKE info, so both
- * are wire format. Mailie seals only MailboxGrant so far; the other bytes it
- * names are reserved for its later phases, nothing is sealed under them yet,
- * and 0x0B to 0x0F are reserved and unnamed.
+ * are wire format. Mailie seals MailboxGrant and FeedChallenge so far; the
+ * other bytes it names are reserved for its later phases, nothing is sealed
+ * under them yet, and 0x0B to 0x0F are reserved and unnamed.
  */
 export enum Kind {
   Headers = 0x01,
@@ -326,6 +331,8 @@ export enum Kind {
   UserWrap = 0x08,
   FolderName = 0x09,
   Draft = 0x0a,
+  /** The challenge Mailie's server seals to a person's account key before it takes their address book's feed key. */
+  FeedChallenge = 0x10,
 }
 
 // The names go into a direct envelope's HPKE info: wire format.
@@ -340,6 +347,7 @@ const kindNames: Readonly<Record<number, string>> = Object.freeze({
   [Kind.UserWrap]: 'user_wrap',
   [Kind.FolderName]: 'folder_name',
   [Kind.Draft]: 'draft',
+  [Kind.FeedChallenge]: 'feed_challenge',
 })
 
 /** kindName matches Go's Kind.String: kind(0x..) without leading zeros for an unnamed byte. */
@@ -433,7 +441,13 @@ export async function openGrant(account: PrivateKey, namespace: string, sealID: 
   return key
 }
 
-/** checkGrantShape is a server's check of a grant it cannot open: 88 bytes, Mailie's header in direct mode at the current epoch, a zero reserved byte (MailieError shape). */
+/**
+ * checkGrantShape is a server's check of a grant it cannot open: 88 bytes,
+ * Mailie's header in direct mode at the current epoch, a zero reserved byte
+ * (MailieError shape). An envelope does not carry its kind, so at epoch 1
+ * this takes a feed challenge too (checkFeedChallengeShape): the shape never
+ * says which kind an envelope is.
+ */
 export function checkGrantShape(grant: Uint8Array, epoch: number): void {
   const shape = () => new MailieError('not a grant at the current epoch', 'shape')
   if (!(grant instanceof Uint8Array) || grant.length !== GRANT_LEN) throw shape()
@@ -444,6 +458,131 @@ export function checkGrantShape(grant: Uint8Array, epoch: number): void {
     throw shape()
   }
   if (h.mode !== MODE_DIRECT || h.epoch !== epoch || grant[7] !== 0) throw shape()
+}
+
+// ---------------------------------------------------------------------------
+// The feed challenge (SPEC Appendix D)
+// ---------------------------------------------------------------------------
+
+/** FEED_CHALLENGE_EPOCH is the epoch of every feed challenge: an account key has none, so the envelope's is always 1. */
+export const FEED_CHALLENGE_EPOCH = 1
+/** FEED_CHALLENGE_LEN is a sealed challenge's length: the 8-byte header, the 32-byte encapsulated key, and the 32 bytes with their tag. */
+export const FEED_CHALLENGE_LEN = DIRECT_OVERHEAD + KEY_LEN
+
+/**
+ * FeedChallengeBinding is what a feed challenge is bound to. The page takes
+ * sealId, sub and bookId from what it holds itself, never from the answer
+ * that carries the challenge: a page that repeats them back binds nothing.
+ */
+export interface FeedChallengeBinding {
+  /** The person's seal id, a lowercase UUIDv4: the challenge's tenant. */
+  readonly sealId: string
+  /** The challenge's name, a lowercase UUIDv4 the server draws. */
+  readonly challengeId: string
+  /** id.'s sub of the person, a lowercase UUID of any version. */
+  readonly sub: string
+  /** The address book the page wants to feed, a lowercase UUIDv7. */
+  readonly bookId: string
+}
+
+const LOWER_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
+const UUID_V7 = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
+
+/** feedChallengeIDs checks the binding and gives the tenant and the row's name. */
+function feedChallengeIDs(b: FeedChallengeBinding): { tenant: Bytes; name: Bytes } {
+  if (typeof b !== 'object' || b === null) binding('not a feed challenge binding')
+  // Read once: what is checked is what is bound.
+  const { sealId, challengeId, sub, bookId } = b
+  if (!isSealID(sealId)) binding('the seal id is not a lowercase UUIDv4')
+  if (typeof challengeId !== 'string' || !UUID_V4.test(challengeId)) binding('the challenge id is not a lowercase UUIDv4')
+  if (typeof sub !== 'string' || !LOWER_UUID.test(sub)) binding('the sub is not a lowercase UUID')
+  if (typeof bookId !== 'string' || !UUID_V7.test(bookId)) binding('the book id is not a lowercase UUIDv7')
+  return { tenant: parseUUID(sealId), name: concat(parseUUID(challengeId), parseUUID(sub), parseUUID(bookId)) }
+}
+
+/**
+ * feedChallengeRow is the row a feed challenge binds to: Row(seal_id,
+ * challenge_id ‖ sub ‖ book_id), so a challenge opens only as itself, for its
+ * person's sub and its book.
+ */
+export async function feedChallengeRow(b: FeedChallengeBinding): Promise<Bytes> {
+  const { tenant, name } = feedChallengeIDs(b)
+  return sealRow(tenant, name)
+}
+
+/** feedChallengeInfo is a feed challenge's HPKE info: "mlv1/feed_challenge/<seal_id>/1". */
+export function feedChallengeInfo(sealID: string): Bytes {
+  if (!isSealID(sealID)) binding('the seal id is not a lowercase UUIDv4')
+  return sealInfo(mailieSeal, Kind.FeedChallenge, parseUUID(sealID), FEED_CHALLENGE_EPOCH)
+}
+
+/** feedChallengeAAD is a feed challenge's additional data: "mlv1" ‖ 0x10 ‖ seal_id ‖ feedChallengeRow ‖ the direct header at epoch 1, 45 bytes. */
+export async function feedChallengeAAD(b: FeedChallengeBinding): Promise<Bytes> {
+  const { tenant, name } = feedChallengeIDs(b)
+  const header = new Uint8Array([SEAL_MAGIC[0], SEAL_MAGIC[1], VERSION, SUITE_V1, MODE_DIRECT, 0, FEED_CHALLENGE_EPOCH, 0]) as Bytes
+  return sealAAD(mailieSeal, Kind.FeedChallenge, tenant, await sealRow(tenant, name), header)
+}
+
+/**
+ * sealFeedChallenge seals a server's 32 random bytes to a person's account
+ * public key: the direct envelope of SPEC section 4.4, kind 0x10, at
+ * feedChallengeRow, at epoch 1; 88 bytes. A low-order public key is refused
+ * (SealError invalid_key): whoever handed it out could open the challenge.
+ * The challenge is the caller's to keep until it is answered, and to zero.
+ */
+export async function sealFeedChallenge(recipientPublicKey: Uint8Array, b: FeedChallengeBinding, challenge: Uint8Array): Promise<Bytes> {
+  const { tenant, name } = feedChallengeIDs(b)
+  key32('a feed challenge', challenge)
+  const own = new Uint8Array(challenge) as Bytes
+  try {
+    return await sealDirect(mailieSeal, new Uint8Array(recipientPublicKey) as Bytes, Kind.FeedChallenge, tenant, await sealRow(tenant, name), FEED_CHALLENGE_EPOCH, own)
+  } finally {
+    own.fill(0)
+  }
+}
+
+/**
+ * openFeedChallenge opens a feed challenge with the person's account key and
+ * returns its 32 bytes, which the caller zeroes once it has answered. The
+ * binding first (MailieError binding), then the seal module's header checks
+ * (short, magic, version, suite, mode); everything else is SealError
+ * authentication: another person, challenge, sub or book, another kind, a
+ * changed byte, and an envelope that authenticates at another epoch, with a
+ * reserved byte that is not zero, or around anything but 32 bytes, which no
+ * caller of sealFeedChallenge makes but anybody who knows the public key
+ * could.
+ */
+export async function openFeedChallenge(account: PrivateKey, b: FeedChallengeBinding, sealed: Uint8Array): Promise<Bytes> {
+  const { tenant, name } = feedChallengeIDs(b)
+  const envelope = new Uint8Array(sealed) as Bytes
+  const challenge = await openDirect(mailieSeal, account, Kind.FeedChallenge, tenant, await sealRow(tenant, name), envelope)
+  try {
+    checkFeedChallengeShape(envelope)
+  } catch {
+    challenge.fill(0)
+    throw new SealError('authentication failed', 'authentication')
+  }
+  return challenge
+}
+
+/**
+ * checkFeedChallengeShape checks what a sealed challenge shows without the
+ * account key: 88 bytes, Mailie's header in direct mode at epoch 1, a zero
+ * reserved byte (MailieError shape). It does not say that the envelope is a
+ * challenge: the kind is in the additional data and the HPKE info alone, so a
+ * mailbox grant at epoch 1 has the same shape (checkGrantShape), and nothing
+ * may be judged a challenge, or a grant, by it.
+ */
+export function checkFeedChallengeShape(sealed: Uint8Array): void {
+  const shape = () => new MailieError('not a feed challenge', 'shape')
+  if (!(sealed instanceof Uint8Array) || sealed.length !== FEED_CHALLENGE_LEN) throw shape()
+  let h
+  try {
+    h = parseHeader(mailieSeal, new Uint8Array(sealed) as Bytes)
+  } catch {
+    throw shape()
+  }
+  if (h.mode !== MODE_DIRECT || h.epoch !== FEED_CHALLENGE_EPOCH || sealed[7] !== 0) throw shape()
 }
 
 // ---------------------------------------------------------------------------

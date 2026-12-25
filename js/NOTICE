@@ -148,6 +148,18 @@ matching.json there was written by hand, and wire-address-book.json and
 wire-v013.json under vectors/platform/contract-v1 were produced by its code
 (contract/contractvec_addressbook_test.go, contract/contractvec_v013_test.go).
 
+Kit v0.14.0's additions are the kit's: Mailie's feed challenge
+(profiles/mailie/feedchallenge.go and its part of js/src/profiles/mailie.ts)
+was written from the text Mailie and the platform agreed, and how an account
+document's address_book is read (contract/wire.go) from section 16.2 of the
+platform's docs/contract/v1/README.md at commit 988afda2. Its three vector
+files, feed-challenge-go.json under vectors/mailie/golden, sources.json under
+vectors/platform/address-book-v1 and wire-v014.json under
+vectors/platform/contract-v1, were produced by its code
+(profiles/mailie/feedchallenge_vectors_test.go,
+profiles/platform/addressbookvec_sources_test.go and
+contract/contractvec_v014_test.go).
+
 This project includes dependencies distributed under their own licenses. Go
 dependencies and versions are recorded in go.mod/go.sum (golang.org/x/crypto,
 golang.org/x/text and github.com/google/uuid, all BSD-3-Clause; and

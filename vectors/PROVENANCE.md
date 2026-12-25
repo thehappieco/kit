@@ -406,7 +406,7 @@ sha256 at `ee45e3a`. The kit's `contract` is the platform's `internal/contract` 
 ## The platform's address book, written by the kit
 
 - **Source:** the platform's `docs/protocol/address-book-v1.md` at platform commit `7270025c` (its decision 0077), and for `reading.json` its section 6.1 as settled at `42a1de4a`; for `matching.json`, the decision and section 4 of `docs/design/2026-12-24/address-book-plan.md` at `7270025c`. The platform copies the files byte for byte. The platform's repository was only read.
-- **Written:** by the kit, as test code (`profiles/platform/addressbookvec_test.go`): `KIT_ADDRESS_BOOK_OUT=vectors/platform/address-book-v1 go test -count=1 -run TestWriteTheAddressBookVectors ./profiles/platform` writes a file that is not there and keeps one that is. Every test run writes the three again byte for byte (`TestTheKitWritesTheAddressBookVectorsAgain`). `matching.json` is written by hand, its expected people and suggestions from the rules and not from the code: there is no Go matcher, and TypeScript runs it (`js/test/addressbook-match.spec.ts`).
+- **Written:** by the kit, as test code (`profiles/platform/addressbookvec_test.go`): `KIT_ADDRESS_BOOK_OUT=vectors/platform/address-book-v1 go test -count=1 -run TestWriteTheAddressBookVectors ./profiles/platform` writes a file that is not there and keeps one that is. Every test run writes them again byte for byte (`TestTheKitWritesTheAddressBookVectorsAgain`). `sources.json` was added in v0.14.0 the same way (`profiles/platform/addressbookvec_sources_test.go`), at the platform's request of 2026-12-25: the kit's rule, SPEC section 11.21, for a ref by an address or a number taken from a source. `matching.json` is written by hand, its expected people and suggestions from the rules and not from the code: there is no Go matcher, and TypeScript runs it (`js/test/addressbook-match.spec.ts`).
 - **Nothing random, nothing real:** every root, key, nonce and ephemeral key is SHA-256 of `kit address-book-v1 vectors|<what it is>|<n>`, the ids are made up, the names are invented, and the numbers and addresses are the ones reserved for examples (`+1 202 555 01xx`, `example.com`), or made up where a rule is about a country's own numbers (Brazil's, `+55 11 98888-7777` and its like) or a provider's own addresses (Gmail's).
 - **Computed twice:** the expected values are the profile's, and the runner computes each again from the spec's formulas with the standard library alone (`specHKDF`, `specGCM`, `specHMAC`, `specArray`). The HPKE seals, and everything a must-fail case opens that the profile refuses to make, come from the standard library and `internal/forge`, with the ephemeral key recorded.
 - **Toolchains:** on 2026-12-24 the kit's test wrote them on go1.27.1 (darwin/arm64), and wrote them again byte for byte on go1.26.7.
@@ -418,6 +418,7 @@ sha256 at `ee45e3a`. The kit's `contract` is the platform's `internal/contract` 
 | `platform/address-book-v1/contents.json` | address-book-contents | 161 (135 must fail) | `f4c97f2cf7cf60a4b362c06d176349afd83066598215bb7f7e13646a9e59143c` |
 | `platform/address-book-v1/reading.json` | address-book-reading | 85 (11 must fail) | `a5ed958c1da9f396f5c183878be556764721cd634602c8e19ee0a60d835ec068` |
 | `platform/address-book-v1/matching.json` | address-book-matching | 130 | `20d36f24870dcc40483ae7e3067dbf7a8f86aabec297ae27b565ed215122f806` |
+| `platform/address-book-v1/sources.json` | address-book-sources | 23 (11 must fail) | PENDING |
 
 ## The platform's contract, the address book, written by the kit
 
@@ -429,8 +430,21 @@ sha256 at `ee45e3a`. The kit's `contract` is the platform's `internal/contract` 
 |---|---|---|---|
 | `platform/contract-v1/wire-address-book.json` | wire-address-book | 18 documents (9 valid), 44 bodies (12 valid), 31 answers (11 valid) | `eca2ae95c3393518fd687b5482579129d4b6fcdba90da8d9b6d6ae91edafedb7` |
 | `platform/contract-v1/wire-v013.json` | wire-v013 | 24 persons (6 valid) | `b4e35692fc59db748970ab5655462901c15196ed5b3d64d95257100b95bc3317` |
+| `platform/contract-v1/wire-v014.json` | wire-v014 | 31 documents (27 valid), 5 feeds (3 valid) | PENDING |
 
 `wire-v013.json` is Wappie's proposal of 2026-12-24 for the notice `credentials_revoked` (section 8.2 of its plan of membership enforcement's edges, relayed by the platform), written by `contract/contractvec_v013_test.go`. It holds the UTF-8 of a hint's `…`.
+
+`wire-v014.json` is the kit's, from section 16.2 of the platform's `docs/contract/v1/README.md` at platform commit `988afda2` and the platform's request of 2026-12-25, written by `contract/contractvec_v014_test.go`: an account document's `address_book` judged apart. `wire-address-book.json` stays as it was. Its nine documents that are not valid are so for that member alone, so `valid` there now says what the platform may send, and `wire-v014.json` what an app makes of one that breaks the rule.
+
+## Mailie's feed challenge, written by the kit
+
+- **Source:** the kit itself, v0.14.0: `profiles/mailie/feedchallenge.go`, from the text Mailie and the platform agreed on 2026-12-25 (SPEC Appendix D). Mailie's own code is not their source.
+- **Written:** by the kit, as test code (`profiles/mailie/feedchallenge_vectors_test.go`): `KIT_MAILIE_OUT=vectors/mailie/golden go test -count=1 -run TestWriteTheFeedChallengeVectors ./profiles/mailie` writes the file when it is not there. Every test run writes it again byte for byte (`TestTheKitWritesTheFeedChallengeVectorsAgain`), on any toolchain.
+- **Nothing random, nothing real:** every key, id, challenge and ephemeral key is SHA-256 of a fixed label (`mailie key scheme vectors/<label>`) or a made-up constant. `SealFeedChallenge` draws its ephemeral key, so the recorded seals are `internal/forge`'s under a recorded one, over the profile's info and additional data; Go opens them, and TypeScript replays them byte for byte. What a must-fail case opens that the profile refuses to seal is `internal/forge`'s too.
+
+| File | Writer | Cases | Must fail | sha256 |
+|---|---|---|---|---|
+| `mailie/golden/feed-challenge-go.json` | `profiles/mailie`, by `profiles/mailie/feedchallenge_vectors_test.go` | 130 | 107 | PENDING |
 
 ## Mailie's platform wrap, written by the kit
 

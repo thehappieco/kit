@@ -664,7 +664,7 @@ func TestMailieFeedChallengeFile(t *testing.T) {
 	const (
 		path            = "mailie/golden/feed-challenge-go.json"
 		sum             = "PENDING: the sha256 once the file is generated"
-		cases, mustFail = 0, 0 // PENDING, as sum
+		cases, mustFail = 130, 107
 	)
 	raw, err := fs.ReadFile(vectors.FS, path)
 	if err != nil {

@@ -2,6 +2,22 @@
 
 One version covers both languages. Before 1.0.0 a minor version may change APIs but never bytes; a patch changes neither.
 
+## v0.14.0
+
+The release date is the tag's.
+
+- Mailie's feed challenge (SPEC Appendix D, spec version 14), Go `profiles/mailie` and TypeScript `@thehappieco/kit/profiles/mailie`: the 32 random bytes Mailie's server seals to the account key it pinned for a person, before it takes the feed key of their address book from a page (section 11.21). Kind `0x10`, `feed_challenge`, in the kit's direct envelope, always at epoch 1, 88 bytes, bound to the person's seal id, the challenge's id, id.'s sub and the book.
+  - `SealFeedChallenge`, `OpenFeedChallenge`, `CheckFeedChallengeShape`, `FeedChallengeRow`, `FeedChallengeInfo`, `FeedChallengeAAD`, with `FeedChallengeBinding`, `KindFeedChallenge`, `FeedChallengeLen` and `FeedChallengeEpoch` (in TypeScript the same names in its spelling, `Kind.FeedChallenge`, `FEED_CHALLENGE_LEN` and `FEED_CHALLENGE_EPOCH`). The errors are a grant's.
+  - An envelope does not carry its kind, so a mailbox grant at epoch 1 and a feed challenge have one shape: `CheckGrantShape` takes a challenge and `CheckFeedChallengeShape` takes a grant. Never judge a kind by the shape. Neither opens as the other.
+- An account document's `address_book` is judged apart from the rest of it (SPEC section 11.22), Go, package `contract`. A malformed one, of another JSON type, with an unknown state or with a bad id, reads as absent, which only stops use, and `AccountDoc.AddressBookMalformed` says that it happened. In v0.13.0 it refused its document and so the whole page of the feed, which held back every other person's revocations. Everything else of a document is as strict as before, and a writer's check too: `AccountDoc.Validate` and `AddressBookMember.Validate` refuse a malformed member.
+- SPEC 11.22 and package `contract`'s documentation follow section 16.2 of the platform's contract: another `grant_id` under the same `book_id` is no stop. It replaces only the wrapped key and the copy opened with it. An app erases only on `stopped`, or on another `book_id`. **An app that built the erasure from v0.13.0's text changes it.**
+- A record's sources when an address or a number came from a source (SPEC section 11.21), both languages: `BookRecordSourcesFrom` (`bookRecordSourcesFrom`) also takes the ids of the sources the writer took each `mail` or `wa` from, checks that each is a source of the open book, and gives the union, ascending. A writer must use it for every such record: `BookRecordSources` gives nothing for a ref by `mail` or by `wa`, so the record would outlive the source. `BookRecordSources` is unchanged.
+- Three vector files: `mailie/golden/feed-challenge-go.json`, `platform/address-book-v1/sources.json` and `platform/contract-v1/wire-v014.json`. No vector file of an earlier release and no byte of any profile changes.
+- What may break a caller:
+  - **A runner of `wire-address-book.json`.** Nine of its `documents` have `valid: false` for their `address_book` alone, and `json.Unmarshal` then `Validate` now takes them. `valid` there says what the platform may send: a runner also asks for `!doc.AddressBookMalformed`.
+  - `AccountDoc` gains the field `AddressBookMalformed`, which a struct literal by position misses, and an `UnmarshalJSON`: a struct that embeds an `AccountDoc` takes it on and no longer reads its own members, a decoder's `DisallowUnknownFields` no longer reaches inside a document, and a document read into a value that held another replaces it whole.
+- What each app bumps: Mailie for the feed challenge, the platform, Wappie and Mailie for the document's reading before any person allows an app into their book. No call, signature or byte on the wire changes.
+
 ## v0.13.0
 
 The release date is the tag's.

@@ -406,7 +406,7 @@ func TestAddressBookVectorFiles(t *testing.T) {
 		{"contents.json", "address-book-contents", 161, 135, "f4c97f2cf7cf60a4b362c06d176349afd83066598215bb7f7e13646a9e59143c"},
 		{"reading.json", "address-book-reading", 85, 11, "a5ed958c1da9f396f5c183878be556764721cd634602c8e19ee0a60d835ec068"},
 		{"matching.json", "address-book-matching", 130, 0, "20d36f24870dcc40483ae7e3067dbf7a8f86aabec297ae27b565ed215122f806"},
-		{"sources.json", "address-book-sources", 23, 11, "PENDING: the sha256 once the file is generated"},
+		{"sources.json", "address-book-sources", 23, 11, "bbd3c5ecedf57d3489434cb8154da06725bf9be367f4c4c985398b5ec2716e42"},
 	}
 	entries, err := fs.ReadDir(vectors.FS, "platform/address-book-v1")
 	if err != nil {
@@ -663,7 +663,7 @@ func TestMailiePlatformWrapFile(t *testing.T) {
 func TestMailieFeedChallengeFile(t *testing.T) {
 	const (
 		path            = "mailie/golden/feed-challenge-go.json"
-		sum             = "PENDING: the sha256 once the file is generated"
+		sum             = "2bd49de338dbeacc6405d5eb98bd2aaff3d843141ccb8d138cb9361eadcf3132"
 		cases, mustFail = 130, 107
 	)
 	raw, err := fs.ReadFile(vectors.FS, path)
@@ -956,7 +956,7 @@ func TestPlatformContractVectorFiles(t *testing.T) {
 			"persons 24 (6 valid)"},
 		// Kit v0.14.0's, from the platform's spec section 16.2 at 988afda2:
 		// the account document's address_book judged apart.
-		{"wire-v014.json", "wire-v014", "kit v0.14.0", true, "PENDING: the sha256 once the file is generated",
+		{"wire-v014.json", "wire-v014", "kit v0.14.0", true, "713d4e4b4dc85ab16c7f9b55e199f9248fff56ba22dbf2b4492efd664bc09650",
 			"documents 31 (27 valid), feeds 5 (3 valid)"},
 	}
 	entries, err := fs.ReadDir(vectors.FS, "platform/contract-v1")

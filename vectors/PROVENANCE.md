@@ -418,7 +418,7 @@ sha256 at `ee45e3a`. The kit's `contract` is the platform's `internal/contract` 
 | `platform/address-book-v1/contents.json` | address-book-contents | 161 (135 must fail) | `f4c97f2cf7cf60a4b362c06d176349afd83066598215bb7f7e13646a9e59143c` |
 | `platform/address-book-v1/reading.json` | address-book-reading | 85 (11 must fail) | `a5ed958c1da9f396f5c183878be556764721cd634602c8e19ee0a60d835ec068` |
 | `platform/address-book-v1/matching.json` | address-book-matching | 130 | `20d36f24870dcc40483ae7e3067dbf7a8f86aabec297ae27b565ed215122f806` |
-| `platform/address-book-v1/sources.json` | address-book-sources | 23 (11 must fail) | PENDING |
+| `platform/address-book-v1/sources.json` | address-book-sources | 23 (11 must fail) | `bbd3c5ecedf57d3489434cb8154da06725bf9be367f4c4c985398b5ec2716e42` |
 
 ## The platform's contract, the address book, written by the kit
 
@@ -430,7 +430,7 @@ sha256 at `ee45e3a`. The kit's `contract` is the platform's `internal/contract` 
 |---|---|---|---|
 | `platform/contract-v1/wire-address-book.json` | wire-address-book | 18 documents (9 valid), 44 bodies (12 valid), 31 answers (11 valid) | `eca2ae95c3393518fd687b5482579129d4b6fcdba90da8d9b6d6ae91edafedb7` |
 | `platform/contract-v1/wire-v013.json` | wire-v013 | 24 persons (6 valid) | `b4e35692fc59db748970ab5655462901c15196ed5b3d64d95257100b95bc3317` |
-| `platform/contract-v1/wire-v014.json` | wire-v014 | 31 documents (27 valid), 5 feeds (3 valid) | PENDING |
+| `platform/contract-v1/wire-v014.json` | wire-v014 | 31 documents (27 valid), 5 feeds (3 valid) | `713d4e4b4dc85ab16c7f9b55e199f9248fff56ba22dbf2b4492efd664bc09650` |
 
 `wire-v013.json` is Wappie's proposal of 2026-12-24 for the notice `credentials_revoked` (section 8.2 of its plan of membership enforcement's edges, relayed by the platform), written by `contract/contractvec_v013_test.go`. It holds the UTF-8 of a hint's `…`.
 
@@ -444,7 +444,7 @@ sha256 at `ee45e3a`. The kit's `contract` is the platform's `internal/contract` 
 
 | File | Writer | Cases | Must fail | sha256 |
 |---|---|---|---|---|
-| `mailie/golden/feed-challenge-go.json` | `profiles/mailie`, by `profiles/mailie/feedchallenge_vectors_test.go` | 130 | 107 | PENDING |
+| `mailie/golden/feed-challenge-go.json` | `profiles/mailie`, by `profiles/mailie/feedchallenge_vectors_test.go` | 130 | 107 | `2bd49de338dbeacc6405d5eb98bd2aaff3d843141ccb8d138cb9361eadcf3132` |
 
 ## Mailie's platform wrap, written by the kit
 

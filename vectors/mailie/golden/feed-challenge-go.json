@@ -1,0 +1,1619 @@
+{
+  "format": "thehappieco-kit-vectors/1",
+  "module": "mailie.feed_challenge",
+  "profile": "mailie",
+  "generated_by": {
+    "lang": "go",
+    "source": "github.com/thehappieco/kit v0.14.0 profiles/mailie",
+    "toolchain": "any: nothing in the file is random",
+    "randomness": "none: every key, id, challenge and ephemeral key is SHA-256 of a fixed label or a constant",
+    "generator": "profiles/mailie/feedchallenge_vectors_test.go"
+  },
+  "note": "The feed challenge (SPEC Appendix D): the 32 bytes Mailie's server seals to the account key it pinned for a person before it takes the feed key of their address book. Each mailie.feed_challenge_seal records its ephemeral key, so the seal replays byte for byte. The refusals open other bindings, epochs, kinds and plaintexts, some sealed by somebody who only knows the public key. A mailbox grant at epoch 1 and a feed challenge have one shape: each shape check takes the other's envelope, so the shape never says which of the two an envelope is.",
+  "keys": {
+    "alice": {
+      "private_key_b64": "WgAtSLNROfrE2EV8MMORgKzyBY7q9gYLWv92TqQuQBE=",
+      "public_key_b64": "3u/7I9EUTrHJW5mYFpPGq+AITIzk6w6MVYtEuC3PQRM="
+    },
+    "bob": {
+      "private_key_b64": "1MbRDdR5qE79S2GkwVmbnqhvR+p0iv0w9rgUKqPPpS8=",
+      "public_key_b64": "TTFz6AmlE6kyI5HhCrDYKggERNNVV8qAhCIbIscFADU="
+    }
+  },
+  "cases": [
+    {
+      "id": "mailie/feed-challenge/kind-name",
+      "op": "seal.kind_name",
+      "in": {
+        "kind": 16
+      },
+      "out": {
+        "name": "feed_challenge"
+      }
+    },
+    {
+      "id": "mailie/feed-challenge-row/alice",
+      "op": "mailie.feed_challenge_row",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "out": {
+        "row": "17907325-efe4-5446-9866-9a7cd25a5912"
+      }
+    },
+    {
+      "id": "mailie/feed-challenge-aad/alice",
+      "op": "mailie.feed_challenge_aad",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "out": {
+        "aad_b64": "bWx2MRC4y8ioDJBIrJIz+9rOnXv0F5BzJe/kVEaYZpp80lpZEk1MAQEBAAEA"
+      }
+    },
+    {
+      "id": "mailie/feed-challenge-row/another-person",
+      "op": "mailie.feed_challenge_row",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "seal_id": "cb367f92-78d1-498c-8b09-449c709eb52a",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "out": {
+        "row": "1971b3ed-941a-5685-a4b3-0bf890df5c3c"
+      }
+    },
+    {
+      "id": "mailie/feed-challenge-aad/another-person",
+      "op": "mailie.feed_challenge_aad",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "seal_id": "cb367f92-78d1-498c-8b09-449c709eb52a",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "out": {
+        "aad_b64": "bWx2MRDLNn+SeNFJjIsJRJxwnrUqGXGz7ZQaVoWkswv4kN9cPE1MAQEBAAEA"
+      }
+    },
+    {
+      "id": "mailie/feed-challenge-row/another-challenge",
+      "op": "mailie.feed_challenge_row",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "a3124c8a-28b4-42ec-b4a0-0ce0d4412fe2",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "out": {
+        "row": "e5b2b67a-2f6a-5b80-80cd-e7e282651efc"
+      }
+    },
+    {
+      "id": "mailie/feed-challenge-aad/another-challenge",
+      "op": "mailie.feed_challenge_aad",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "a3124c8a-28b4-42ec-b4a0-0ce0d4412fe2",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "out": {
+        "aad_b64": "bWx2MRC4y8ioDJBIrJIz+9rOnXv05bK2ei9qW4CAzefigmUe/E1MAQEBAAEA"
+      }
+    },
+    {
+      "id": "mailie/feed-challenge-row/another-sub",
+      "op": "mailie.feed_challenge_row",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f609"
+      },
+      "out": {
+        "row": "9afb154f-3cc2-54e5-8f82-3817e8ff66ef"
+      }
+    },
+    {
+      "id": "mailie/feed-challenge-aad/another-sub",
+      "op": "mailie.feed_challenge_aad",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f609"
+      },
+      "out": {
+        "aad_b64": "bWx2MRC4y8ioDJBIrJIz+9rOnXv0mvsVTzzCVOWPgjgX6P9m701MAQEBAAEA"
+      }
+    },
+    {
+      "id": "mailie/feed-challenge-row/another-book",
+      "op": "mailie.feed_challenge_row",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f802",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "out": {
+        "row": "442f452c-fc5f-5885-99ac-a7edfebb52e4"
+      }
+    },
+    {
+      "id": "mailie/feed-challenge-aad/another-book",
+      "op": "mailie.feed_challenge_aad",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f802",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "out": {
+        "aad_b64": "bWx2MRC4y8ioDJBIrJIz+9rOnXv0RC9FLPxfWIWZrKft/rtS5E1MAQEBAAEA"
+      }
+    },
+    {
+      "id": "mailie/feed-challenge-row/a-sub-of-version-4",
+      "op": "mailie.feed_challenge_row",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sub": "09dd3919-8222-451d-83a5-39690f059faf"
+      },
+      "out": {
+        "row": "9a30284b-968c-59de-baa5-4dc932feccd6"
+      }
+    },
+    {
+      "id": "mailie/feed-challenge-aad/a-sub-of-version-4",
+      "op": "mailie.feed_challenge_aad",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sub": "09dd3919-8222-451d-83a5-39690f059faf"
+      },
+      "out": {
+        "aad_b64": "bWx2MRC4y8ioDJBIrJIz+9rOnXv0mjAoS5aMWd66pU3JMv7M1k1MAQEBAAEA"
+      }
+    },
+    {
+      "id": "mailie/feed-challenge-info/alice",
+      "op": "mailie.feed_challenge_info",
+      "in": {
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4"
+      },
+      "out": {
+        "info": "mlv1/feed_challenge/b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4/1",
+        "info_b64": "bWx2MS9mZWVkX2NoYWxsZW5nZS9iOGNiYzhhOC0wYzkwLTQ4YWMtOTIzMy1mYmRhY2U5ZDdiZjQvMQ=="
+      }
+    },
+    {
+      "id": "mailie/feed-challenge-info/bob",
+      "op": "mailie.feed_challenge_info",
+      "in": {
+        "seal_id": "cb367f92-78d1-498c-8b09-449c709eb52a"
+      },
+      "out": {
+        "info": "mlv1/feed_challenge/cb367f92-78d1-498c-8b09-449c709eb52a/1",
+        "info_b64": "bWx2MS9mZWVkX2NoYWxsZW5nZS9jYjM2N2Y5Mi03OGQxLTQ5OGMtOGIwOS00NDljNzA5ZWI1MmEvMQ=="
+      }
+    },
+    {
+      "id": "mailie/feed-challenge-info/refuses/seal-id-in-upper-case",
+      "op": "mailie.feed_challenge_info",
+      "in": {
+        "seal_id": "B8CBC8A8-0C90-48AC-9233-FBDACE9D7BF4"
+      },
+      "error": "binding"
+    },
+    {
+      "id": "mailie/feed-challenge-info/refuses/seal-id-a-uuidv7",
+      "op": "mailie.feed_challenge_info",
+      "in": {
+        "seal_id": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f608"
+      },
+      "error": "binding"
+    },
+    {
+      "id": "mailie/feed-challenge-row/refuses/seal-id-a-uuidv7",
+      "op": "mailie.feed_challenge_row",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "seal_id": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f608",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "binding"
+    },
+    {
+      "id": "mailie/feed-challenge-row/refuses/seal-id-in-upper-case",
+      "op": "mailie.feed_challenge_row",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "seal_id": "B8CBC8A8-0C90-48AC-9233-FBDACE9D7BF4",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "binding"
+    },
+    {
+      "id": "mailie/feed-challenge-row/refuses/seal-id-the-nil-uuid",
+      "op": "mailie.feed_challenge_row",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "seal_id": "00000000-0000-0000-0000-000000000000",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "binding"
+    },
+    {
+      "id": "mailie/feed-challenge-row/refuses/challenge-id-a-uuidv7",
+      "op": "mailie.feed_challenge_row",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f608",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "binding"
+    },
+    {
+      "id": "mailie/feed-challenge-row/refuses/challenge-id-in-upper-case",
+      "op": "mailie.feed_challenge_row",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7B6005A5-1DF6-48F3-9A64-1845AAB801A2",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "binding"
+    },
+    {
+      "id": "mailie/feed-challenge-row/refuses/challenge-id-empty",
+      "op": "mailie.feed_challenge_row",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "binding"
+    },
+    {
+      "id": "mailie/feed-challenge-row/refuses/sub-in-upper-case",
+      "op": "mailie.feed_challenge_row",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sub": "019A8B2C-3D4E-7F60-8A71-B2C3D4E5F607"
+      },
+      "error": "binding"
+    },
+    {
+      "id": "mailie/feed-challenge-row/refuses/sub-without-hyphens",
+      "op": "mailie.feed_challenge_row",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sub": "019a8b2c3d4e7f608a71b2c3d4e5f607"
+      },
+      "error": "binding"
+    },
+    {
+      "id": "mailie/feed-challenge-row/refuses/sub-empty",
+      "op": "mailie.feed_challenge_row",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sub": ""
+      },
+      "error": "binding"
+    },
+    {
+      "id": "mailie/feed-challenge-row/refuses/book-id-a-uuidv4",
+      "op": "mailie.feed_challenge_row",
+      "in": {
+        "book_id": "a3124c8a-28b4-42ec-b4a0-0ce0d4412fe2",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "binding"
+    },
+    {
+      "id": "mailie/feed-challenge-row/refuses/book-id-in-upper-case",
+      "op": "mailie.feed_challenge_row",
+      "in": {
+        "book_id": "019B0C3D-4E5F-7061-92A3-B4C5D6E7F801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "binding"
+    },
+    {
+      "id": "mailie/feed-challenge-row/refuses/book-id-of-another-variant",
+      "op": "mailie.feed_challenge_row",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-c2a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "binding"
+    },
+    {
+      "id": "mailie/feed-challenge-row/refuses/book-id-empty",
+      "op": "mailie.feed_challenge_row",
+      "in": {
+        "book_id": "",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "binding"
+    },
+    {
+      "id": "mailie/feed-challenge-seal/alice",
+      "op": "mailie.feed_challenge_seal",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_b64": "Ke/6qiucUupdMSaDJrZWVp6RTUqmskcnpqFgQXuItN4=",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "ephemeral_private_key_b64": "4sAY8w/EZ4LB16TN3fjVXcYnjzKiNNAq72sIFYx29pU=",
+        "recipient": "alice",
+        "recipient_public_key_b64": "3u/7I9EUTrHJW5mYFpPGq+AITIzk6w6MVYtEuC3PQRM=",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "out": {
+        "sealed_b64": "TUwBAQEAAQAHI/kHDXMGApfglPJqt5OyK07zKuGndk/Cy/DDQ5G1RkLkBkjfZkmX+WqG5Ozy08nLEZXj8pEKf0tgbwj23j8eBH6lQtT2qorISkhyOEYMUg=="
+      }
+    },
+    {
+      "id": "mailie/feed-challenge-seal/bob",
+      "op": "mailie.feed_challenge_seal",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f802",
+        "challenge_b64": "tRLeC/IvgRwvnaIjwWDNhFiuUhb4QQayBRYxWKohpQY=",
+        "challenge_id": "a3124c8a-28b4-42ec-b4a0-0ce0d4412fe2",
+        "ephemeral_private_key_b64": "cmwcod5G/AbyLGNvmzPTnUOLrJdwoGiLdltAkcAIWIU=",
+        "recipient": "bob",
+        "recipient_public_key_b64": "TTFz6AmlE6kyI5HhCrDYKggERNNVV8qAhCIbIscFADU=",
+        "seal_id": "cb367f92-78d1-498c-8b09-449c709eb52a",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f609"
+      },
+      "out": {
+        "sealed_b64": "TUwBAQEAAQAwRSuLytrXz3Q4Iqi9J0Bcbtv7jjngW/QndD8GOG1IIJ7HPdg259N6dKhOqCZjDHSeB9YL23ib+N9fUuCuSCIcsQ3FT+AliNezi7xN5sa2CA=="
+      }
+    },
+    {
+      "id": "mailie/feed-challenge-seal/refuses/low-order-recipient/zero",
+      "op": "mailie.feed_challenge_seal",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_b64": "Ke/6qiucUupdMSaDJrZWVp6RTUqmskcnpqFgQXuItN4=",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "recipient_public_key_b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "invalid_key"
+    },
+    {
+      "id": "mailie/feed-challenge-seal/refuses/low-order-recipient/one",
+      "op": "mailie.feed_challenge_seal",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_b64": "Ke/6qiucUupdMSaDJrZWVp6RTUqmskcnpqFgQXuItN4=",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "recipient_public_key_b64": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "invalid_key"
+    },
+    {
+      "id": "mailie/feed-challenge-seal/refuses/low-order-recipient/order-8-a",
+      "op": "mailie.feed_challenge_seal",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_b64": "Ke/6qiucUupdMSaDJrZWVp6RTUqmskcnpqFgQXuItN4=",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "recipient_public_key_b64": "4Ot6fDtBuK4WVuP68Z/EatoJjeucMrH9hmIFFl9JuAA=",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "invalid_key"
+    },
+    {
+      "id": "mailie/feed-challenge-seal/refuses/low-order-recipient/order-8-b",
+      "op": "mailie.feed_challenge_seal",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_b64": "Ke/6qiucUupdMSaDJrZWVp6RTUqmskcnpqFgQXuItN4=",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "recipient_public_key_b64": "X5yVvKNQjCSx0LFVnIPvWwREXMRYHI6G2CJO3dCfEVc=",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "invalid_key"
+    },
+    {
+      "id": "mailie/feed-challenge-seal/refuses/low-order-recipient/p-minus-1",
+      "op": "mailie.feed_challenge_seal",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_b64": "Ke/6qiucUupdMSaDJrZWVp6RTUqmskcnpqFgQXuItN4=",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "recipient_public_key_b64": "7P///////////////////////////////////////38=",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "invalid_key"
+    },
+    {
+      "id": "mailie/feed-challenge-seal/refuses/low-order-recipient/p",
+      "op": "mailie.feed_challenge_seal",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_b64": "Ke/6qiucUupdMSaDJrZWVp6RTUqmskcnpqFgQXuItN4=",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "recipient_public_key_b64": "7f///////////////////////////////////////38=",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "invalid_key"
+    },
+    {
+      "id": "mailie/feed-challenge-seal/refuses/low-order-recipient/p-plus-1",
+      "op": "mailie.feed_challenge_seal",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_b64": "Ke/6qiucUupdMSaDJrZWVp6RTUqmskcnpqFgQXuItN4=",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "recipient_public_key_b64": "7v///////////////////////////////////////38=",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "invalid_key"
+    },
+    {
+      "id": "mailie/feed-challenge-seal/refuses/low-order-recipient/zero-bit-255",
+      "op": "mailie.feed_challenge_seal",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_b64": "Ke/6qiucUupdMSaDJrZWVp6RTUqmskcnpqFgQXuItN4=",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "recipient_public_key_b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA=",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "invalid_key"
+    },
+    {
+      "id": "mailie/feed-challenge-seal/refuses/low-order-recipient/order-8-a-bit-255",
+      "op": "mailie.feed_challenge_seal",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_b64": "Ke/6qiucUupdMSaDJrZWVp6RTUqmskcnpqFgQXuItN4=",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "recipient_public_key_b64": "4Ot6fDtBuK4WVuP68Z/EatoJjeucMrH9hmIFFl9JuIA=",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "invalid_key"
+    },
+    {
+      "id": "mailie/feed-challenge-seal/refuses/recipient-key-of-31-bytes",
+      "op": "mailie.feed_challenge_seal",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_b64": "Ke/6qiucUupdMSaDJrZWVp6RTUqmskcnpqFgQXuItN4=",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "recipient_public_key_b64": "3u/7I9EUTrHJW5mYFpPGq+AITIzk6w6MVYtEuC3PQQ==",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "invalid_key"
+    },
+    {
+      "id": "mailie/feed-challenge-seal/refuses/a-challenge-of-31-bytes",
+      "op": "mailie.feed_challenge_seal",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_b64": "Ke/6qiucUupdMSaDJrZWVp6RTUqmskcnpqFgQXuItA==",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "recipient_public_key_b64": "3u/7I9EUTrHJW5mYFpPGq+AITIzk6w6MVYtEuC3PQRM=",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "binding"
+    },
+    {
+      "id": "mailie/feed-challenge-seal/refuses/a-challenge-of-33-bytes",
+      "op": "mailie.feed_challenge_seal",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_b64": "Ke/6qiucUupdMSaDJrZWVp6RTUqmskcnpqFgQXuItN4A",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "recipient_public_key_b64": "3u/7I9EUTrHJW5mYFpPGq+AITIzk6w6MVYtEuC3PQRM=",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "binding"
+    },
+    {
+      "id": "mailie/feed-challenge-seal/refuses/an-empty-challenge",
+      "op": "mailie.feed_challenge_seal",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_b64": "",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "recipient_public_key_b64": "3u/7I9EUTrHJW5mYFpPGq+AITIzk6w6MVYtEuC3PQRM=",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "binding"
+    },
+    {
+      "id": "mailie/feed-challenge-seal/refuses/seal-id-a-uuidv7",
+      "op": "mailie.feed_challenge_seal",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_b64": "Ke/6qiucUupdMSaDJrZWVp6RTUqmskcnpqFgQXuItN4=",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "recipient_public_key_b64": "3u/7I9EUTrHJW5mYFpPGq+AITIzk6w6MVYtEuC3PQRM=",
+        "seal_id": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f608",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "binding"
+    },
+    {
+      "id": "mailie/feed-challenge-seal/refuses/seal-id-in-upper-case",
+      "op": "mailie.feed_challenge_seal",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_b64": "Ke/6qiucUupdMSaDJrZWVp6RTUqmskcnpqFgQXuItN4=",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "recipient_public_key_b64": "3u/7I9EUTrHJW5mYFpPGq+AITIzk6w6MVYtEuC3PQRM=",
+        "seal_id": "B8CBC8A8-0C90-48AC-9233-FBDACE9D7BF4",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "binding"
+    },
+    {
+      "id": "mailie/feed-challenge-seal/refuses/seal-id-the-nil-uuid",
+      "op": "mailie.feed_challenge_seal",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_b64": "Ke/6qiucUupdMSaDJrZWVp6RTUqmskcnpqFgQXuItN4=",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "recipient_public_key_b64": "3u/7I9EUTrHJW5mYFpPGq+AITIzk6w6MVYtEuC3PQRM=",
+        "seal_id": "00000000-0000-0000-0000-000000000000",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "binding"
+    },
+    {
+      "id": "mailie/feed-challenge-seal/refuses/challenge-id-a-uuidv7",
+      "op": "mailie.feed_challenge_seal",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_b64": "Ke/6qiucUupdMSaDJrZWVp6RTUqmskcnpqFgQXuItN4=",
+        "challenge_id": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f608",
+        "recipient_public_key_b64": "3u/7I9EUTrHJW5mYFpPGq+AITIzk6w6MVYtEuC3PQRM=",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "binding"
+    },
+    {
+      "id": "mailie/feed-challenge-seal/refuses/challenge-id-in-upper-case",
+      "op": "mailie.feed_challenge_seal",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_b64": "Ke/6qiucUupdMSaDJrZWVp6RTUqmskcnpqFgQXuItN4=",
+        "challenge_id": "7B6005A5-1DF6-48F3-9A64-1845AAB801A2",
+        "recipient_public_key_b64": "3u/7I9EUTrHJW5mYFpPGq+AITIzk6w6MVYtEuC3PQRM=",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "binding"
+    },
+    {
+      "id": "mailie/feed-challenge-seal/refuses/challenge-id-empty",
+      "op": "mailie.feed_challenge_seal",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_b64": "Ke/6qiucUupdMSaDJrZWVp6RTUqmskcnpqFgQXuItN4=",
+        "challenge_id": "",
+        "recipient_public_key_b64": "3u/7I9EUTrHJW5mYFpPGq+AITIzk6w6MVYtEuC3PQRM=",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "binding"
+    },
+    {
+      "id": "mailie/feed-challenge-seal/refuses/sub-in-upper-case",
+      "op": "mailie.feed_challenge_seal",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_b64": "Ke/6qiucUupdMSaDJrZWVp6RTUqmskcnpqFgQXuItN4=",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "recipient_public_key_b64": "3u/7I9EUTrHJW5mYFpPGq+AITIzk6w6MVYtEuC3PQRM=",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sub": "019A8B2C-3D4E-7F60-8A71-B2C3D4E5F607"
+      },
+      "error": "binding"
+    },
+    {
+      "id": "mailie/feed-challenge-seal/refuses/sub-without-hyphens",
+      "op": "mailie.feed_challenge_seal",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_b64": "Ke/6qiucUupdMSaDJrZWVp6RTUqmskcnpqFgQXuItN4=",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "recipient_public_key_b64": "3u/7I9EUTrHJW5mYFpPGq+AITIzk6w6MVYtEuC3PQRM=",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sub": "019a8b2c3d4e7f608a71b2c3d4e5f607"
+      },
+      "error": "binding"
+    },
+    {
+      "id": "mailie/feed-challenge-seal/refuses/sub-empty",
+      "op": "mailie.feed_challenge_seal",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_b64": "Ke/6qiucUupdMSaDJrZWVp6RTUqmskcnpqFgQXuItN4=",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "recipient_public_key_b64": "3u/7I9EUTrHJW5mYFpPGq+AITIzk6w6MVYtEuC3PQRM=",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sub": ""
+      },
+      "error": "binding"
+    },
+    {
+      "id": "mailie/feed-challenge-seal/refuses/book-id-a-uuidv4",
+      "op": "mailie.feed_challenge_seal",
+      "in": {
+        "book_id": "a3124c8a-28b4-42ec-b4a0-0ce0d4412fe2",
+        "challenge_b64": "Ke/6qiucUupdMSaDJrZWVp6RTUqmskcnpqFgQXuItN4=",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "recipient_public_key_b64": "3u/7I9EUTrHJW5mYFpPGq+AITIzk6w6MVYtEuC3PQRM=",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "binding"
+    },
+    {
+      "id": "mailie/feed-challenge-seal/refuses/book-id-in-upper-case",
+      "op": "mailie.feed_challenge_seal",
+      "in": {
+        "book_id": "019B0C3D-4E5F-7061-92A3-B4C5D6E7F801",
+        "challenge_b64": "Ke/6qiucUupdMSaDJrZWVp6RTUqmskcnpqFgQXuItN4=",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "recipient_public_key_b64": "3u/7I9EUTrHJW5mYFpPGq+AITIzk6w6MVYtEuC3PQRM=",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "binding"
+    },
+    {
+      "id": "mailie/feed-challenge-seal/refuses/book-id-of-another-variant",
+      "op": "mailie.feed_challenge_seal",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-c2a3-b4c5d6e7f801",
+        "challenge_b64": "Ke/6qiucUupdMSaDJrZWVp6RTUqmskcnpqFgQXuItN4=",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "recipient_public_key_b64": "3u/7I9EUTrHJW5mYFpPGq+AITIzk6w6MVYtEuC3PQRM=",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "binding"
+    },
+    {
+      "id": "mailie/feed-challenge-seal/refuses/book-id-empty",
+      "op": "mailie.feed_challenge_seal",
+      "in": {
+        "book_id": "",
+        "challenge_b64": "Ke/6qiucUupdMSaDJrZWVp6RTUqmskcnpqFgQXuItN4=",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "recipient_public_key_b64": "3u/7I9EUTrHJW5mYFpPGq+AITIzk6w6MVYtEuC3PQRM=",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "binding"
+    },
+    {
+      "id": "mailie/feed-challenge-open/alice",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAQEAAQAHI/kHDXMGApfglPJqt5OyK07zKuGndk/Cy/DDQ5G1RkLkBkjfZkmX+WqG5Ozy08nLEZXj8pEKf0tgbwj23j8eBH6lQtT2qorISkhyOEYMUg==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "out": {
+        "challenge_b64": "Ke/6qiucUupdMSaDJrZWVp6RTUqmskcnpqFgQXuItN4="
+      }
+    },
+    {
+      "id": "mailie/feed-challenge-open/bob",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f802",
+        "challenge_id": "a3124c8a-28b4-42ec-b4a0-0ce0d4412fe2",
+        "key": "bob",
+        "seal_id": "cb367f92-78d1-498c-8b09-449c709eb52a",
+        "sealed_b64": "TUwBAQEAAQAwRSuLytrXz3Q4Iqi9J0Bcbtv7jjngW/QndD8GOG1IIJ7HPdg259N6dKhOqCZjDHSeB9YL23ib+N9fUuCuSCIcsQ3FT+AliNezi7xN5sa2CA==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f609"
+      },
+      "out": {
+        "challenge_b64": "tRLeC/IvgRwvnaIjwWDNhFiuUhb4QQayBRYxWKohpQY="
+      }
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/another-seal-id",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "cb367f92-78d1-498c-8b09-449c709eb52a",
+        "sealed_b64": "TUwBAQEAAQAHI/kHDXMGApfglPJqt5OyK07zKuGndk/Cy/DDQ5G1RkLkBkjfZkmX+WqG5Ozy08nLEZXj8pEKf0tgbwj23j8eBH6lQtT2qorISkhyOEYMUg==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "authentication"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/another-challenge",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "a3124c8a-28b4-42ec-b4a0-0ce0d4412fe2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAQEAAQAHI/kHDXMGApfglPJqt5OyK07zKuGndk/Cy/DDQ5G1RkLkBkjfZkmX+WqG5Ozy08nLEZXj8pEKf0tgbwj23j8eBH6lQtT2qorISkhyOEYMUg==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "authentication"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/another-sub",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAQEAAQAHI/kHDXMGApfglPJqt5OyK07zKuGndk/Cy/DDQ5G1RkLkBkjfZkmX+WqG5Ozy08nLEZXj8pEKf0tgbwj23j8eBH6lQtT2qorISkhyOEYMUg==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f609"
+      },
+      "error": "authentication"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/another-book",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f802",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAQEAAQAHI/kHDXMGApfglPJqt5OyK07zKuGndk/Cy/DDQ5G1RkLkBkjfZkmX+WqG5Ozy08nLEZXj8pEKf0tgbwj23j8eBH6lQtT2qorISkhyOEYMUg==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "authentication"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/another-persons-key",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "bob",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAQEAAQAHI/kHDXMGApfglPJqt5OyK07zKuGndk/Cy/DDQ5G1RkLkBkjfZkmX+WqG5Ozy08nLEZXj8pEKf0tgbwj23j8eBH6lQtT2qorISkhyOEYMUg==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "authentication"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/bobs-challenge-as-alices",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAQEAAQAwRSuLytrXz3Q4Iqi9J0Bcbtv7jjngW/QndD8GOG1IIJ7HPdg259N6dKhOqCZjDHSeB9YL23ib+N9fUuCuSCIcsQ3FT+AliNezi7xN5sa2CA==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "authentication"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/sealed-at-epoch-2",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAQEAAgDtBUrC0wJUfvil+wup9QWMBnAFOxyxe+2OcejwRDqiT/aa+aRUUccYzhy+Brs7QYnY0+92M55AmIxHOCYVpH0EfdowM3ZTfzXsOlmFeNdy2g==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "authentication"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/sealed-at-epoch-0",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAQEAAADy3Aty9mk3Segqg880WHmBpR1/uAwQoTL4R9F18WOdShxZVJ00oPGFPrt8tx5uONs7Ms8QFo+u6Z6bmBS6k8I59zCpxgD06hqbACHNo2pqZQ==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "authentication"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/header-epoch-rewritten",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAQEAAgAHI/kHDXMGApfglPJqt5OyK07zKuGndk/Cy/DDQ5G1RkLkBkjfZkmX+WqG5Ozy08nLEZXj8pEKf0tgbwj23j8eBH6lQtT2qorISkhyOEYMUg==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "authentication"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/sealed-with-the-reserved-byte-set",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAQEAAQHwwn5D0/9b9qC6zSj4Y1DW1JFIjdMXEOWpLKDHjI8cBndUEGn/sO7hnMUtdnRFzAZF+AEoRW/eUpL+eMNg6smLN7Hb51bqavtzG8A8wIihsQ==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "authentication"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/reserved-byte-rewritten",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAQEAAQEHI/kHDXMGApfglPJqt5OyK07zKuGndk/Cy/DDQ5G1RkLkBkjfZkmX+WqG5Ozy08nLEZXj8pEKf0tgbwj23j8eBH6lQtT2qorISkhyOEYMUg==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "authentication"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/around-31-bytes",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAQEAAQDpB0qM/hX7iyfRCgLmgGb79LuOxcifF3IHmXNV3kq0WopoNSkcblx9wRVFLFcefoD/AwWAYD7zXc1xViK7LnwPmKmjoLz3MUpLy2Wij5RS",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "authentication"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/around-33-bytes",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAQEAAQBsD+C6Nw+kfpi2rV5jLaGzOO83OR5bTBSsUMw7KvQTDSdlub2MBO/ZRTs7UOrXDYj9kYvclWj4qhrcqTLWZ2mV7p7VzVYqIARsNkzPeUazJPM=",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "authentication"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/a-mailbox-grant",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAQEAAQCZzJ4GhvEeq8RpZv6A/LmfHzm0Y+hnix/WQPn/s5VzXBvLRENiHAOdgOvv7riYKgPKv5Yp1P2ZNIdxHacP79Op9tnOQNG562H75ea7fd9h3A==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "authentication"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/a-mailbox-grant-at-the-challenges-row",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAQEAAQCoYLTWB4oU5EjohQzqcp9rk301Yu5FQcdLiZ1xeANbTndGX/v2dQ9PubL0NB2YIR7Cjixs0JBIi0UvneRZZommTlx9ArZH8E/8ssw2CUIVRQ==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "authentication"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/a-challenges-info-over-a-grants-data",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAQEAAQAv8/4gh2rdKJLMuzp72LVtlSpEpAT/KE66NbOzR+I0PoK6QF0xWPRNuzsgAbxs0Hl1Par8+b1+mXgg7aGZwXfl4cn1qyeNSPCD49JIsb7tNg==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "authentication"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/a-grants-info-over-a-challenges-data",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAQEAAQDn2ERhbpkKeBmN3+PSgACTsb0IWgQaOXu9ExMkJUjfD6p39HNzidU0SQFMVKyFQTJu5x6ExG0uvcvwx5uE9IdQ52a3bG1fgdSBhQsGJsC3SQ==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "authentication"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/flipped-encapsulated-key",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAQEAAQAHI/gHDXMGApfglPJqt5OyK07zKuGndk/Cy/DDQ5G1RkLkBkjfZkmX+WqG5Ozy08nLEZXj8pEKf0tgbwj23j8eBH6lQtT2qorISkhyOEYMUg==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "authentication"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/flipped-ciphertext",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAQEAAQAHI/kHDXMGApfglPJqt5OyK07zKuGndk/Cy/DDQ5G1RkLkBkjfZkmX+WqH5Ozy08nLEZXj8pEKf0tgbwj23j8eBH6lQtT2qorISkhyOEYMUg==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "authentication"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/flipped-tag",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAQEAAQAHI/kHDXMGApfglPJqt5OyK07zKuGndk/Cy/DDQ5G1RkLkBkjfZkmX+WqG5Ozy08nLEZXj8pEKf0tgbwj23j8eBH6lQtT2qorISkhyOEYMUw==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "authentication"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/truncated-to-87-bytes",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAQEAAQAHI/kHDXMGApfglPJqt5OyK07zKuGndk/Cy/DDQ5G1RkLkBkjfZkmX+WqG5Ozy08nLEZXj8pEKf0tgbwj23j8eBH6lQtT2qorISkhyOEYM",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "authentication"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/extended-to-89-bytes",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAQEAAQAHI/kHDXMGApfglPJqt5OyK07zKuGndk/Cy/DDQ5G1RkLkBkjfZkmX+WqG5Ozy08nLEZXj8pEKf0tgbwj23j8eBH6lQtT2qorISkhyOEYMUgA=",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "authentication"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/truncated-to-55-bytes",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAQEAAQAHI/kHDXMGApfglPJqt5OyK07zKuGndk/Cy/DDQ5G1RkLkBkjfZkmX+WqG5Ozy0w==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "short"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/truncated-to-7-bytes",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAQEAAQ==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "short"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/empty",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "short"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/wappies-magic",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "V1MBAQEAAQAHI/kHDXMGApfglPJqt5OyK07zKuGndk/Cy/DDQ5G1RkLkBkjfZkmX+WqG5Ozy08nLEZXj8pEKf0tgbwj23j8eBH6lQtT2qorISkhyOEYMUg==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "magic"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/version-2",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwCAQEAAQAHI/kHDXMGApfglPJqt5OyK07zKuGndk/Cy/DDQ5G1RkLkBkjfZkmX+WqG5Ozy08nLEZXj8pEKf0tgbwj23j8eBH6lQtT2qorISkhyOEYMUg==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "version"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/suite-2",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAgEAAQAHI/kHDXMGApfglPJqt5OyK07zKuGndk/Cy/DDQ5G1RkLkBkjfZkmX+WqG5Ozy08nLEZXj8pEKf0tgbwj23j8eBH6lQtT2qorISkhyOEYMUg==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "suite"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/batch-mode",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAQIAAQAHI/kHDXMGApfglPJqt5OyK07zKuGndk/Cy/DDQ5G1RkLkBkjfZkmX+WqG5Ozy08nLEZXj8pEKf0tgbwj23j8eBH6lQtT2qorISkhyOEYMUg==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "mode"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/mode-3",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAQMAAQAHI/kHDXMGApfglPJqt5OyK07zKuGndk/Cy/DDQ5G1RkLkBkjfZkmX+WqG5Ozy08nLEZXj8pEKf0tgbwj23j8eBH6lQtT2qorISkhyOEYMUg==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "mode"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/low-order-encapsulated-key/zero",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAQEAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAxUZC2FSjrBEz1WNO6xUPKSMttu5F4vaAwI8sQQ2/4zHi392i+iAMjIjTBMFZbXiQ==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "authentication"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/low-order-encapsulated-key/one",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAQEAAQABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACKu4xO4yt7PO0cgaAgeClFbfZu8tQmZP1IGowqvbvV2wjIEwxHqSlJiAIl0F6CLzw==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "authentication"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/low-order-encapsulated-key/order-8-a",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAQEAAQDg63p8O0G4rhZW4/rxn8Rq2gmN65wysf2GYgUWX0m4AJE9jIE+/jlatU2bsqn9YBUNyNVzkQRni95dChJEx4gaHMcuOmsJXuJfAvM5Ql9IRw==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "authentication"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/low-order-encapsulated-key/order-8-b",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAQEAAQBfnJW8o1CMJLHQsVWcg+9bBERcxFgcjobYIk7d0J8RV7oYn59BAYcXTBStjLz+Us0ZlJ3Besfq04F8I+/Ws9zvoVZ2FhWDVYKNIh6xB1jSrw==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "authentication"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/low-order-encapsulated-key/p-minus-1",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAQEAAQDs////////////////////////////////////////f+6ghlHGbPL7wQ+Mon2b0l4BNreGOqgwYG8JYtqKEYAXkqODzxhBIp5BO8YF1MbmcA==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "authentication"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/low-order-encapsulated-key/p",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAQEAAQDt////////////////////////////////////////f8NnpyBdCbVHzouGnjBwM41G4aiGxEbZxUxjGeHzj5XUGR2LoX2cg/VBNW8RsJcJSA==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "authentication"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/low-order-encapsulated-key/p-plus-1",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAQEAAQDu////////////////////////////////////////f1gwq821PiXmt95veoJwyJCY9cgIWJJnIkQvFbnQPB9Cc4wD3xvVx5N18dWP5cWVmQ==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "authentication"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/low-order-encapsulated-key/zero-bit-255",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAQEAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgNJkoPrbZwSZ1fa7lqgUpf423S3rtJBte+16jtw5J0CZUS60C68ncbZBK6pDfeJuvQ==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "authentication"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/low-order-encapsulated-key/order-8-a-bit-255",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAQEAAQDg63p8O0G4rhZW4/rxn8Rq2gmN65wysf2GYgUWX0m4gN0kv0eFfPfSepFVvNS+GD5aUmaiHfNih0DUXhQrtbNgja5tp6mOlyawMeoRVnlP8g==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "authentication"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/seal-id-a-uuidv7",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f608",
+        "sealed_b64": "TUwBAQEAAQAHI/kHDXMGApfglPJqt5OyK07zKuGndk/Cy/DDQ5G1RkLkBkjfZkmX+WqG5Ozy08nLEZXj8pEKf0tgbwj23j8eBH6lQtT2qorISkhyOEYMUg==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "binding"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/seal-id-in-upper-case",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "B8CBC8A8-0C90-48AC-9233-FBDACE9D7BF4",
+        "sealed_b64": "TUwBAQEAAQAHI/kHDXMGApfglPJqt5OyK07zKuGndk/Cy/DDQ5G1RkLkBkjfZkmX+WqG5Ozy08nLEZXj8pEKf0tgbwj23j8eBH6lQtT2qorISkhyOEYMUg==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "binding"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/seal-id-the-nil-uuid",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "00000000-0000-0000-0000-000000000000",
+        "sealed_b64": "TUwBAQEAAQAHI/kHDXMGApfglPJqt5OyK07zKuGndk/Cy/DDQ5G1RkLkBkjfZkmX+WqG5Ozy08nLEZXj8pEKf0tgbwj23j8eBH6lQtT2qorISkhyOEYMUg==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "binding"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/challenge-id-a-uuidv7",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f608",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAQEAAQAHI/kHDXMGApfglPJqt5OyK07zKuGndk/Cy/DDQ5G1RkLkBkjfZkmX+WqG5Ozy08nLEZXj8pEKf0tgbwj23j8eBH6lQtT2qorISkhyOEYMUg==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "binding"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/challenge-id-in-upper-case",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7B6005A5-1DF6-48F3-9A64-1845AAB801A2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAQEAAQAHI/kHDXMGApfglPJqt5OyK07zKuGndk/Cy/DDQ5G1RkLkBkjfZkmX+WqG5Ozy08nLEZXj8pEKf0tgbwj23j8eBH6lQtT2qorISkhyOEYMUg==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "binding"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/challenge-id-empty",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAQEAAQAHI/kHDXMGApfglPJqt5OyK07zKuGndk/Cy/DDQ5G1RkLkBkjfZkmX+WqG5Ozy08nLEZXj8pEKf0tgbwj23j8eBH6lQtT2qorISkhyOEYMUg==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "binding"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/sub-in-upper-case",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAQEAAQAHI/kHDXMGApfglPJqt5OyK07zKuGndk/Cy/DDQ5G1RkLkBkjfZkmX+WqG5Ozy08nLEZXj8pEKf0tgbwj23j8eBH6lQtT2qorISkhyOEYMUg==",
+        "sub": "019A8B2C-3D4E-7F60-8A71-B2C3D4E5F607"
+      },
+      "error": "binding"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/sub-without-hyphens",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAQEAAQAHI/kHDXMGApfglPJqt5OyK07zKuGndk/Cy/DDQ5G1RkLkBkjfZkmX+WqG5Ozy08nLEZXj8pEKf0tgbwj23j8eBH6lQtT2qorISkhyOEYMUg==",
+        "sub": "019a8b2c3d4e7f608a71b2c3d4e5f607"
+      },
+      "error": "binding"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/sub-empty",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-92a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAQEAAQAHI/kHDXMGApfglPJqt5OyK07zKuGndk/Cy/DDQ5G1RkLkBkjfZkmX+WqG5Ozy08nLEZXj8pEKf0tgbwj23j8eBH6lQtT2qorISkhyOEYMUg==",
+        "sub": ""
+      },
+      "error": "binding"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/book-id-a-uuidv4",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "a3124c8a-28b4-42ec-b4a0-0ce0d4412fe2",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAQEAAQAHI/kHDXMGApfglPJqt5OyK07zKuGndk/Cy/DDQ5G1RkLkBkjfZkmX+WqG5Ozy08nLEZXj8pEKf0tgbwj23j8eBH6lQtT2qorISkhyOEYMUg==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "binding"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/book-id-in-upper-case",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019B0C3D-4E5F-7061-92A3-B4C5D6E7F801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAQEAAQAHI/kHDXMGApfglPJqt5OyK07zKuGndk/Cy/DDQ5G1RkLkBkjfZkmX+WqG5Ozy08nLEZXj8pEKf0tgbwj23j8eBH6lQtT2qorISkhyOEYMUg==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "binding"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/book-id-of-another-variant",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "019b0c3d-4e5f-7061-c2a3-b4c5d6e7f801",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAQEAAQAHI/kHDXMGApfglPJqt5OyK07zKuGndk/Cy/DDQ5G1RkLkBkjfZkmX+WqG5Ozy08nLEZXj8pEKf0tgbwj23j8eBH6lQtT2qorISkhyOEYMUg==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "binding"
+    },
+    {
+      "id": "mailie/feed-challenge-open/refuses/book-id-empty",
+      "op": "mailie.feed_challenge_open",
+      "in": {
+        "book_id": "",
+        "challenge_id": "7b6005a5-1df6-48f3-9a64-1845aab801a2",
+        "key": "alice",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4",
+        "sealed_b64": "TUwBAQEAAQAHI/kHDXMGApfglPJqt5OyK07zKuGndk/Cy/DDQ5G1RkLkBkjfZkmX+WqG5Ozy08nLEZXj8pEKf0tgbwj23j8eBH6lQtT2qorISkhyOEYMUg==",
+        "sub": "019a8b2c-3d4e-7f60-8a71-b2c3d4e5f607"
+      },
+      "error": "binding"
+    },
+    {
+      "id": "mailie/feed-challenge/the-grant-opens-as-a-grant",
+      "op": "mailie.grant_open",
+      "in": {
+        "epoch": 1,
+        "grant_b64": "TUwBAQEAAQCZzJ4GhvEeq8RpZv6A/LmfHzm0Y+hnix/WQPn/s5VzXBvLRENiHAOdgOvv7riYKgPKv5Yp1P2ZNIdxHacP79Op9tnOQNG562H75ea7fd9h3A==",
+        "key": "alice",
+        "mailbox_public_key_b64": "0emSmNrEk5Jba7KbnfuKTiIwXVSIyoO8muTvNtV7DhY=",
+        "namespace": "9d035f2b-81d0-420e-90e2-bb16e950497b",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4"
+      },
+      "out": {
+        "mailbox_key_b64": "z4u451J+8gurB4xpE/zAr2oLVA0m4LCetPLtkgSTRAQ="
+      }
+    },
+    {
+      "id": "mailie/feed-challenge/refuses/a-challenge-as-a-grant",
+      "op": "mailie.grant_open",
+      "in": {
+        "epoch": 1,
+        "grant_b64": "TUwBAQEAAQAHI/kHDXMGApfglPJqt5OyK07zKuGndk/Cy/DDQ5G1RkLkBkjfZkmX+WqG5Ozy08nLEZXj8pEKf0tgbwj23j8eBH6lQtT2qorISkhyOEYMUg==",
+        "key": "alice",
+        "mailbox_public_key_b64": "0emSmNrEk5Jba7KbnfuKTiIwXVSIyoO8muTvNtV7DhY=",
+        "namespace": "9d035f2b-81d0-420e-90e2-bb16e950497b",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4"
+      },
+      "error": "authentication"
+    },
+    {
+      "id": "mailie/feed-challenge/refuses/a-challenge-at-the-grants-row-as-a-grant",
+      "op": "mailie.grant_open",
+      "in": {
+        "epoch": 1,
+        "grant_b64": "TUwBAQEAAQAQFEmASqgqXspxou7BDur8FFVc0I++ZhL+/ERf+GwgDDkyNlAimpFyH/uwD2YNmrzXc1LBjvcZ5nACAbgv6G2YuRp1bMzveVGbe2XWN3a9fA==",
+        "key": "alice",
+        "mailbox_public_key_b64": "0emSmNrEk5Jba7KbnfuKTiIwXVSIyoO8muTvNtV7DhY=",
+        "namespace": "9d035f2b-81d0-420e-90e2-bb16e950497b",
+        "seal_id": "b8cbc8a8-0c90-48ac-9233-fbdace9d7bf4"
+      },
+      "error": "authentication"
+    },
+    {
+      "id": "mailie/feed-challenge-shape/a-challenge",
+      "op": "mailie.feed_challenge_shape",
+      "in": {
+        "sealed_b64": "TUwBAQEAAQAHI/kHDXMGApfglPJqt5OyK07zKuGndk/Cy/DDQ5G1RkLkBkjfZkmX+WqG5Ozy08nLEZXj8pEKf0tgbwj23j8eBH6lQtT2qorISkhyOEYMUg=="
+      },
+      "out": {
+        "accepted": true
+      }
+    },
+    {
+      "id": "mailie/feed-challenge-shape/a-grant-at-epoch-1-has-it-too",
+      "op": "mailie.feed_challenge_shape",
+      "in": {
+        "sealed_b64": "TUwBAQEAAQCZzJ4GhvEeq8RpZv6A/LmfHzm0Y+hnix/WQPn/s5VzXBvLRENiHAOdgOvv7riYKgPKv5Yp1P2ZNIdxHacP79Op9tnOQNG562H75ea7fd9h3A=="
+      },
+      "out": {
+        "accepted": true
+      }
+    },
+    {
+      "id": "mailie/feed-challenge-shape/a-challenge-has-the-shape-of-a-grant-at-epoch-1",
+      "op": "mailie.grant_shape",
+      "in": {
+        "epoch": 1,
+        "grant_b64": "TUwBAQEAAQAHI/kHDXMGApfglPJqt5OyK07zKuGndk/Cy/DDQ5G1RkLkBkjfZkmX+WqG5Ozy08nLEZXj8pEKf0tgbwj23j8eBH6lQtT2qorISkhyOEYMUg=="
+      },
+      "out": {
+        "accepted": true
+      }
+    },
+    {
+      "id": "mailie/feed-challenge-shape/refuses/a-challenge-as-a-grant-at-epoch-2",
+      "op": "mailie.grant_shape",
+      "in": {
+        "epoch": 2,
+        "grant_b64": "TUwBAQEAAQAHI/kHDXMGApfglPJqt5OyK07zKuGndk/Cy/DDQ5G1RkLkBkjfZkmX+WqG5Ozy08nLEZXj8pEKf0tgbwj23j8eBH6lQtT2qorISkhyOEYMUg=="
+      },
+      "error": "shape"
+    },
+    {
+      "id": "mailie/feed-challenge-shape/refuses/87-bytes",
+      "op": "mailie.feed_challenge_shape",
+      "in": {
+        "sealed_b64": "TUwBAQEAAQAHI/kHDXMGApfglPJqt5OyK07zKuGndk/Cy/DDQ5G1RkLkBkjfZkmX+WqG5Ozy08nLEZXj8pEKf0tgbwj23j8eBH6lQtT2qorISkhyOEYM"
+      },
+      "error": "shape"
+    },
+    {
+      "id": "mailie/feed-challenge-shape/refuses/89-bytes",
+      "op": "mailie.feed_challenge_shape",
+      "in": {
+        "sealed_b64": "TUwBAQEAAQAHI/kHDXMGApfglPJqt5OyK07zKuGndk/Cy/DDQ5G1RkLkBkjfZkmX+WqG5Ozy08nLEZXj8pEKf0tgbwj23j8eBH6lQtT2qorISkhyOEYMUgA="
+      },
+      "error": "shape"
+    },
+    {
+      "id": "mailie/feed-challenge-shape/refuses/empty",
+      "op": "mailie.feed_challenge_shape",
+      "in": {
+        "sealed_b64": ""
+      },
+      "error": "shape"
+    },
+    {
+      "id": "mailie/feed-challenge-shape/refuses/wappies-magic",
+      "op": "mailie.feed_challenge_shape",
+      "in": {
+        "sealed_b64": "V1MBAQEAAQAHI/kHDXMGApfglPJqt5OyK07zKuGndk/Cy/DDQ5G1RkLkBkjfZkmX+WqG5Ozy08nLEZXj8pEKf0tgbwj23j8eBH6lQtT2qorISkhyOEYMUg=="
+      },
+      "error": "shape"
+    },
+    {
+      "id": "mailie/feed-challenge-shape/refuses/version-2",
+      "op": "mailie.feed_challenge_shape",
+      "in": {
+        "sealed_b64": "TUwCAQEAAQAHI/kHDXMGApfglPJqt5OyK07zKuGndk/Cy/DDQ5G1RkLkBkjfZkmX+WqG5Ozy08nLEZXj8pEKf0tgbwj23j8eBH6lQtT2qorISkhyOEYMUg=="
+      },
+      "error": "shape"
+    },
+    {
+      "id": "mailie/feed-challenge-shape/refuses/suite-2",
+      "op": "mailie.feed_challenge_shape",
+      "in": {
+        "sealed_b64": "TUwBAgEAAQAHI/kHDXMGApfglPJqt5OyK07zKuGndk/Cy/DDQ5G1RkLkBkjfZkmX+WqG5Ozy08nLEZXj8pEKf0tgbwj23j8eBH6lQtT2qorISkhyOEYMUg=="
+      },
+      "error": "shape"
+    },
+    {
+      "id": "mailie/feed-challenge-shape/refuses/batch-mode",
+      "op": "mailie.feed_challenge_shape",
+      "in": {
+        "sealed_b64": "TUwBAQIAAQAHI/kHDXMGApfglPJqt5OyK07zKuGndk/Cy/DDQ5G1RkLkBkjfZkmX+WqG5Ozy08nLEZXj8pEKf0tgbwj23j8eBH6lQtT2qorISkhyOEYMUg=="
+      },
+      "error": "shape"
+    },
+    {
+      "id": "mailie/feed-challenge-shape/refuses/epoch-0",
+      "op": "mailie.feed_challenge_shape",
+      "in": {
+        "sealed_b64": "TUwBAQEAAADy3Aty9mk3Segqg880WHmBpR1/uAwQoTL4R9F18WOdShxZVJ00oPGFPrt8tx5uONs7Ms8QFo+u6Z6bmBS6k8I59zCpxgD06hqbACHNo2pqZQ=="
+      },
+      "error": "shape"
+    },
+    {
+      "id": "mailie/feed-challenge-shape/refuses/epoch-2",
+      "op": "mailie.feed_challenge_shape",
+      "in": {
+        "sealed_b64": "TUwBAQEAAgDtBUrC0wJUfvil+wup9QWMBnAFOxyxe+2OcejwRDqiT/aa+aRUUccYzhy+Brs7QYnY0+92M55AmIxHOCYVpH0EfdowM3ZTfzXsOlmFeNdy2g=="
+      },
+      "error": "shape"
+    },
+    {
+      "id": "mailie/feed-challenge-shape/refuses/epoch-256",
+      "op": "mailie.feed_challenge_shape",
+      "in": {
+        "sealed_b64": "TUwBAQEBAAAHI/kHDXMGApfglPJqt5OyK07zKuGndk/Cy/DDQ5G1RkLkBkjfZkmX+WqG5Ozy08nLEZXj8pEKf0tgbwj23j8eBH6lQtT2qorISkhyOEYMUg=="
+      },
+      "error": "shape"
+    },
+    {
+      "id": "mailie/feed-challenge-shape/refuses/reserved-byte-set",
+      "op": "mailie.feed_challenge_shape",
+      "in": {
+        "sealed_b64": "TUwBAQEAAQHwwn5D0/9b9qC6zSj4Y1DW1JFIjdMXEOWpLKDHjI8cBndUEGn/sO7hnMUtdnRFzAZF+AEoRW/eUpL+eMNg6smLN7Hb51bqavtzG8A8wIihsQ=="
+      },
+      "error": "shape"
+    }
+  ]
+}

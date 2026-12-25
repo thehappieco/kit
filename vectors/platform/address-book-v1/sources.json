@@ -1,0 +1,405 @@
+{
+  "format": "thehappie-id/vectors",
+  "version": 1,
+  "kind": "address-book-sources",
+  "cases": [
+    {
+      "name": "a number linked to an address taken from a source",
+      "op": "sources-from",
+      "text": "{\"v\":1,\"app\":\"wappie\",\"kind\":\"same\",\"a\":{\"wa\":\"+12025550123\"},\"b\":{\"mail\":\"ana@example.com\"}}",
+      "source_ids": [
+        "d0e1f2a3-b4c5-4d6e-9f70-8192a3b4c5d6",
+        "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+        "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e"
+      ],
+      "from": [
+        "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f"
+      ],
+      "sources": [
+        "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f"
+      ]
+    },
+    {
+      "name": "a number and an address, each from a source of its own, given sorted",
+      "op": "sources-from",
+      "text": "{\"v\":1,\"app\":\"wappie\",\"kind\":\"same\",\"a\":{\"wa\":\"+12025550123\"},\"b\":{\"mail\":\"ana@example.com\"}}",
+      "source_ids": [
+        "d0e1f2a3-b4c5-4d6e-9f70-8192a3b4c5d6",
+        "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+        "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e"
+      ],
+      "from": [
+        "d0e1f2a3-b4c5-4d6e-9f70-8192a3b4c5d6",
+        "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f"
+      ],
+      "sources": [
+        "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+        "d0e1f2a3-b4c5-4d6e-9f70-8192a3b4c5d6"
+      ]
+    },
+    {
+      "name": "a card in a source, and an address from another",
+      "op": "sources-from",
+      "text": "{\"v\":1,\"app\":\"wappie\",\"kind\":\"same\",\"a\":{\"in\":\"b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e\",\"id\":\"x\"},\"b\":{\"mail\":\"ana@example.com\"}}",
+      "source_ids": [
+        "d0e1f2a3-b4c5-4d6e-9f70-8192a3b4c5d6",
+        "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+        "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e"
+      ],
+      "from": [
+        "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f"
+      ],
+      "sources": [
+        "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+        "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e"
+      ]
+    },
+    {
+      "name": "an address from the source the other card is in",
+      "op": "sources-from",
+      "text": "{\"v\":1,\"app\":\"wappie\",\"kind\":\"different\",\"a\":{\"in\":\"1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f\",\"id\":\"x\"},\"b\":{\"mail\":\"ana@example.com\"}}",
+      "source_ids": [
+        "d0e1f2a3-b4c5-4d6e-9f70-8192a3b4c5d6",
+        "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+        "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e"
+      ],
+      "from": [
+        "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f"
+      ],
+      "sources": [
+        "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f"
+      ]
+    },
+    {
+      "name": "one of the person's own cards, and a number from a source",
+      "op": "sources-from",
+      "text": "{\"v\":1,\"app\":\"wappie\",\"kind\":\"same\",\"a\":{\"in\":\"01a3c0e0-0200-7aaa-8bbb-0c0d0e0f1011\",\"id\":\"x\"},\"b\":{\"wa\":\"+12025550123\"}}",
+      "source_ids": [
+        "d0e1f2a3-b4c5-4d6e-9f70-8192a3b4c5d6",
+        "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+        "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e"
+      ],
+      "from": [
+        "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e"
+      ],
+      "sources": [
+        "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e"
+      ]
+    },
+    {
+      "name": "a correction of an address found in two sources",
+      "op": "sources-from",
+      "text": "{\"v\":1,\"app\":\"mailie\",\"kind\":\"edit\",\"of\":{\"mail\":\"ana@example.com\"},\"name\":\"Ana\",\"company\":\"\"}",
+      "source_ids": [
+        "d0e1f2a3-b4c5-4d6e-9f70-8192a3b4c5d6",
+        "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+        "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e"
+      ],
+      "from": [
+        "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e",
+        "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f"
+      ],
+      "sources": [
+        "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+        "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e"
+      ]
+    },
+    {
+      "name": "a source given twice",
+      "op": "sources-from",
+      "text": "{\"v\":1,\"app\":\"mailie\",\"kind\":\"edit\",\"of\":{\"mail\":\"ana@example.com\"},\"name\":\"Ana\",\"company\":\"\"}",
+      "source_ids": [
+        "d0e1f2a3-b4c5-4d6e-9f70-8192a3b4c5d6",
+        "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+        "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e"
+      ],
+      "from": [
+        "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+        "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f"
+      ],
+      "sources": [
+        "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f"
+      ]
+    },
+    {
+      "name": "a source whose id is a UUIDv7",
+      "op": "sources-from",
+      "text": "{\"v\":1,\"app\":\"mailie\",\"kind\":\"edit\",\"of\":{\"wa\":\"+12025550123\"},\"name\":\"Ana\",\"company\":\"\"}",
+      "source_ids": [
+        "01a3c0e5-0100-7abc-8def-0102030405a6"
+      ],
+      "from": [
+        "01a3c0e5-0100-7abc-8def-0102030405a6"
+      ],
+      "sources": [
+        "01a3c0e5-0100-7abc-8def-0102030405a6"
+      ]
+    },
+    {
+      "name": "16 sources, the most",
+      "op": "sources-from",
+      "text": "{\"v\":1,\"app\":\"mailie\",\"kind\":\"edit\",\"of\":{\"mail\":\"ana@example.com\"},\"name\":\"Ana\",\"company\":\"\"}",
+      "source_ids": [
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c00",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c01",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c02",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c03",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c04",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c05",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c06",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c07",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c08",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c09",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c0a",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c0b",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c0c",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c0d",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c0e",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c0f"
+      ],
+      "from": [
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c00",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c01",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c02",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c03",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c04",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c05",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c06",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c07",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c08",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c09",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c0a",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c0b",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c0c",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c0d",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c0e",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c0f"
+      ],
+      "sources": [
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c00",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c01",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c02",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c03",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c04",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c05",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c06",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c07",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c08",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c09",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c0a",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c0b",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c0c",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c0d",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c0e",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c0f"
+      ]
+    },
+    {
+      "name": "a number and an address the writer had by itself",
+      "op": "sources-from",
+      "text": "{\"v\":1,\"app\":\"wappie\",\"kind\":\"same\",\"a\":{\"wa\":\"+12025550123\"},\"b\":{\"mail\":\"ana@example.com\"}}",
+      "source_ids": [
+        "d0e1f2a3-b4c5-4d6e-9f70-8192a3b4c5d6",
+        "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+        "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e"
+      ]
+    },
+    {
+      "name": "a card in a source, and a number the writer had by itself",
+      "op": "sources-from",
+      "text": "{\"v\":1,\"app\":\"wappie\",\"kind\":\"same\",\"a\":{\"in\":\"1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f\",\"id\":\"x\"},\"b\":{\"wa\":\"+12025550123\"}}",
+      "source_ids": [
+        "d0e1f2a3-b4c5-4d6e-9f70-8192a3b4c5d6",
+        "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+        "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e"
+      ],
+      "sources": [
+        "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f"
+      ]
+    },
+    {
+      "name": "the person's own cards",
+      "op": "sources-from",
+      "text": "{\"v\":1,\"app\":\"mailie\",\"kind\":\"cards\",\"cards\":[{\"id\":\"people/c1002\",\"name\":\"\",\"given\":\"\",\"family\":\"\",\"phones\":[],\"emails\":[],\"company\":\"\"}]}",
+      "source_ids": [
+        "d0e1f2a3-b4c5-4d6e-9f70-8192a3b4c5d6",
+        "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+        "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e"
+      ]
+    },
+    {
+      "name": "an address from a source the book does not hold",
+      "op": "sources-from",
+      "text": "{\"v\":1,\"app\":\"mailie\",\"kind\":\"edit\",\"of\":{\"mail\":\"ana@example.com\"},\"name\":\"Ana\",\"company\":\"\"}",
+      "source_ids": [
+        "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f"
+      ],
+      "from": [
+        "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e"
+      ],
+      "error": "address_book"
+    },
+    {
+      "name": "an address from a source, in a book with none",
+      "op": "sources-from",
+      "text": "{\"v\":1,\"app\":\"mailie\",\"kind\":\"edit\",\"of\":{\"mail\":\"ana@example.com\"},\"name\":\"Ana\",\"company\":\"\"}",
+      "from": [
+        "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f"
+      ],
+      "error": "address_book"
+    },
+    {
+      "name": "an address from one of the person's records",
+      "op": "sources-from",
+      "text": "{\"v\":1,\"app\":\"mailie\",\"kind\":\"edit\",\"of\":{\"mail\":\"ana@example.com\"},\"name\":\"Ana\",\"company\":\"\"}",
+      "source_ids": [
+        "d0e1f2a3-b4c5-4d6e-9f70-8192a3b4c5d6",
+        "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+        "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e"
+      ],
+      "from": [
+        "01a3c0e0-0200-7aaa-8bbb-0c0d0e0f1011"
+      ],
+      "error": "address_book"
+    },
+    {
+      "name": "an address from a source written in upper case",
+      "op": "sources-from",
+      "text": "{\"v\":1,\"app\":\"mailie\",\"kind\":\"edit\",\"of\":{\"mail\":\"ana@example.com\"},\"name\":\"Ana\",\"company\":\"\"}",
+      "source_ids": [
+        "d0e1f2a3-b4c5-4d6e-9f70-8192a3b4c5d6",
+        "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+        "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e"
+      ],
+      "from": [
+        "1C9E4F70-8A2B-4D3C-9E5F-0A1B2C3D4E5F"
+      ],
+      "error": "address_book"
+    },
+    {
+      "name": "an address from an empty id",
+      "op": "sources-from",
+      "text": "{\"v\":1,\"app\":\"mailie\",\"kind\":\"edit\",\"of\":{\"mail\":\"ana@example.com\"},\"name\":\"Ana\",\"company\":\"\"}",
+      "source_ids": [
+        "d0e1f2a3-b4c5-4d6e-9f70-8192a3b4c5d6",
+        "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+        "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e"
+      ],
+      "from": [
+        ""
+      ],
+      "error": "address_book"
+    },
+    {
+      "name": "one source of the book, and one it does not hold",
+      "op": "sources-from",
+      "text": "{\"v\":1,\"app\":\"wappie\",\"kind\":\"same\",\"a\":{\"wa\":\"+12025550123\"},\"b\":{\"mail\":\"ana@example.com\"}}",
+      "source_ids": [
+        "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+        "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e"
+      ],
+      "from": [
+        "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+        "d0e1f2a3-b4c5-4d6e-9f70-8192a3b4c5d6"
+      ],
+      "error": "address_book"
+    },
+    {
+      "name": "a source for a link of two cards",
+      "op": "sources-from",
+      "text": "{\"v\":1,\"app\":\"wappie\",\"kind\":\"same\",\"a\":{\"in\":\"1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f\",\"id\":\"x\"},\"b\":{\"in\":\"b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e\",\"id\":\"x\"}}",
+      "source_ids": [
+        "d0e1f2a3-b4c5-4d6e-9f70-8192a3b4c5d6",
+        "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+        "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e"
+      ],
+      "from": [
+        "d0e1f2a3-b4c5-4d6e-9f70-8192a3b4c5d6"
+      ],
+      "error": "address_book"
+    },
+    {
+      "name": "a source for the person's own cards",
+      "op": "sources-from",
+      "text": "{\"v\":1,\"app\":\"mailie\",\"kind\":\"cards\",\"cards\":[{\"id\":\"people/c1002\",\"name\":\"\",\"given\":\"\",\"family\":\"\",\"phones\":[],\"emails\":[],\"company\":\"\"}]}",
+      "source_ids": [
+        "d0e1f2a3-b4c5-4d6e-9f70-8192a3b4c5d6",
+        "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+        "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e"
+      ],
+      "from": [
+        "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f"
+      ],
+      "error": "address_book"
+    },
+    {
+      "name": "a card in a source the book does not hold, and an address from one it does",
+      "op": "sources-from",
+      "text": "{\"v\":1,\"app\":\"wappie\",\"kind\":\"same\",\"a\":{\"in\":\"b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e\",\"id\":\"x\"},\"b\":{\"mail\":\"ana@example.com\"}}",
+      "source_ids": [
+        "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f"
+      ],
+      "from": [
+        "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f"
+      ],
+      "error": "address_book"
+    },
+    {
+      "name": "a source of the book in upper case",
+      "op": "sources-from",
+      "text": "{\"v\":1,\"app\":\"mailie\",\"kind\":\"edit\",\"of\":{\"mail\":\"ana@example.com\"},\"name\":\"Ana\",\"company\":\"\"}",
+      "source_ids": [
+        "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+        "B7D6E5F4-0C1B-4A29-8F3E-2D1C0B9A8F7E"
+      ],
+      "from": [
+        "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f"
+      ],
+      "error": "address_book"
+    },
+    {
+      "name": "17 sources",
+      "op": "sources-from",
+      "text": "{\"v\":1,\"app\":\"mailie\",\"kind\":\"edit\",\"of\":{\"mail\":\"ana@example.com\"},\"name\":\"Ana\",\"company\":\"\"}",
+      "source_ids": [
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c00",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c01",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c02",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c03",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c04",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c05",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c06",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c07",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c08",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c09",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c0a",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c0b",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c0c",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c0d",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c0e",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c0f",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c10"
+      ],
+      "from": [
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c00",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c01",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c02",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c03",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c04",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c05",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c06",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c07",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c08",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c09",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c0a",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c0b",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c0c",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c0d",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c0e",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c0f",
+        "5b0e7c21-4d3f-4a6b-8c9d-0e1f2a3b4c10"
+      ],
+      "error": "address_book"
+    }
+  ]
+}

@@ -1,0 +1,993 @@
+{
+  "format": "thehappie-contract/vectors",
+  "version": 1,
+  "kind": "wire-v014",
+  "description": "An account document's address_book judged apart (SPEC section 11.22). documents: a document as an app reads it, valid when it takes it, and address_book what the member reads as then: read, absent (missing or null), or malformed, which the app uses as absent and may log. feeds: a page of app's feed, valid when the app takes it, and address_books what each of its documents' members reads as. A malformed member refuses neither its document nor its page, so it holds back nobody's revocation; anything else wrong refuses both, as before. In wire-address-book.json, a document that is not valid for its address_book alone is one no writer may send, and one a reader takes with the member malformed.",
+  "documents": [
+    {
+      "name": "no address_book",
+      "value": {
+        "v": 1,
+        "type": "account",
+        "app": "mailie",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "sub": "0199a0c2-0000-7000-8000-00000000a11c",
+        "version": 7,
+        "status": "active",
+        "disabled_at": null,
+        "sessions_revoked_at": null,
+        "credentials_revoked_at": null,
+        "workspaces": []
+      },
+      "valid": true,
+      "address_book": "absent"
+    },
+    {
+      "name": "address_book null",
+      "value": {
+        "v": 1,
+        "type": "account",
+        "app": "mailie",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "sub": "0199a0c2-0000-7000-8000-00000000a11c",
+        "version": 7,
+        "status": "active",
+        "disabled_at": null,
+        "sessions_revoked_at": null,
+        "credentials_revoked_at": null,
+        "workspaces": [],
+        "address_book": null
+      },
+      "valid": true,
+      "address_book": "absent"
+    },
+    {
+      "name": "allowed",
+      "value": {
+        "v": 1,
+        "type": "account",
+        "app": "mailie",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "sub": "0199a0c2-0000-7000-8000-00000000a11c",
+        "version": 7,
+        "status": "active",
+        "disabled_at": null,
+        "sessions_revoked_at": null,
+        "credentials_revoked_at": null,
+        "workspaces": [],
+        "address_book": {
+          "book_id": "01a3c0de-5a00-7b0c-8a11-5f0e2d9c4b71",
+          "grant_id": "6a1f0d52-3c7e-4b19-9d20-77e1c4a05b83",
+          "state": "allowed"
+        }
+      },
+      "valid": true,
+      "address_book": "read"
+    },
+    {
+      "name": "stopped",
+      "value": {
+        "v": 1,
+        "type": "account",
+        "app": "mailie",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "sub": "0199a0c2-0000-7000-8000-00000000a11c",
+        "version": 7,
+        "status": "active",
+        "disabled_at": null,
+        "sessions_revoked_at": null,
+        "credentials_revoked_at": null,
+        "workspaces": [],
+        "address_book": {
+          "book_id": "01a3c0de-5a00-7b0c-8a11-5f0e2d9c4b71",
+          "grant_id": "6a1f0d52-3c7e-4b19-9d20-77e1c4a05b83",
+          "state": "stopped"
+        }
+      },
+      "valid": true,
+      "address_book": "read"
+    },
+    {
+      "name": "the feeder, with two sources",
+      "value": {
+        "v": 1,
+        "type": "account",
+        "app": "mailie",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "sub": "0199a0c2-0000-7000-8000-00000000a11c",
+        "version": 7,
+        "status": "active",
+        "disabled_at": null,
+        "sessions_revoked_at": null,
+        "credentials_revoked_at": null,
+        "workspaces": [],
+        "address_book": {
+          "book_id": "01a3c0de-5a00-7b0c-8a11-5f0e2d9c4b71",
+          "grant_id": "6a1f0d52-3c7e-4b19-9d20-77e1c4a05b83",
+          "state": "allowed",
+          "sources": [
+            "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "b7d6e5f4-0c1b-4a29-8f3e-2d1c0b9a8f7e"
+          ]
+        }
+      },
+      "valid": true,
+      "address_book": "read"
+    },
+    {
+      "name": "a member the app does not know, ignored",
+      "value": {
+        "v": 1,
+        "type": "account",
+        "app": "mailie",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "sub": "0199a0c2-0000-7000-8000-00000000a11c",
+        "version": 7,
+        "status": "active",
+        "disabled_at": null,
+        "sessions_revoked_at": null,
+        "credentials_revoked_at": null,
+        "workspaces": [],
+        "address_book": {
+          "book_id": "01a3c0de-5a00-7b0c-8a11-5f0e2d9c4b71",
+          "grant_id": "6a1f0d52-3c7e-4b19-9d20-77e1c4a05b83",
+          "state": "allowed",
+          "since": "2026-12-24"
+        }
+      },
+      "valid": true,
+      "address_book": "read"
+    },
+    {
+      "name": "a string",
+      "value": {
+        "v": 1,
+        "type": "account",
+        "app": "mailie",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "sub": "0199a0c2-0000-7000-8000-00000000a11c",
+        "version": 7,
+        "status": "active",
+        "disabled_at": null,
+        "sessions_revoked_at": null,
+        "credentials_revoked_at": null,
+        "workspaces": [],
+        "address_book": "allowed"
+      },
+      "valid": true,
+      "address_book": "malformed"
+    },
+    {
+      "name": "a number",
+      "value": {
+        "v": 1,
+        "type": "account",
+        "app": "mailie",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "sub": "0199a0c2-0000-7000-8000-00000000a11c",
+        "version": 7,
+        "status": "active",
+        "disabled_at": null,
+        "sessions_revoked_at": null,
+        "credentials_revoked_at": null,
+        "workspaces": [],
+        "address_book": 1
+      },
+      "valid": true,
+      "address_book": "malformed"
+    },
+    {
+      "name": "true",
+      "value": {
+        "v": 1,
+        "type": "account",
+        "app": "mailie",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "sub": "0199a0c2-0000-7000-8000-00000000a11c",
+        "version": 7,
+        "status": "active",
+        "disabled_at": null,
+        "sessions_revoked_at": null,
+        "credentials_revoked_at": null,
+        "workspaces": [],
+        "address_book": true
+      },
+      "valid": true,
+      "address_book": "malformed"
+    },
+    {
+      "name": "a list",
+      "value": {
+        "v": 1,
+        "type": "account",
+        "app": "mailie",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "sub": "0199a0c2-0000-7000-8000-00000000a11c",
+        "version": 7,
+        "status": "active",
+        "disabled_at": null,
+        "sessions_revoked_at": null,
+        "credentials_revoked_at": null,
+        "workspaces": [],
+        "address_book": [
+          {
+            "book_id": "01a3c0de-5a00-7b0c-8a11-5f0e2d9c4b71",
+            "grant_id": "6a1f0d52-3c7e-4b19-9d20-77e1c4a05b83",
+            "state": "allowed"
+          }
+        ]
+      },
+      "valid": true,
+      "address_book": "malformed"
+    },
+    {
+      "name": "an empty object",
+      "value": {
+        "v": 1,
+        "type": "account",
+        "app": "mailie",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "sub": "0199a0c2-0000-7000-8000-00000000a11c",
+        "version": 7,
+        "status": "active",
+        "disabled_at": null,
+        "sessions_revoked_at": null,
+        "credentials_revoked_at": null,
+        "workspaces": [],
+        "address_book": {}
+      },
+      "valid": true,
+      "address_book": "malformed"
+    },
+    {
+      "name": "a state the app does not know",
+      "value": {
+        "v": 1,
+        "type": "account",
+        "app": "mailie",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "sub": "0199a0c2-0000-7000-8000-00000000a11c",
+        "version": 7,
+        "status": "active",
+        "disabled_at": null,
+        "sessions_revoked_at": null,
+        "credentials_revoked_at": null,
+        "workspaces": [],
+        "address_book": {
+          "book_id": "01a3c0de-5a00-7b0c-8a11-5f0e2d9c4b71",
+          "grant_id": "6a1f0d52-3c7e-4b19-9d20-77e1c4a05b83",
+          "state": "paused"
+        }
+      },
+      "valid": true,
+      "address_book": "malformed"
+    },
+    {
+      "name": "state a number",
+      "value": {
+        "v": 1,
+        "type": "account",
+        "app": "mailie",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "sub": "0199a0c2-0000-7000-8000-00000000a11c",
+        "version": 7,
+        "status": "active",
+        "disabled_at": null,
+        "sessions_revoked_at": null,
+        "credentials_revoked_at": null,
+        "workspaces": [],
+        "address_book": {
+          "book_id": "01a3c0de-5a00-7b0c-8a11-5f0e2d9c4b71",
+          "grant_id": "6a1f0d52-3c7e-4b19-9d20-77e1c4a05b83",
+          "state": 1
+        }
+      },
+      "valid": true,
+      "address_book": "malformed"
+    },
+    {
+      "name": "state null",
+      "value": {
+        "v": 1,
+        "type": "account",
+        "app": "mailie",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "sub": "0199a0c2-0000-7000-8000-00000000a11c",
+        "version": 7,
+        "status": "active",
+        "disabled_at": null,
+        "sessions_revoked_at": null,
+        "credentials_revoked_at": null,
+        "workspaces": [],
+        "address_book": {
+          "book_id": "01a3c0de-5a00-7b0c-8a11-5f0e2d9c4b71",
+          "grant_id": "6a1f0d52-3c7e-4b19-9d20-77e1c4a05b83",
+          "state": null
+        }
+      },
+      "valid": true,
+      "address_book": "malformed"
+    },
+    {
+      "name": "state written State",
+      "value": {
+        "v": 1,
+        "type": "account",
+        "app": "mailie",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "sub": "0199a0c2-0000-7000-8000-00000000a11c",
+        "version": 7,
+        "status": "active",
+        "disabled_at": null,
+        "sessions_revoked_at": null,
+        "credentials_revoked_at": null,
+        "workspaces": [],
+        "address_book": {
+          "book_id": "01a3c0de-5a00-7b0c-8a11-5f0e2d9c4b71",
+          "grant_id": "6a1f0d52-3c7e-4b19-9d20-77e1c4a05b83",
+          "State": "allowed"
+        }
+      },
+      "valid": true,
+      "address_book": "malformed"
+    },
+    {
+      "name": "state twice",
+      "value": {
+        "v": 1,
+        "type": "account",
+        "app": "mailie",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "sub": "0199a0c2-0000-7000-8000-00000000a11c",
+        "version": 7,
+        "status": "active",
+        "disabled_at": null,
+        "sessions_revoked_at": null,
+        "credentials_revoked_at": null,
+        "workspaces": [],
+        "address_book": {
+          "book_id": "01a3c0de-5a00-7b0c-8a11-5f0e2d9c4b71",
+          "grant_id": "6a1f0d52-3c7e-4b19-9d20-77e1c4a05b83",
+          "state": "allowed",
+          "state": "stopped"
+        }
+      },
+      "valid": true,
+      "address_book": "malformed"
+    },
+    {
+      "name": "no book_id",
+      "value": {
+        "v": 1,
+        "type": "account",
+        "app": "mailie",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "sub": "0199a0c2-0000-7000-8000-00000000a11c",
+        "version": 7,
+        "status": "active",
+        "disabled_at": null,
+        "sessions_revoked_at": null,
+        "credentials_revoked_at": null,
+        "workspaces": [],
+        "address_book": {
+          "grant_id": "6a1f0d52-3c7e-4b19-9d20-77e1c4a05b83",
+          "state": "allowed"
+        }
+      },
+      "valid": true,
+      "address_book": "malformed"
+    },
+    {
+      "name": "a book_id that is a UUIDv4",
+      "value": {
+        "v": 1,
+        "type": "account",
+        "app": "mailie",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "sub": "0199a0c2-0000-7000-8000-00000000a11c",
+        "version": 7,
+        "status": "active",
+        "disabled_at": null,
+        "sessions_revoked_at": null,
+        "credentials_revoked_at": null,
+        "workspaces": [],
+        "address_book": {
+          "book_id": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+          "grant_id": "6a1f0d52-3c7e-4b19-9d20-77e1c4a05b83",
+          "state": "allowed"
+        }
+      },
+      "valid": true,
+      "address_book": "malformed"
+    },
+    {
+      "name": "no grant_id",
+      "value": {
+        "v": 1,
+        "type": "account",
+        "app": "mailie",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "sub": "0199a0c2-0000-7000-8000-00000000a11c",
+        "version": 7,
+        "status": "active",
+        "disabled_at": null,
+        "sessions_revoked_at": null,
+        "credentials_revoked_at": null,
+        "workspaces": [],
+        "address_book": {
+          "book_id": "01a3c0de-5a00-7b0c-8a11-5f0e2d9c4b71",
+          "state": "allowed"
+        }
+      },
+      "valid": true,
+      "address_book": "malformed"
+    },
+    {
+      "name": "a grant_id in upper case",
+      "value": {
+        "v": 1,
+        "type": "account",
+        "app": "mailie",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "sub": "0199a0c2-0000-7000-8000-00000000a11c",
+        "version": 7,
+        "status": "active",
+        "disabled_at": null,
+        "sessions_revoked_at": null,
+        "credentials_revoked_at": null,
+        "workspaces": [],
+        "address_book": {
+          "book_id": "01a3c0de-5a00-7b0c-8a11-5f0e2d9c4b71",
+          "grant_id": "6A1F0D52-3C7E-4B19-9D20-77E1C4A05B83",
+          "state": "allowed"
+        }
+      },
+      "valid": true,
+      "address_book": "malformed"
+    },
+    {
+      "name": "sources null",
+      "value": {
+        "v": 1,
+        "type": "account",
+        "app": "mailie",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "sub": "0199a0c2-0000-7000-8000-00000000a11c",
+        "version": 7,
+        "status": "active",
+        "disabled_at": null,
+        "sessions_revoked_at": null,
+        "credentials_revoked_at": null,
+        "workspaces": [],
+        "address_book": {
+          "book_id": "01a3c0de-5a00-7b0c-8a11-5f0e2d9c4b71",
+          "grant_id": "6a1f0d52-3c7e-4b19-9d20-77e1c4a05b83",
+          "state": "allowed",
+          "sources": null
+        }
+      },
+      "valid": true,
+      "address_book": "malformed"
+    },
+    {
+      "name": "sources a string",
+      "value": {
+        "v": 1,
+        "type": "account",
+        "app": "mailie",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "sub": "0199a0c2-0000-7000-8000-00000000a11c",
+        "version": 7,
+        "status": "active",
+        "disabled_at": null,
+        "sessions_revoked_at": null,
+        "credentials_revoked_at": null,
+        "workspaces": [],
+        "address_book": {
+          "book_id": "01a3c0de-5a00-7b0c-8a11-5f0e2d9c4b71",
+          "grant_id": "6a1f0d52-3c7e-4b19-9d20-77e1c4a05b83",
+          "state": "allowed",
+          "sources": "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f"
+        }
+      },
+      "valid": true,
+      "address_book": "malformed"
+    },
+    {
+      "name": "a source that is no UUID",
+      "value": {
+        "v": 1,
+        "type": "account",
+        "app": "mailie",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "sub": "0199a0c2-0000-7000-8000-00000000a11c",
+        "version": 7,
+        "status": "active",
+        "disabled_at": null,
+        "sessions_revoked_at": null,
+        "credentials_revoked_at": null,
+        "workspaces": [],
+        "address_book": {
+          "book_id": "01a3c0de-5a00-7b0c-8a11-5f0e2d9c4b71",
+          "grant_id": "6a1f0d52-3c7e-4b19-9d20-77e1c4a05b83",
+          "state": "allowed",
+          "sources": [
+            "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "x"
+          ]
+        }
+      },
+      "valid": true,
+      "address_book": "malformed"
+    },
+    {
+      "name": "a source twice",
+      "value": {
+        "v": 1,
+        "type": "account",
+        "app": "mailie",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "sub": "0199a0c2-0000-7000-8000-00000000a11c",
+        "version": 7,
+        "status": "active",
+        "disabled_at": null,
+        "sessions_revoked_at": null,
+        "credentials_revoked_at": null,
+        "workspaces": [],
+        "address_book": {
+          "book_id": "01a3c0de-5a00-7b0c-8a11-5f0e2d9c4b71",
+          "grant_id": "6a1f0d52-3c7e-4b19-9d20-77e1c4a05b83",
+          "state": "allowed",
+          "sources": [
+            "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f",
+            "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e5f"
+          ]
+        }
+      },
+      "valid": true,
+      "address_book": "malformed"
+    },
+    {
+      "name": "21 sources",
+      "value": {
+        "v": 1,
+        "type": "account",
+        "app": "mailie",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "sub": "0199a0c2-0000-7000-8000-00000000a11c",
+        "version": 7,
+        "status": "active",
+        "disabled_at": null,
+        "sessions_revoked_at": null,
+        "credentials_revoked_at": null,
+        "workspaces": [],
+        "address_book": {
+          "book_id": "01a3c0de-5a00-7b0c-8a11-5f0e2d9c4b71",
+          "grant_id": "6a1f0d52-3c7e-4b19-9d20-77e1c4a05b83",
+          "state": "allowed",
+          "sources": [
+            "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e00",
+            "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e01",
+            "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e02",
+            "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e03",
+            "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e04",
+            "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e05",
+            "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e06",
+            "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e07",
+            "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e08",
+            "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e09",
+            "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e0a",
+            "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e0b",
+            "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e0c",
+            "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e0d",
+            "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e0e",
+            "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e0f",
+            "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e10",
+            "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e11",
+            "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e12",
+            "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e13",
+            "1c9e4f70-8a2b-4d3c-9e5f-0a1b2c3d4e14"
+          ]
+        }
+      },
+      "valid": true,
+      "address_book": "malformed"
+    },
+    {
+      "name": "stopped, with a grant_id that is no UUID",
+      "value": {
+        "v": 1,
+        "type": "account",
+        "app": "mailie",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "sub": "0199a0c2-0000-7000-8000-00000000a11c",
+        "version": 7,
+        "status": "active",
+        "disabled_at": null,
+        "sessions_revoked_at": null,
+        "credentials_revoked_at": null,
+        "workspaces": [],
+        "address_book": {
+          "book_id": "01a3c0de-5a00-7b0c-8a11-5f0e2d9c4b71",
+          "grant_id": "x",
+          "state": "stopped"
+        }
+      },
+      "valid": true,
+      "address_book": "malformed"
+    },
+    {
+      "name": "malformed, beside a team and a revocation",
+      "value": {
+        "v": 1,
+        "type": "account",
+        "app": "mailie",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "sub": "0199a0c2-0000-7000-8000-00000000a11c",
+        "version": 7,
+        "status": "active",
+        "disabled_at": null,
+        "sessions_revoked_at": "2026-10-13T11:00:00Z",
+        "credentials_revoked_at": "2026-10-13T11:00:00Z",
+        "workspaces": [
+          {
+            "id": "0199c000-0000-7000-8000-00000000cafe",
+            "kind": "team",
+            "name": "Loja",
+            "role": "admin",
+            "status": "open",
+            "wversion": 3,
+            "owners": 1
+          }
+        ],
+        "address_book": {
+          "book_id": "01a3c0de-5a00-7b0c-8a11-5f0e2d9c4b71",
+          "grant_id": "6a1f0d52-3c7e-4b19-9d20-77e1c4a05b83",
+          "state": "paused"
+        }
+      },
+      "valid": true,
+      "address_book": "malformed"
+    },
+    {
+      "name": "allowed, with a status the app does not know",
+      "value": {
+        "v": 1,
+        "type": "account",
+        "app": "mailie",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "sub": "0199a0c2-0000-7000-8000-00000000a11c",
+        "version": 7,
+        "status": "paused",
+        "disabled_at": null,
+        "sessions_revoked_at": null,
+        "credentials_revoked_at": null,
+        "workspaces": [],
+        "address_book": {
+          "book_id": "01a3c0de-5a00-7b0c-8a11-5f0e2d9c4b71",
+          "grant_id": "6a1f0d52-3c7e-4b19-9d20-77e1c4a05b83",
+          "state": "allowed"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "malformed, with a status the app does not know",
+      "value": {
+        "v": 1,
+        "type": "account",
+        "app": "mailie",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "sub": "0199a0c2-0000-7000-8000-00000000a11c",
+        "version": 7,
+        "status": "paused",
+        "disabled_at": null,
+        "sessions_revoked_at": null,
+        "credentials_revoked_at": null,
+        "workspaces": [],
+        "address_book": 1
+      },
+      "valid": false
+    },
+    {
+      "name": "malformed, with a version that is a string",
+      "value": {
+        "v": 1,
+        "type": "account",
+        "app": "mailie",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "sub": "0199a0c2-0000-7000-8000-00000000a11c",
+        "version": "7",
+        "status": "active",
+        "disabled_at": null,
+        "sessions_revoked_at": null,
+        "credentials_revoked_at": null,
+        "workspaces": [],
+        "address_book": 1
+      },
+      "valid": false
+    },
+    {
+      "name": "malformed, with a sub that is no UUID",
+      "value": {
+        "v": 1,
+        "type": "account",
+        "app": "mailie",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "sub": "x",
+        "version": 7,
+        "status": "active",
+        "disabled_at": null,
+        "sessions_revoked_at": null,
+        "credentials_revoked_at": null,
+        "workspaces": [],
+        "address_book": 1
+      },
+      "valid": false
+    }
+  ],
+  "feeds": [
+    {
+      "name": "an address_book beside another person's recovery",
+      "app": "mailie",
+      "value": {
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "generation_confirmed": true,
+        "head": 8,
+        "published_through": "2026-10-13T12:00:00Z",
+        "items": [
+          {
+            "seq": 7,
+            "doc": {
+              "v": 1,
+              "type": "account",
+              "app": "mailie",
+              "generation": "0199b1e0-0000-7000-8000-000000000001",
+              "sub": "0199a0c2-0000-7000-8000-00000000a11c",
+              "version": 7,
+              "status": "active",
+              "disabled_at": null,
+              "sessions_revoked_at": null,
+              "credentials_revoked_at": null,
+              "workspaces": [],
+              "address_book": {
+                "book_id": "01a3c0de-5a00-7b0c-8a11-5f0e2d9c4b71",
+                "grant_id": "6a1f0d52-3c7e-4b19-9d20-77e1c4a05b83",
+                "state": "allowed"
+              }
+            }
+          },
+          {
+            "seq": 8,
+            "doc": {
+              "v": 1,
+              "type": "account",
+              "app": "mailie",
+              "generation": "0199b1e0-0000-7000-8000-000000000001",
+              "sub": "0199a0c2-0000-7000-8000-00000000b0b0",
+              "version": 8,
+              "status": "active",
+              "disabled_at": null,
+              "sessions_revoked_at": "2026-10-13T11:59:00Z",
+              "credentials_revoked_at": "2026-10-13T11:59:00Z",
+              "workspaces": []
+            }
+          }
+        ],
+        "next_after": 8,
+        "more": false
+      },
+      "valid": true,
+      "address_books": [
+        "read",
+        "absent"
+      ]
+    },
+    {
+      "name": "a malformed address_book beside another person's recovery",
+      "app": "mailie",
+      "value": {
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "generation_confirmed": true,
+        "head": 8,
+        "published_through": "2026-10-13T12:00:00Z",
+        "items": [
+          {
+            "seq": 7,
+            "doc": {
+              "v": 1,
+              "type": "account",
+              "app": "mailie",
+              "generation": "0199b1e0-0000-7000-8000-000000000001",
+              "sub": "0199a0c2-0000-7000-8000-00000000a11c",
+              "version": 7,
+              "status": "active",
+              "disabled_at": null,
+              "sessions_revoked_at": null,
+              "credentials_revoked_at": null,
+              "workspaces": [],
+              "address_book": {
+                "book_id": "01a3c0de-5a00-7b0c-8a11-5f0e2d9c4b71",
+                "grant_id": "6a1f0d52-3c7e-4b19-9d20-77e1c4a05b83",
+                "state": "paused"
+              }
+            }
+          },
+          {
+            "seq": 8,
+            "doc": {
+              "v": 1,
+              "type": "account",
+              "app": "mailie",
+              "generation": "0199b1e0-0000-7000-8000-000000000001",
+              "sub": "0199a0c2-0000-7000-8000-00000000b0b0",
+              "version": 8,
+              "status": "active",
+              "disabled_at": null,
+              "sessions_revoked_at": "2026-10-13T11:59:00Z",
+              "credentials_revoked_at": "2026-10-13T11:59:00Z",
+              "workspaces": []
+            }
+          }
+        ],
+        "next_after": 8,
+        "more": false
+      },
+      "valid": true,
+      "address_books": [
+        "malformed",
+        "absent"
+      ]
+    },
+    {
+      "name": "an address_book of the wrong type beside another person's recovery",
+      "app": "mailie",
+      "value": {
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "generation_confirmed": true,
+        "head": 8,
+        "published_through": "2026-10-13T12:00:00Z",
+        "items": [
+          {
+            "seq": 7,
+            "doc": {
+              "v": 1,
+              "type": "account",
+              "app": "mailie",
+              "generation": "0199b1e0-0000-7000-8000-000000000001",
+              "sub": "0199a0c2-0000-7000-8000-00000000a11c",
+              "version": 7,
+              "status": "active",
+              "disabled_at": null,
+              "sessions_revoked_at": null,
+              "credentials_revoked_at": null,
+              "workspaces": [],
+              "address_book": [
+                "x"
+              ]
+            }
+          },
+          {
+            "seq": 8,
+            "doc": {
+              "v": 1,
+              "type": "account",
+              "app": "mailie",
+              "generation": "0199b1e0-0000-7000-8000-000000000001",
+              "sub": "0199a0c2-0000-7000-8000-00000000b0b0",
+              "version": 8,
+              "status": "active",
+              "disabled_at": null,
+              "sessions_revoked_at": "2026-10-13T11:59:00Z",
+              "credentials_revoked_at": "2026-10-13T11:59:00Z",
+              "workspaces": []
+            }
+          }
+        ],
+        "next_after": 8,
+        "more": false
+      },
+      "valid": true,
+      "address_books": [
+        "malformed",
+        "absent"
+      ]
+    },
+    {
+      "name": "a malformed address_book in a document with another fault",
+      "app": "mailie",
+      "value": {
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "generation_confirmed": true,
+        "head": 8,
+        "published_through": "2026-10-13T12:00:00Z",
+        "items": [
+          {
+            "seq": 7,
+            "doc": {
+              "v": 1,
+              "type": "account",
+              "app": "mailie",
+              "generation": "0199b1e0-0000-7000-8000-000000000001",
+              "sub": "0199a0c2-0000-7000-8000-00000000a11c",
+              "version": 7,
+              "status": "paused",
+              "disabled_at": null,
+              "sessions_revoked_at": null,
+              "credentials_revoked_at": null,
+              "workspaces": [],
+              "address_book": 1
+            }
+          },
+          {
+            "seq": 8,
+            "doc": {
+              "v": 1,
+              "type": "account",
+              "app": "mailie",
+              "generation": "0199b1e0-0000-7000-8000-000000000001",
+              "sub": "0199a0c2-0000-7000-8000-00000000b0b0",
+              "version": 8,
+              "status": "active",
+              "disabled_at": null,
+              "sessions_revoked_at": "2026-10-13T11:59:00Z",
+              "credentials_revoked_at": "2026-10-13T11:59:00Z",
+              "workspaces": []
+            }
+          }
+        ],
+        "next_after": 8,
+        "more": false
+      },
+      "valid": false
+    },
+    {
+      "name": "a malformed address_book in another app's page",
+      "app": "wappie",
+      "value": {
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "generation_confirmed": true,
+        "head": 8,
+        "published_through": "2026-10-13T12:00:00Z",
+        "items": [
+          {
+            "seq": 7,
+            "doc": {
+              "v": 1,
+              "type": "account",
+              "app": "mailie",
+              "generation": "0199b1e0-0000-7000-8000-000000000001",
+              "sub": "0199a0c2-0000-7000-8000-00000000a11c",
+              "version": 7,
+              "status": "active",
+              "disabled_at": null,
+              "sessions_revoked_at": null,
+              "credentials_revoked_at": null,
+              "workspaces": [],
+              "address_book": 1
+            }
+          },
+          {
+            "seq": 8,
+            "doc": {
+              "v": 1,
+              "type": "account",
+              "app": "mailie",
+              "generation": "0199b1e0-0000-7000-8000-000000000001",
+              "sub": "0199a0c2-0000-7000-8000-00000000b0b0",
+              "version": 8,
+              "status": "active",
+              "disabled_at": null,
+              "sessions_revoked_at": "2026-10-13T11:59:00Z",
+              "credentials_revoked_at": "2026-10-13T11:59:00Z",
+              "workspaces": []
+            }
+          }
+        ],
+        "next_after": 8,
+        "more": false
+      },
+      "valid": false
+    }
+  ]
+}

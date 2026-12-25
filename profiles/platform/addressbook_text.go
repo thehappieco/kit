@@ -77,8 +77,10 @@ const (
 
 // BookCard is one contact as its source gives it.
 type BookCard struct {
-	// ID is stable in its source: Google's resourceName, Microsoft's contact
-	// id, CardDAV's UID, a random UUID for an own or imported card.
+	// ID is its source's own: Google's resourceName, Microsoft's contact id,
+	// CardDAV's UID, a random UUID for an own or imported card. It may change,
+	// so a record names a card by it only when the card has no address or
+	// number that no other card of the book has (SPEC section 11.21).
 	ID      string
 	Name    string
 	Given   string

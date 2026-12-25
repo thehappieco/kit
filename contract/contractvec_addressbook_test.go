@@ -52,10 +52,14 @@ func fillBytes(n int, b byte) contract.Base64URL { return bytes.Repeat([]byte{b}
 // vecGrantBytes is a made-up grant: its first byte 1, as every grant's.
 func vecGrantBytes() contract.Base64URL { return append(contract.Base64URL{1}, fillBytes(60, 7)...) }
 
-// docValid is what a client makes of an account document.
+// docValid says whether a document is one the platform may send: a client
+// reads it whole, its address_book included. Since kit v0.14.0 a client takes
+// a document whose address_book is malformed, without the member
+// (wire-v014.json); a writer never sends one, which is what valid says of the
+// documents of this frozen file.
 func docValid(raw []byte) bool {
 	var d contract.AccountDoc
-	return json.Unmarshal(raw, &d) == nil && d.Validate() == nil
+	return json.Unmarshal(raw, &d) == nil && d.Validate() == nil && !d.AddressBookMalformed
 }
 
 // bookBodyValid is what the platform makes of a body: decoded strictly, then

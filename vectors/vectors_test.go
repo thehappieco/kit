@@ -392,7 +392,7 @@ func TestPlatformVectorFiles(t *testing.T) {
 	}
 }
 
-// The address book's two files (SPEC section 11.21), which the kit writes:
+// The address book's files (SPEC sections 11.21 and 11.23), which the kit writes:
 // each has the sha256 PROVENANCE.md records, so an edit fails here even after
 // `make manifest` has recorded it, and is ASCII with one final newline; then
 // their header, unique case ids (op and name), and their counts.
@@ -406,6 +406,7 @@ func TestAddressBookVectorFiles(t *testing.T) {
 		{"contents.json", "address-book-contents", 161, 135, "f4c97f2cf7cf60a4b362c06d176349afd83066598215bb7f7e13646a9e59143c"},
 		{"reading.json", "address-book-reading", 85, 11, "a5ed958c1da9f396f5c183878be556764721cd634602c8e19ee0a60d835ec068"},
 		{"matching.json", "address-book-matching", 130, 0, "20d36f24870dcc40483ae7e3067dbf7a8f86aabec297ae27b565ed215122f806"},
+		{"sources.json", "address-book-sources", 23, 11, "bbd3c5ecedf57d3489434cb8154da06725bf9be367f4c4c985398b5ec2716e42"},
 	}
 	entries, err := fs.ReadDir(vectors.FS, "platform/address-book-v1")
 	if err != nil {
@@ -597,9 +598,9 @@ func TestTHCSEALVectorFile(t *testing.T) {
 // sha256 recorded there, so an edit or a file from a changed generator
 // fails here even after `make manifest` has recorded it; make
 // vectors-mailie-regen writes it again byte for byte. Its directory holds
-// only it; it is ASCII with exactly one final newline; and it has 60 cases,
-// 36 of them must fail, 7 of those across the two products, under unique
-// ids.
+// it and the feed challenge's (below); it is ASCII with exactly one final
+// newline; and it has 60 cases, 36 of them must fail, 7 of those across the
+// two products, under unique ids.
 func TestMailiePlatformWrapFile(t *testing.T) {
 	const path = "mailie/golden/platform-wrap-go.json"
 	raw, err := fs.ReadFile(vectors.FS, path)
@@ -613,8 +614,8 @@ func TestMailiePlatformWrapFile(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(entries) != 1 {
-		t.Errorf("mailie/golden holds %d files, want 1", len(entries))
+	if len(entries) != 2 {
+		t.Errorf("mailie/golden holds %d files, want 2", len(entries))
 	}
 	for i, c := range raw {
 		if c >= 0x80 {
@@ -651,6 +652,57 @@ func TestMailiePlatformWrapFile(t *testing.T) {
 	}
 	if f.Format != "thehappieco-kit-vectors/1" || f.Module != "mailie.platform_wrap" || f.Profile != "mailie" || len(f.Cases) != 60 || bad != 36 || cross != 7 {
 		t.Errorf("%s: %q %q %q, %d cases, %d must fail, %d across products; want 60, 36 and 7", path, f.Format, f.Module, f.Profile, len(f.Cases), bad, cross)
+	}
+}
+
+// The feed challenge's file (SPEC Appendix D) is the kit's own, written by
+// profiles/mailie's tests, which write it again byte for byte and run every
+// case: it has the sha256 PROVENANCE.md records, is ASCII with exactly one
+// final newline, and has its counts of cases and of must-fail cases under
+// unique ids.
+func TestMailieFeedChallengeFile(t *testing.T) {
+	const (
+		path            = "mailie/golden/feed-challenge-go.json"
+		sum             = "2bd49de338dbeacc6405d5eb98bd2aaff3d843141ccb8d138cb9361eadcf3132"
+		cases, mustFail = 130, 107
+	)
+	raw, err := fs.ReadFile(vectors.FS, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := sha256.Sum256(raw); hex.EncodeToString(got[:]) != sum {
+		t.Errorf("%s is not the file PROVENANCE.md records", path)
+	}
+	if bytes.ContainsFunc(raw, func(r rune) bool { return r >= 0x80 }) {
+		t.Errorf("%s holds a byte outside ASCII", path)
+	}
+	if !bytes.HasSuffix(raw, []byte("}\n")) || bytes.HasSuffix(raw, []byte("\n\n")) {
+		t.Errorf("%s does not end with exactly one newline", path)
+	}
+	var f struct {
+		Format  string `json:"format"`
+		Module  string `json:"module"`
+		Profile string `json:"profile"`
+		Cases   []struct {
+			ID    string `json:"id"`
+			Error string `json:"error"`
+		} `json:"cases"`
+	}
+	if err := json.Unmarshal(raw, &f); err != nil {
+		t.Fatal(err)
+	}
+	ids, bad := map[string]bool{}, 0
+	for _, c := range f.Cases {
+		if c.ID == "" || ids[c.ID] {
+			t.Errorf("%s: an empty or repeated id %q", path, c.ID)
+		}
+		ids[c.ID] = true
+		if c.Error != "" {
+			bad++
+		}
+	}
+	if f.Format != "thehappieco-kit-vectors/1" || f.Module != "mailie.feed_challenge" || f.Profile != "mailie" || len(f.Cases) != cases || bad != mustFail {
+		t.Errorf("%s: %q %q %q, %d cases, %d must fail; want %d and %d", path, f.Format, f.Module, f.Profile, len(f.Cases), bad, cases, mustFail)
 	}
 }
 
@@ -740,20 +792,21 @@ func TestMailieKeySchemeFiles(t *testing.T) {
 	}
 }
 
-// The contract's files (SPEC sections 11.17 to 11.20): the first four are
+// The contract's files (SPEC sections 11.17 to 11.22): the first four are
 // the platform's, captured at the commits PROVENANCE.md records, and the
 // five of kit v0.9.0 and the three of kit v0.10.0 the kit's own, written
 // from the platform's design at 509cc65, the two of kit v0.11.0 the kit's
 // own too, written from the platform's spec of the relink (14.13) at
-// 958c3b4 and its logs, and the nine of kit v0.12.0 the kit's own, written
-// from the platform's spec section 15 at cfbd3eb. Each has the sha256
-// recorded there, so a copy from another commit or an edit fails here even
-// after `make manifest` has recorded it. Their directory holds exactly
-// these twenty-three; each is valid UTF-8 ending with exactly one newline,
-// ASCII only where it says so, in the platform's contract format with its
-// kind, and with its counts of cases, of each check's result and of the
-// cases that must be refused, under unique names. contract's own tests run
-// every case and write the twenty-three files again byte for byte.
+// 958c3b4 and its logs, the nine of kit v0.12.0 the kit's own, written from
+// the platform's spec section 15 at cfbd3eb, and so are the two of kit
+// v0.13.0 and the one of kit v0.14.0. Each has the sha256 recorded there, so
+// a copy from another commit or an edit fails here even after `make manifest`
+// has recorded it. Their directory holds exactly these; each is valid UTF-8
+// ending with exactly one newline, ASCII only where it says so, in the
+// platform's contract format with its kind, and with its counts of cases, of
+// each check's result and of the cases that must be refused, under unique
+// names. contract's own tests run every case and write every file again byte
+// for byte.
 func TestPlatformContractVectorFiles(t *testing.T) {
 	type named struct {
 		Name   string `json:"name"`
@@ -901,6 +954,11 @@ func TestPlatformContractVectorFiles(t *testing.T) {
 		// and Wappie's notice that rides its release.
 		{"wire-v013.json", "wire-v013", "kit v0.13.0", false, "b4e35692fc59db748970ab5655462901c15196ed5b3d64d95257100b95bc3317",
 			"persons 24 (6 valid)"},
+		// Kit v0.14.0's, from the platform's spec, sections
+		// 16.2, 16.4 and 16.6, at 190185b3:
+		// the account document's address_book judged apart.
+		{"wire-v014.json", "wire-v014", "kit v0.14.0", true, "bb4365e85336dec499c67c876168b5ac1c995b1df88ac7cfd5fcce0d7534ed2b",
+			"documents 33 (29 valid), feeds 5 (3 valid)"},
 	}
 	entries, err := fs.ReadDir(vectors.FS, "platform/contract-v1")
 	if err != nil {

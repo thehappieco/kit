@@ -262,7 +262,9 @@ type BookRecordBinding struct {
 	// Sources are the source ids the record rests on, sorted and without
 	// repeats: none for the person's own cards. The platform deletes the
 	// record with any of them. They must name every source the record's refs
-	// are in: a writer takes them from BookRecordSources, never by hand.
+	// are in, and every source an address or a number was taken from: a
+	// writer takes them from BookRecordSources, or BookRecordSourcesFrom for
+	// the second, never by hand.
 	Sources []string
 }
 
@@ -302,7 +304,8 @@ func BookRecordAAD(b BookRecordBinding) ([]byte, error) {
 // ErrBookPlaintext, a record section 11.21 does not allow, and, wrapping
 // ErrAddressBook, a key that is not 32 bytes, a binding with no AAD, and a
 // ref in a source the binding does not name, as far as an id shows it
-// (BookRecordSources gives the list).
+// (BookRecordSources and BookRecordSourcesFrom give the list). Nothing here
+// can tell that an address or a number was taken from a source left unnamed.
 func SealBookRecord(r io.Reader, recordsKey []byte, b BookRecordBinding, record BookRecord) ([]byte, error) {
 	if len(recordsKey) != KeyLen {
 		return nil, fmt.Errorf("%w: a %d-byte records key", ErrAddressBook, len(recordsKey))

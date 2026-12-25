@@ -76,7 +76,11 @@ func (c *Client) AddressBook(ctx context.Context, sub string) (AddressBook, erro
 
 // AddBookSource switches a source on and returns its id, for the feeder:
 // POST .../address-book/sources. A mailbox that is not in the person's own
-// personal workspace is not_found, and another book a conflict.
+// personal workspace is not_found, and another book a conflict. The feeder
+// then reads the account's document (Client.Account), and again when a chunk or
+// a commit is not_found, and takes that answer's sources even at a version it
+// has already applied. Until that answer, or a document that names the source,
+// the source's absence from AddressBookMember.Sources says nothing.
 func (c *Client) AddBookSource(ctx context.Context, sub string, r BookSourceRequest) (string, error) {
 	path, err := bookPath(sub)
 	if err != nil {
@@ -142,7 +146,9 @@ func (c *Client) PutBookChunk(ctx context.Context, sub, sourceID string, seq int
 // all at once, for the feeder: POST .../sources/{id}/snapshots/{seq}. The
 // platform refuses it, a conflict, unless it holds exactly the chunks of
 // these hashes; the snapshot before stays. The current snapshot committed
-// again is taken as its first send.
+// again is taken as its first send. A feeder commits each source at least once
+// a day, even when nothing changed, except while the workspace is paused: the
+// commit's time tells the person that the contacts are current.
 func (c *Client) CommitBookSnapshot(ctx context.Context, sub, sourceID string, seq int64, commit BookCommit) error {
 	path, err := snapshotPath(sub, sourceID, seq)
 	if err != nil {

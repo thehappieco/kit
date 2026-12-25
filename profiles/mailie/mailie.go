@@ -23,11 +23,17 @@
 //     id is the seal id for every person, never id.'s sub;
 //   - the browser vault's additional data (browservault.go).
 //
+// v0.14.0 adds the feed challenge (feedchallenge.go): the 32 bytes Mailie's
+// server seals to the account key it pinned for a person, so that a page
+// proves it holds that key before the server takes the feed key of the
+// person's address book (SPEC section 11.21).
+//
 // It holds parameters and the checks around them, never a primitive of its
 // own: Argon2id and the auth/wrap split are package account, the wrap
-// envelope is account.Wrap, a grant is seal.SealDirect, the platform wrap is
-// platformwrap, the password preparation and the recovery code are
-// profiles/platform's, and the restricted JSON AAD is platform.JCSArray.
+// envelope is account.Wrap, a grant and a feed challenge are
+// seal.SealDirect, the platform wrap is platformwrap, the password
+// preparation and the recovery code are profiles/platform's, and the
+// restricted JSON AAD is platform.JCSArray.
 // What stays in Mailie: how its server normalises an address and derives the
 // salt it hands out (a server's salts are outside the kit, SPEC section 13),
 // drawing seal ids and namespaces, the ceremonies, and every server secret.

@@ -21,11 +21,24 @@ import (
 // method of Client. An app reads that it was allowed or stopped in its
 // account document (AccountDoc.AddressBook):
 //
-//   - it erases the book's key and its copy only on state stopped for the
-//     grant_id it holds, or on another grant_id, which means the one it holds
-//     was stopped;
+//   - it erases the book's key and its copy only on state stopped, for the
+//     grant_id it holds or for a later one of the same book, or on another
+//     book_id, which means the book it holds was deleted. An app that only
+//     reads erases on any other book_id and opens the book named. The feeder
+//     erases only on a later one than it pinned (UUIDv7s, so the greater
+//     text): an older one, which a restore can bring back, it does not use,
+//     and it erases nothing for it. It then also drops the feed key and every
+//     provider's token of that book, and of a stopped one keeps the book_id
+//     alone (BookReconcile);
+//   - state allowed with another grant_id under the same book_id is no stop:
+//     the person allowed the app again, after a stop it did not see or after a
+//     restore. It replaces only the wrapped key and the copy opened with it.
+//     The feeder keeps its feed key and its tokens, and ends exactly the
+//     sources that count as missing from sources (AddressBookMember.Sources),
+//     which are all of them after a real stop;
 //   - an absent member, or a signed not_found, only stops use: a restore of
-//     the platform's database must destroy nobody's key.
+//     the platform's database must destroy nobody's key. A malformed member
+//     reads as absent (AccountDoc.UnmarshalJSON).
 
 // Base64URL is bytes the wire carries as unpadded base64url in their one
 // canonical spelling. It prints as its length alone.
@@ -158,7 +171,9 @@ func validBookIDs(ids []string, max int, sorted bool) bool {
 
 // AddressBookMember is an account document's address_book: whether the
 // person allowed this app to read their book, and by which grant. The
-// document of an account that never allowed the app has none.
+// document of an account that never allowed the app has none. Whoever writes
+// one checks it with Validate; a document read with a malformed one is read
+// without it (AccountDoc.UnmarshalJSON).
 type AddressBookMember struct {
 	BookID  string `json:"book_id"`
 	GrantID string `json:"grant_id"`
@@ -166,8 +181,11 @@ type AddressBookMember struct {
 	// Sources are the ids of the sources the app feeds, for the feeder alone,
 	// [] when it feeds none. For the feeder, a source missing from them was
 	// switched off, except after a new generation, when it reconciles first
-	// (Client.ReconcileBookSources). Nil means the platform did not say, never
-	// that every source is off.
+	// (Client.ReconcileBookSources). It counts as missing only once a document
+	// has named it, or once a Client.Account sent after Client.AddBookSource
+	// returned shows that it is not there: a document computed before the
+	// source was made may be applied after it, and its token was just granted.
+	// Nil means the platform did not say, never that every source is off.
 	Sources []string `json:"sources,omitzero"`
 }
 
@@ -400,7 +418,9 @@ type BookReconcile struct {
 	// BookID is the book the feeder pinned. Another one is a signed conflict,
 	// and deletes nothing. After a restore it says that the book brought back
 	// is older than the feeder's: the feeder never takes an older book, and
-	// this one waits until the person deletes it in the console.
+	// this one waits until the person deletes it in the console, or switches
+	// its last source off there, which frees the apps that only read. A
+	// stopped feeder answers too, with the book_id it kept and no source.
 	BookID  string   `json:"book_id"`
 	Sources []string `json:"sources"`
 }
@@ -450,7 +470,8 @@ type BookRecordWrite struct {
 	BookID  string `json:"book_id"`
 	Version int64  `json:"version"`
 	// Sources are the ids the record is sealed under, in its own order:
-	// ascending, without repeats (platform.BookRecordSources).
+	// ascending, without repeats (platform.BookRecordSources, or
+	// BookRecordSourcesFrom when an address or a number came from a source).
 	Sources []string  `json:"sources"`
 	Record  Base64URL `json:"record"`
 }

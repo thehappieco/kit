@@ -88,6 +88,8 @@ func Generate() ([]File, error) {
 		{"wire-address-book.json", wireAddressBook},
 		// and the notice that rides its release.
 		{"wire-v013.json", wireV013},
+		// Kit v0.14.0: the account document's address_book judged apart.
+		{"wire-v014.json", wireV014},
 	} {
 		v, err := gen.make()
 		if err != nil {

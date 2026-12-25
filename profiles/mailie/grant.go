@@ -26,10 +26,10 @@ func SealDomain() seal.Domain { return seal.Domain{Magic: SealMagic, Label: Seal
 // Kind identifies what a Mailie sealed value is. The byte is bound into the
 // additional data and the name into a direct envelope's HPKE info, so both
 // are wire format: a name never changes once a value has been sealed under
-// it in direct mode. Mailie seals only KindMailboxGrant so far; the other
-// bytes it names are reserved for its later phases, nothing is sealed under
-// them yet, and a byte with no name below is unassigned (0x0B to 0x0F
-// reserved, unnamed).
+// it in direct mode. Mailie seals KindMailboxGrant and KindFeedChallenge so
+// far; the other bytes it names are reserved for its later phases, nothing is
+// sealed under them yet, and a byte with no name below is unassigned (0x0B to
+// 0x0F reserved, unnamed).
 type Kind uint8
 
 const (
@@ -57,6 +57,10 @@ const (
 	KindFolderName Kind = 0x09
 	// KindDraft is reserved: a draft written in the browser.
 	KindDraft Kind = 0x0A
+	// KindFeedChallenge is the challenge Mailie's server seals to a person's
+	// account key before it takes the key of their address book's feed (SPEC
+	// Appendix D), at FeedChallengeRow.
+	KindFeedChallenge Kind = 0x10
 )
 
 // String is the kind's wire name, which a direct envelope's HPKE info
@@ -83,6 +87,8 @@ func (k Kind) String() string {
 		return "folder_name"
 	case KindDraft:
 		return "draft"
+	case KindFeedChallenge:
+		return "feed_challenge"
 	default:
 		return fmt.Sprintf("kind(%#x)", byte(k))
 	}
@@ -208,7 +214,9 @@ func OpenGrant(account hpke.PrivateKey, namespace, sealID string, epoch int, mai
 
 // CheckGrantShape is what a server checks of a grant it is sent, which it
 // cannot open: 88 bytes, Mailie's magic, version 1, suite 1, direct mode,
-// the mailbox key's current epoch and a zero reserved byte.
+// the mailbox key's current epoch and a zero reserved byte. An envelope does
+// not carry its kind, so at epoch 1 this takes a feed challenge too
+// (CheckFeedChallengeShape): the shape never says which kind an envelope is.
 func CheckGrantShape(grant []byte, epoch int) error {
 	if len(grant) != GrantLen {
 		return fmt.Errorf("%w: a grant is %d bytes", ErrShape, GrantLen)

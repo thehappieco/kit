@@ -23,11 +23,12 @@ var (
 	// ErrBinding is an input outside its spelling, refused before anything
 	// is derived, sealed or opened: a seal id or namespace that is not a
 	// lowercase UUIDv4, a wrap kind other than password and recovery, an
-	// epoch outside its range, a key that is not 32 bytes, or a platform
-	// wrap's seal id equal to the sub.
+	// epoch outside its range, a key that is not 32 bytes, a platform wrap's
+	// seal id equal to the sub, or a feed challenge's id, sub or book id
+	// outside its spelling or a challenge that is not 32 bytes.
 	ErrBinding = errors.New("mailie: the binding is outside its spelling")
 	// ErrShape is what a server refuses of a value it stores and cannot
-	// open: an account wrap, or a grant, of the wrong shape.
+	// open: an account wrap, a grant or a feed challenge of the wrong shape.
 	ErrShape = errors.New("mailie: not the shape this column holds")
 	// ErrPublicKey is a public key a server refuses to store: not 32
 	// bytes, not the canonical encoding of an X25519 point, or of low order.
@@ -48,15 +49,18 @@ func ValidSealID(id string) bool { return validUUIDv4(id) }
 // grants (SPEC section 4.7).
 func ValidNamespace(ns string) bool { return validUUIDv4(ns) }
 
-// validUUIDv4 checks the lowercase hyphenated spelling (the platform's rule
-// for a sub, SPEC section 11.1), then the version and variant nibbles.
+// validUUIDv4, and validUUIDVersion for another version, checks the lowercase
+// hyphenated spelling (the platform's rule for a sub, SPEC section 11.1),
+// then the version and variant nibbles.
 // uuid.Parse alone would accept upper case, braces and a urn: prefix, which
 // are other spellings of the same 16 bytes.
-func validUUIDv4(s string) bool {
+func validUUIDv4(s string) bool { return validUUIDVersion(s, '4') }
+
+func validUUIDVersion(s string, version byte) bool {
 	if !platform.ValidSub(s) {
 		return false
 	}
-	return s[14] == '4' && (s[19] == '8' || s[19] == '9' || s[19] == 'a' || s[19] == 'b')
+	return s[14] == version && (s[19] == '8' || s[19] == '9' || s[19] == 'a' || s[19] == 'b')
 }
 
 // parseUUIDv4 returns the 16 bytes of a seal id or a namespace.

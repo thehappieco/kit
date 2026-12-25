@@ -430,7 +430,7 @@ sha256 at `ee45e3a`. The kit's `contract` is the platform's `internal/contract` 
 |---|---|---|---|
 | `platform/contract-v1/wire-address-book.json` | wire-address-book | 18 documents (9 valid), 44 bodies (12 valid), 31 answers (11 valid) | `eca2ae95c3393518fd687b5482579129d4b6fcdba90da8d9b6d6ae91edafedb7` |
 | `platform/contract-v1/wire-v013.json` | wire-v013 | 24 persons (6 valid) | `b4e35692fc59db748970ab5655462901c15196ed5b3d64d95257100b95bc3317` |
-| `platform/contract-v1/wire-v014.json` | wire-v014 | 33 documents (29 valid), 5 feeds (3 valid) | `713d4e4b4dc85ab16c7f9b55e199f9248fff56ba22dbf2b4492efd664bc09650` |
+| `platform/contract-v1/wire-v014.json` | wire-v014 | 33 documents (29 valid), 5 feeds (3 valid) | `bb4365e85336dec499c67c876168b5ac1c995b1df88ac7cfd5fcce0d7534ed2b` |
 
 `wire-v013.json` is Wappie's proposal of 2026-12-24 for the notice `credentials_revoked` (section 8.2 of its plan of membership enforcement's edges, relayed by the platform), written by `contract/contractvec_v013_test.go`. It holds the UTF-8 of a hint's `…`.
 

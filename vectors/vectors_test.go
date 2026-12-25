@@ -954,7 +954,8 @@ func TestPlatformContractVectorFiles(t *testing.T) {
 		// and Wappie's notice that rides its release.
 		{"wire-v013.json", "wire-v013", "kit v0.13.0", false, "b4e35692fc59db748970ab5655462901c15196ed5b3d64d95257100b95bc3317",
 			"persons 24 (6 valid)"},
-		// Kit v0.14.0's, from the platform's spec section 16.2 at 988afda2:
+		// Kit v0.14.0's, from the platform's spec, sections
+		// 16.2, 16.4 and 16.6, at 190185b3:
 		// the account document's address_book judged apart.
 		{"wire-v014.json", "wire-v014", "kit v0.14.0", true, "bb4365e85336dec499c67c876168b5ac1c995b1df88ac7cfd5fcce0d7534ed2b",
 			"documents 33 (29 valid), feeds 5 (3 valid)"},

@@ -434,7 +434,7 @@ sha256 at `ee45e3a`. The kit's `contract` is the platform's `internal/contract` 
 
 `wire-v013.json` is Wappie's proposal of 2026-12-24 for the notice `credentials_revoked` (section 8.2 of its plan of membership enforcement's edges, relayed by the platform), written by `contract/contractvec_v013_test.go`. It holds the UTF-8 of a hint's `…`.
 
-`wire-v014.json` is the kit's, from section 16.2 of the platform's `docs/contract/v1/README.md` at platform commit `988afda2` and the platform's request of 2026-12-25, written by `contract/contractvec_v014_test.go`: an account document's `address_book` judged apart. `wire-address-book.json` stays as it was. Its nine documents that are not valid are so for that member alone, so `valid` there now says what the platform may send, and `wire-v014.json` what an app makes of one that breaks the rule.
+`wire-v014.json` is the kit's, from sections 16.2, 16.4 and 16.6 of the platform's `docs/contract/v1/README.md` at platform commit `190185b3` and the platform's request of 2026-12-25, written by `contract/contractvec_v014_test.go`: an account document's `address_book` judged apart. `wire-address-book.json` stays as it was. Its nine documents that are not valid are so for that member alone, so `valid` there now says what the platform may send, and `wire-v014.json` what an app makes of one that breaks the rule.
 
 ## Mailie's feed challenge, written by the kit
 

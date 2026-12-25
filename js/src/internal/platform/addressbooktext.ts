@@ -52,7 +52,7 @@ export type BookPhone = { e164: string } | { raw: string }
 
 /** BookCard is one contact as its source gives it. */
 export interface BookCard {
-  /** Stable in its source: Google's resourceName, Microsoft's contact id, CardDAV's UID, a random UUID for an own or imported card. */
+  /** Its source's own: Google's resourceName, Microsoft's contact id, CardDAV's UID, a random UUID for an own or imported card. It may change, so a record names a card by it only when the card has no address or number that no other card of the book has. */
   id: string
   name: string
   given: string

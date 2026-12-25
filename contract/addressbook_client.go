@@ -146,7 +146,9 @@ func (c *Client) PutBookChunk(ctx context.Context, sub, sourceID string, seq int
 // all at once, for the feeder: POST .../sources/{id}/snapshots/{seq}. The
 // platform refuses it, a conflict, unless it holds exactly the chunks of
 // these hashes; the snapshot before stays. The current snapshot committed
-// again is taken as its first send.
+// again is taken as its first send. A feeder commits each source at least once
+// a day, even when nothing changed, except while the workspace is paused: the
+// commit's time tells the person that the contacts are current.
 func (c *Client) CommitBookSnapshot(ctx context.Context, sub, sourceID string, seq int64, commit BookCommit) error {
 	path, err := snapshotPath(sub, sourceID, seq)
 	if err != nil {

@@ -151,10 +151,10 @@ wire-v013.json under vectors/platform/contract-v1 were produced by its code
 Kit v0.14.0's additions are the kit's: Mailie's feed challenge
 (profiles/mailie/feedchallenge.go and its part of js/src/profiles/mailie.ts)
 was written from the text Mailie and the platform agreed, and how an account
-document's address_book is read (contract/wire.go) from section 16.2 of the
-platform's docs/contract/v1/README.md at commit 988afda2. Its three vector
-files, feed-challenge-go.json under vectors/mailie/golden, sources.json under
-vectors/platform/address-book-v1 and wire-v014.json under
+document's address_book is read (contract/wire.go) from sections 16.2, 16.4
+and 16.6 of the platform's docs/contract/v1/README.md at commit 190185b3. Its
+three vector files, feed-challenge-go.json under vectors/mailie/golden,
+sources.json under vectors/platform/address-book-v1 and wire-v014.json under
 vectors/platform/contract-v1, were produced by its code
 (profiles/mailie/feedchallenge_vectors_test.go,
 profiles/platform/addressbookvec_sources_test.go and

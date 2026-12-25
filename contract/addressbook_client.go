@@ -76,7 +76,11 @@ func (c *Client) AddressBook(ctx context.Context, sub string) (AddressBook, erro
 
 // AddBookSource switches a source on and returns its id, for the feeder:
 // POST .../address-book/sources. A mailbox that is not in the person's own
-// personal workspace is not_found, and another book a conflict.
+// personal workspace is not_found, and another book a conflict. The feeder
+// then reads the account's document (Client.Account), and again when a chunk or
+// a commit is not_found, and takes that answer's sources even at a version it
+// has already applied. Until that answer, or a document that names the source,
+// the source's absence from AddressBookMember.Sources says nothing.
 func (c *Client) AddBookSource(ctx context.Context, sub string, r BookSourceRequest) (string, error) {
 	path, err := bookPath(sub)
 	if err != nil {

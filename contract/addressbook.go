@@ -23,13 +23,19 @@ import (
 //
 //   - it erases the book's key and its copy only on state stopped, for the
 //     grant_id it holds or for a later one of the same book, or on another
-//     book_id, which means the book it holds was deleted. The feeder then also
-//     drops the feed key and every provider's token of that book;
+//     book_id, which means the book it holds was deleted. An app that only
+//     reads erases on any other book_id and opens the book named. The feeder
+//     erases only on a later one than it pinned (UUIDv7s, so the greater
+//     text): an older one, which a restore can bring back, it does not use,
+//     and it erases nothing for it. It then also drops the feed key and every
+//     provider's token of that book, and of a stopped one keeps the book_id
+//     alone (BookReconcile);
 //   - state allowed with another grant_id under the same book_id is no stop:
 //     the person allowed the app again, after a stop it did not see or after a
 //     restore. It replaces only the wrapped key and the copy opened with it.
 //     The feeder keeps its feed key and its tokens, and ends exactly the
-//     sources missing from sources, which are all of them after a real stop;
+//     sources that count as missing from sources (AddressBookMember.Sources),
+//     which are all of them after a real stop;
 //   - an absent member, or a signed not_found, only stops use: a restore of
 //     the platform's database must destroy nobody's key. A malformed member
 //     reads as absent (AccountDoc.UnmarshalJSON).
@@ -175,8 +181,11 @@ type AddressBookMember struct {
 	// Sources are the ids of the sources the app feeds, for the feeder alone,
 	// [] when it feeds none. For the feeder, a source missing from them was
 	// switched off, except after a new generation, when it reconciles first
-	// (Client.ReconcileBookSources). Nil means the platform did not say, never
-	// that every source is off.
+	// (Client.ReconcileBookSources). It counts as missing only once a document
+	// has named it, or once a Client.Account sent after Client.AddBookSource
+	// returned shows that it is not there: a document computed before the
+	// source was made may be applied after it, and its token was just granted.
+	// Nil means the platform did not say, never that every source is off.
 	Sources []string `json:"sources,omitzero"`
 }
 
@@ -409,7 +418,9 @@ type BookReconcile struct {
 	// BookID is the book the feeder pinned. Another one is a signed conflict,
 	// and deletes nothing. After a restore it says that the book brought back
 	// is older than the feeder's: the feeder never takes an older book, and
-	// this one waits until the person deletes it in the console.
+	// this one waits until the person deletes it in the console, or switches
+	// its last source off there, which frees the apps that only read. A
+	// stopped feeder answers too, with the book_id it kept and no source.
 	BookID  string   `json:"book_id"`
 	Sources []string `json:"sources"`
 }

@@ -21,11 +21,18 @@ import (
 // method of Client. An app reads that it was allowed or stopped in its
 // account document (AccountDoc.AddressBook):
 //
-//   - it erases the book's key and its copy only on state stopped for the
-//     grant_id it holds, or on another grant_id, which means the one it holds
-//     was stopped;
+//   - it erases the book's key and its copy only on state stopped, for the
+//     grant_id it holds or for a later one of the same book, or on another
+//     book_id, which means the book it holds was deleted. The feeder then also
+//     drops the feed key and every provider's token of that book;
+//   - state allowed with another grant_id under the same book_id is no stop:
+//     the person allowed the app again, after a stop it did not see or after a
+//     restore. It replaces only the wrapped key and the copy opened with it.
+//     The feeder keeps its feed key and its tokens, and ends exactly the
+//     sources missing from sources, which are all of them after a real stop;
 //   - an absent member, or a signed not_found, only stops use: a restore of
-//     the platform's database must destroy nobody's key.
+//     the platform's database must destroy nobody's key. A malformed member
+//     reads as absent (AccountDoc.UnmarshalJSON).
 
 // Base64URL is bytes the wire carries as unpadded base64url in their one
 // canonical spelling. It prints as its length alone.
@@ -158,7 +165,9 @@ func validBookIDs(ids []string, max int, sorted bool) bool {
 
 // AddressBookMember is an account document's address_book: whether the
 // person allowed this app to read their book, and by which grant. The
-// document of an account that never allowed the app has none.
+// document of an account that never allowed the app has none. Whoever writes
+// one checks it with Validate; a document read with a malformed one is read
+// without it (AccountDoc.UnmarshalJSON).
 type AddressBookMember struct {
 	BookID  string `json:"book_id"`
 	GrantID string `json:"grant_id"`

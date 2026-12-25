@@ -110,6 +110,7 @@ jobs:
           go test -run '^$' -fuzz '^FuzzACommandVerifiesOnlyUnderItsMAC$' -fuzztime 30s ./contract
           go test -run '^$' -fuzz '^FuzzASettingsDocumentThatValidatesReadsAgainTheSame$' -fuzztime 30s ./contract
           go test -run '^$' -fuzz '^FuzzAnAddressBookAnswerThatValidatesReadsAgainTheSame$' -fuzztime 30s ./contract
+          go test -run '^$' -fuzz '^FuzzNoAddressBookRefusesItsDocument$' -fuzztime 30s ./contract
 
   # What only the toolchain that wrote the vectors can check. The seeded
   # replays of Wappie's Go vectors run only on the toolchain a file records,
@@ -191,6 +192,7 @@ jobs:
           go test -run '^$' -fuzz '^FuzzACommandVerifiesOnlyUnderItsMAC$' -fuzztime 30s ./contract
           go test -run '^$' -fuzz '^FuzzASettingsDocumentThatValidatesReadsAgainTheSame$' -fuzztime 30s ./contract
           go test -run '^$' -fuzz '^FuzzAnAddressBookAnswerThatValidatesReadsAgainTheSame$' -fuzztime 30s ./contract
+          go test -run '^$' -fuzz '^FuzzNoAddressBookRefusesItsDocument$' -fuzztime 30s ./contract
 
   # On 1.26.12, the first 1.26 release without GO-2026-7049, GO-2026-7051 and
   # GO-2026-7052 (net/http), which govulncheck reports for 1.26.11 since the

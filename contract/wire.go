@@ -101,6 +101,41 @@ type AccountDoc struct {
 	// section 11.22), nil when they never allowed it. An app acts on a nil one
 	// by using the book no more, never by erasing.
 	AddressBook *AddressBookMember `json:"address_book,omitzero"`
+	// AddressBookMalformed says that the document read carried an
+	// address_book outside its rules, which reading takes as absent
+	// (UnmarshalJSON). It is the reader's alone, for its log: it is never
+	// written, and a writer leaves it false.
+	AddressBookMalformed bool `json:"-"`
+}
+
+type accountDocWire AccountDoc
+
+// UnmarshalJSON reads a document, its address_book judged apart (SPEC section
+// 11.22): one of the wrong type, or that AddressBookMember does not read or
+// Validate refuses, is read as absent, and AddressBookMalformed says so. One
+// person's malformed member would otherwise refuse the whole page of the feed
+// that carries it, and hold back every other person's revocations behind it.
+// Absent is the safe reading: it only stops use. Every other member is read,
+// and judged by AccountDoc.Validate, as if this one were not there.
+func (d *AccountDoc) UnmarshalJSON(b []byte) error {
+	var w struct {
+		accountDocWire
+		AddressBook json.RawMessage `json:"address_book"`
+	}
+	if err := json.Unmarshal(b, &w); err != nil {
+		return err
+	}
+	doc := AccountDoc(w.accountDocWire)
+	if len(w.AddressBook) != 0 && string(w.AddressBook) != "null" {
+		var m AddressBookMember
+		if json.Unmarshal(w.AddressBook, &m) == nil && m.Validate() == nil {
+			doc.AddressBook = &m
+		} else {
+			doc.AddressBookMalformed = true
+		}
+	}
+	*d = doc
+	return nil
 }
 
 // Workspace is one of an account's workspaces in its document.
@@ -115,7 +150,9 @@ type Workspace struct {
 	Owners *int `json:"owners"`
 }
 
-// Validate checks every member of a document.
+// Validate checks every member of a document. An address_book it holds is
+// checked strictly, which is a writer's check: a document read holds only one
+// that passes (UnmarshalJSON).
 func (d AccountDoc) Validate() error {
 	switch {
 	case d.V != DocV:

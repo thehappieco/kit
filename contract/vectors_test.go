@@ -303,7 +303,8 @@ func TestEveryBigValueIsWrittenCompact(t *testing.T) {
 	for _, file := range []string{"tokens.json", "reading-keys.json", "wire-tokens.json", "wire-snapshot-tokens.json", "wire-events-stop.json",
 		"wire-settings.json", "wire-commands.json", "command-macs.json", "wire-pairing.json", "wire-v011.json",
 		"wire-entitlements.json", "wire-usage.json", "usage-dates.json", "trial-codes.json", "wire-link-check.json",
-		"wire-events-codes.json", "wire-trim.json", "trim-macs.json", "wire-v012.json", "wire-address-book.json", "wire-v013.json"} {
+		"wire-events-codes.json", "wire-trim.json", "trim-macs.json", "wire-v012.json", "wire-address-book.json", "wire-v013.json",
+		"wire-v014.json"} {
 		raw, err := fs.ReadFile(vectors.FS, dir+"/"+file)
 		if err != nil {
 			t.Fatal(err)

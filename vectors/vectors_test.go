@@ -957,7 +957,7 @@ func TestPlatformContractVectorFiles(t *testing.T) {
 		// Kit v0.14.0's, from the platform's spec section 16.2 at 988afda2:
 		// the account document's address_book judged apart.
 		{"wire-v014.json", "wire-v014", "kit v0.14.0", true, "713d4e4b4dc85ab16c7f9b55e199f9248fff56ba22dbf2b4492efd664bc09650",
-			"documents 31 (27 valid), feeds 5 (3 valid)"},
+			"documents 33 (29 valid), feeds 5 (3 valid)"},
 	}
 	entries, err := fs.ReadDir(vectors.FS, "platform/contract-v1")
 	if err != nil {

@@ -97,7 +97,7 @@ func readFeed(app string, raw []byte) []string {
 func wireV014() (any, error) {
 	out := WireV014{
 		Format: Format, Version: 1, Kind: "wire-v014",
-		Description: "An account document's address_book judged apart (SPEC section 11.22). documents: a document as an app reads it, valid when it takes it, and address_book what the member reads as then: read, absent (missing or null), or malformed, which the app uses as absent and may log. feeds: a page of app's feed, valid when the app takes it, and address_books what each of its documents' members reads as. A malformed member refuses neither its document nor its page, so it holds back nobody's revocation; anything else wrong refuses both, as before. In wire-address-book.json, a document that is not valid for its address_book alone is one no writer may send, and one a reader takes with the member malformed.",
+		Description: "An account document's address_book judged apart (SPEC section 11.22). documents: a document as an app reads it, valid when it takes it, and address_book what the member reads as then: read, absent (missing or null), or malformed (one given more than once too, whatever each holds), which the app uses as absent and logs. feeds: a page of app's feed, valid when the app takes it, and address_books what each of its documents' members reads as. A malformed member refuses neither its document nor its page, so it holds back nobody's revocation; anything else wrong refuses both, as before. In wire-address-book.json, a document that is not valid for its address_book alone is one no writer may send, and one a reader takes with the member malformed.",
 	}
 	doc := func(member *contract.AddressBookMember, mut func(*contract.AccountDoc)) json.RawMessage {
 		d := contract.AccountDoc{V: contract.DocV, Type: contract.DocType, App: "mailie", Generation: vecGeneration, Sub: v014SubA, Version: 7,
@@ -116,6 +116,12 @@ func wireV014() (any, error) {
 	// as is a document whose address_book is the text given, whatever it is.
 	as := func(member string) json.RawMessage {
 		return edit(none, `"workspaces":[]`, `"workspaces":[],"address_book":`+member)
+	}
+	// twice is a document with a second address_book after its first, under
+	// the name given.
+	memberText := func(state string) string { return string(mustRaw(member(state, nil))) }
+	twice := func(first, name, second string) json.RawMessage {
+		return as(first + `,"` + name + `":` + second)
 	}
 	manySources := make([]string, contract.MaxBookSources+1)
 	for i := range manySources {
@@ -152,6 +158,8 @@ func wireV014() (any, error) {
 		{"a source twice", edit(feeder, vecSourceB, vecSourceA), memberMalformed},
 		{"21 sources", doc(member(contract.BookAllowed, manySources), nil), memberMalformed},
 		{"stopped, with a grant_id that is no UUID", edit(doc(member(contract.BookStopped, nil), nil), vecGrant, "x"), memberMalformed},
+		{"address_book twice: malformed, then allowed", twice("1", "address_book", memberText(contract.BookAllowed)), memberMalformed},
+		{"address_book twice: stopped, then allowed as Address_Book", twice(memberText(contract.BookStopped), "Address_Book", memberText(contract.BookAllowed)), memberMalformed},
 		{"malformed, beside a team and a revocation", edit(doc(member(contract.BookAllowed, nil), func(d *contract.AccountDoc) {
 			d.SessionsRevokedAt, d.CredentialsRevokedAt = ptr(at(-time.Hour)), ptr(at(-time.Hour))
 			d.Workspaces = []contract.Workspace{{ID: v014Team, Kind: contract.KindTeam, Name: ptr("Loja"), Role: contract.RoleAdmin, Status: contract.StatusOpen, WVersion: 3, Owners: ptr(1)}}
@@ -308,6 +316,35 @@ func TestAMalformedAddressBookIsNeverWrittenAgain(t *testing.T) {
 	}
 }
 
+// A member given more than once is malformed whatever each one holds, in
+// whatever order and whichever of the names the decoder takes: the last never
+// hides a stop, nor a malformed one, before it.
+func TestAnAddressBookGivenMoreThanOnceIsMalformed(t *testing.T) {
+	allowed := string(mustRaw(contract.AddressBookMember{BookID: vecBook, GrantID: vecGrant, State: contract.BookAllowed}))
+	stopped := string(mustRaw(contract.AddressBookMember{BookID: vecBook, GrantID: vecGrant, State: contract.BookStopped}))
+	for name, members := range map[string]string{
+		"allowed twice":             `"address_book":` + allowed + `,"address_book":` + allowed,
+		"stopped, then allowed":     `"address_book":` + stopped + `,"address_book":` + allowed,
+		"allowed, then null":        `"address_book":` + allowed + `,"address_book":null`,
+		"null, then allowed":        `"address_book":null,"address_book":` + allowed,
+		"null twice":                `"address_book":null,"address_book":null`,
+		"malformed, then null":      `"address_book":1,"address_book":null`,
+		"the first in another case": `"Address_Book":` + stopped + `,"address_book":` + allowed,
+		"both in another case":      `"ADDRESS_BOOK":` + stopped + `,"Address_Book":` + allowed,
+		"three times":               `"address_book":` + stopped + `,"address_book":{},"address_book":` + allowed,
+	} {
+		raw := strings.Replace(string(mustRaw(doc("wappie", subA))), `"workspaces":[]`, `"workspaces":[],`+members, 1)
+		var d contract.AccountDoc
+		if err := json.Unmarshal([]byte(raw), &d); err != nil {
+			t.Errorf("%s: %v", name, err)
+			continue
+		}
+		if err := d.Validate(); err != nil || d.AddressBook != nil || !d.AddressBookMalformed || d.Sub != subA {
+			t.Errorf("%s: %+v, %v", name, d, err)
+		}
+	}
+}
+
 // One person's malformed member holds back neither their own document nor the
 // page that carries another person's revocation, on every call that gives a
 // document.
@@ -342,7 +379,7 @@ func TestTheClientTakesAFeedPageAroundAMalformedAddressBook(t *testing.T) {
 
 // FuzzNoAddressBookRefusesItsDocument: whatever JSON value stands as the
 // member, the document around it is read and valid, and the member is read
-// only when a writer's check takes it.
+// only when a writer's check takes it, and never when another follows it.
 func FuzzNoAddressBookRefusesItsDocument(f *testing.F) {
 	good := string(mustRaw(contract.AddressBookMember{BookID: vecBook, GrantID: vecGrant, State: contract.BookAllowed, Sources: []string{vecSourceA}}))
 	for _, s := range []string{good, "null", "1", `""`, "[]", "{}", strings.Replace(good, "allowed", "paused", 1), `{"state":"\ud800"}`, "\"\xff\""} {
@@ -363,6 +400,10 @@ func FuzzNoAddressBookRefusesItsDocument(f *testing.F) {
 		}
 		if (d.AddressBook != nil) && d.AddressBookMalformed {
 			t.Fatalf("%q is read and malformed", member)
+		}
+		raw = strings.Replace(raw, `"workspaces":[],`, `"workspaces":[],"Address_Book":`+good+`,`, 1)
+		if err := json.Unmarshal([]byte(raw), &d); err != nil || d.AddressBook != nil || !d.AddressBookMalformed {
+			t.Fatalf("%q after another member: %+v, %v", member, d, err)
 		}
 	})
 }

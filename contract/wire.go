@@ -103,16 +103,36 @@ type AccountDoc struct {
 	AddressBook *AddressBookMember `json:"address_book,omitzero"`
 	// AddressBookMalformed says that the document read carried an
 	// address_book outside its rules, which reading takes as absent
-	// (UnmarshalJSON). It is the reader's alone, for its log: it is never
-	// written, and a writer leaves it false.
+	// (UnmarshalJSON). It is the reader's alone: an app that sees it logs it or
+	// alerts, and asks for the document again once it moves to a newer kit,
+	// since the platform does not send the same version twice. It is never
+	// written, so an app that stores the document marshalled does not keep it,
+	// and a writer leaves it false.
 	AddressBookMalformed bool `json:"-"`
 }
 
 type accountDocWire AccountDoc
 
+// addressBookGiven is a document's address_book as it came: how many times
+// the decoder met the member, under any case it takes for the name, and the
+// last one's text. A plain json.RawMessage would keep the last alone and hide
+// the ones before it.
+type addressBookGiven struct {
+	n    int
+	last json.RawMessage
+}
+
+func (g *addressBookGiven) UnmarshalJSON(b []byte) error {
+	g.n++
+	g.last = append(g.last[:0], b...)
+	return nil
+}
+
 // UnmarshalJSON reads a document, its address_book judged apart (SPEC section
 // 11.22): one of the wrong type, or that AddressBookMember does not read or
-// Validate refuses, is read as absent, and AddressBookMalformed says so. One
+// Validate refuses, is read as absent, and AddressBookMalformed says so. So is
+// a member given more than once, whatever each one holds: the last would hide
+// a stop, or a malformed one, before it. One
 // person's malformed member would otherwise refuse the whole page of the feed
 // that carries it, and hold back every other person's revocations behind it.
 // Absent is the safe reading: it only stops use. Every other member is read,
@@ -120,15 +140,19 @@ type accountDocWire AccountDoc
 func (d *AccountDoc) UnmarshalJSON(b []byte) error {
 	var w struct {
 		accountDocWire
-		AddressBook json.RawMessage `json:"address_book"`
+		AddressBook addressBookGiven `json:"address_book"`
 	}
 	if err := json.Unmarshal(b, &w); err != nil {
 		return err
 	}
 	doc := AccountDoc(w.accountDocWire)
-	if len(w.AddressBook) != 0 && string(w.AddressBook) != "null" {
+	switch given := w.AddressBook; {
+	case given.n == 0, given.n == 1 && string(given.last) == "null":
+	case given.n > 1:
+		doc.AddressBookMalformed = true
+	default:
 		var m AddressBookMember
-		if json.Unmarshal(w.AddressBook, &m) == nil && m.Validate() == nil {
+		if json.Unmarshal(given.last, &m) == nil && m.Validate() == nil {
 			doc.AddressBook = &m
 		} else {
 			doc.AddressBookMalformed = true

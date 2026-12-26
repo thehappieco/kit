@@ -101,8 +101,13 @@ func (c *Client) AddBookSource(ctx context.Context, sub string, r BookSourceRequ
 
 // DeleteBookSource switches a source off, for the feeder: the platform
 // deletes it, its snapshot and the records that rest on it at once:
-// DELETE .../address-book/sources/{id}. One already gone is not_found, which
-// the feeder takes as done.
+// DELETE .../address-book/sources/{id}. It is always taken for a source the
+// app feeds: with no grant, before the book is reconciled after a restore,
+// for an account the app does not follow, and whatever that account's
+// status. So not_found means only that the app has no such source there
+// (deleted already, or its account closed), and the feeder takes it as done.
+// Unsubscribe deletes no source: an app that takes a person's contacts out
+// deletes each one first.
 func (c *Client) DeleteBookSource(ctx context.Context, sub, sourceID string) error {
 	path, err := sourcePath(sub, sourceID)
 	if err != nil {

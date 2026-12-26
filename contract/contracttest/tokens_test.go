@@ -198,9 +198,11 @@ func TestTheSelectorGETSpendsABucketOfItsOwn(t *testing.T) {
 	c3 := call{method: http.MethodGet, target: "/contract/v1/token-selectors/" + p.Selector, app: "wappie"}
 	h.wantSigned(t, h.send(t, c3), c3, http.StatusTooManyRequests, contract.CodeRateLimited)
 	mustRefusal(t, func() error { _, err := c.TokenBySelector(t.Context(), p.Selector); return err }(), contract.CodeRateLimited)
-	// One that does not sign spends nothing of either bucket.
+	// Past twice its allowance, signed or not, it is refused before its
+	// signature is checked.
 	h.send(t, call{method: http.MethodGet, target: "/contract/v1/token-selectors/" + p.Selector, app: "wappie", secret: secretC}).
-		wantUnsigned(t, http.StatusUnauthorized, contract.CodeUnauthenticated)
+		wantUnsigned(t, http.StatusTooManyRequests, contract.CodeRateLimited)
+	h.send(t, c3).wantUnsigned(t, http.StatusTooManyRequests, contract.CodeRateLimited)
 	// The app's own bucket is untouched.
 	if _, err := c.Tokens(t.Context(), 0, 0); err != nil {
 		t.Fatal(err)
@@ -460,28 +462,52 @@ func TestARestoreStartsTheTokenFeedAgainFromZero(t *testing.T) {
 }
 
 // A selector GET spends none of the app's rate: with the app's 50 a second
-// and the selector's 3, fifty selector GETs in a second get three answers
-// and 47 signed rate_limited, and then the app's own 50 calls all get
-// through.
+// and the selector's 3, fifty selector GETs in a second get three answers,
+// three signed rate_limited and 44 unsigned ones, before their signature, and
+// then the app's own 50 calls all get through.
 func TestASelectorGETSpendsNoneOfTheAppsRate(t *testing.T) {
 	h, c, _, _, text := tokenSetup(t, contracttest.Options{PerSecond: 50, SelectorPerSecond: 3})
 	p, _ := contract.ParseToken(text)
 	h.clock.Add(time.Second) // tokenSetup spent some of the 50
 	for i := 0; i < 50; i++ {
-		mustRefusal(t, func() error { _, err := c.TokenBySelector(t.Context(), p.Selector); return err }(), func() string {
-			if i < 3 {
-				return contract.CodeNotFound
-			}
-			return contract.CodeRateLimited
-		}())
+		_, err := c.TokenBySelector(t.Context(), p.Selector)
+		var signed *contract.Refusal
+		switch {
+		case i < 3:
+			mustRefusal(t, err, contract.CodeNotFound)
+		case i < 6:
+			mustRefusal(t, err, contract.CodeRateLimited)
+		case !errors.Is(err, contract.ErrUnverified) || errors.As(err, &signed):
+			t.Fatalf("the %dth, past twice the allowance: %v, want an unsigned refusal", i+1, err)
+		}
 	}
-	// Fifty selector GETs in a second, three answered and 47 refused
-	// signed: the app's 50 are untouched.
 	for i := 0; i < 50; i++ {
 		if _, err := c.Tokens(t.Context(), 0, 0); err != nil {
 			t.Fatalf("call %d of the app's 50: %v", i+1, err)
 		}
 	}
+}
+
+// A selector GET over its allowance is refused before its nonce takes a
+// place in the replay cache (the contract's section 4, step 7), and before
+// its query is looked at: the same signed request, sent again once there is
+// room, is judged as a new one, and only then a replay.
+func TestASelectorGETOverItsRateSpendsNoNonce(t *testing.T) {
+	h, _, _, _, text := tokenSetup(t, contracttest.Options{SelectorPerSecond: 1})
+	p, _ := contract.ParseToken(text)
+	target := "/contract/v1/token-selectors/" + p.Selector
+	first := call{method: http.MethodGet, target: target, app: "wappie"}
+	h.wantSigned(t, h.send(t, first), first, http.StatusNotFound, contract.CodeNotFound)
+	signed := http.Header{}
+	if err := contract.Scheme().Sign(signed, secretA, contract.ToPlatform, "wappie", http.MethodGet, target+"?a=1", nil, h.clock.Now()); err != nil {
+		t.Fatal(err)
+	}
+	c := call{method: http.MethodGet, target: target + "?a=1", app: "wappie", header: signed}
+	h.wantSigned(t, h.send(t, c), c, http.StatusTooManyRequests, contract.CodeRateLimited)
+	h.clock.Add(time.Second)
+	h.wantSigned(t, h.send(t, c), c, http.StatusBadRequest, contract.CodeInvalid)
+	h.clock.Add(time.Second)
+	h.wantSigned(t, h.send(t, c), c, http.StatusUnauthorized, contract.CodeReplay)
 }
 
 // The token part's two bodies are read up to 256 KiB, that much included:

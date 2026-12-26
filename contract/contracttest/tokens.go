@@ -60,18 +60,21 @@ type tokenApp struct {
 	tokenPolls   chan struct{}
 	tokenMarks   map[string]time.Time // held changes, by token id
 
-	selectorTokens  float64
-	selectorMetered time.Time
+	// selectors is the app's own rate of selector GETs, and
+	// unsignedSelectors the one, twice as high, that one meets before its
+	// signature.
+	selectors, unsignedSelectors rateBucket
 
 	acks  []contract.TokenApplied
 	usage []contract.TokenUsage
 }
 
-func newTokenApp(longPolls int, selectorRate float64, now time.Time) tokenApp {
+func newTokenApp(longPolls int, selectorsPerSecond int) tokenApp {
 	return tokenApp{
 		tokenRecs: map[string]contract.TokenRecord{}, tokenHistory: map[string]map[int64]contract.TokenRecord{},
 		tokenWake: make(chan struct{}), tokenPolls: make(chan struct{}, longPolls), tokenMarks: map[string]time.Time{},
-		selectorTokens: selectorRate, selectorMetered: now,
+		selectors:         rateBucket{rate: float64(selectorsPerSecond), left: float64(selectorsPerSecond)},
+		unsignedSelectors: rateBucket{rate: 2 * float64(selectorsPerSecond), left: 2 * float64(selectorsPerSecond)},
 	}
 }
 
@@ -85,7 +88,7 @@ func (a *tokenApp) resetTokens() {
 }
 
 // isSelectorGET reports whether r is a selector GET, which spends none of
-// the app's rate and a bucket of its own once its signature holds: told by
+// the app's rate, and buckets of its own before and after its signature: told by
 // its method and raw path alone, a selector of 16 lowercase hex digits, so
 // that any other path spends the app's rate as every call does.
 func isSelectorGET(r *http.Request) bool {

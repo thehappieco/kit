@@ -20,11 +20,10 @@
 //     authenticates: a test that needs the production socket's uid check
 //     runs against the platform itself;
 //  2. the app's rate, PerSecond requests a second, else 429 rate_limited,
-//     unsigned; a selector GET, told by its method and path, spends none
-//     of it, and its own bucket, SelectorPerSecond, comes at step 7; a
-//     redeem, told so too, spends none of it either: here a bucket of twice
-//     its own rate, unsigned, and its own, TicketRedeemsPerSecond, a signed
-//     rate_limited, between steps 5 and 6 (SPEC section 11.25);
+//     unsigned. A selector GET and a redeem, told by their method and path,
+//     spend none of it: each meets here a bucket of its own of twice its
+//     allowance (SelectorPerSecond, TicketRedeemsPerSecond), so that a
+//     flood of either is bounded before its signature is checked;
 //  3. the timestamp, nonce and signature headers once each, well formed,
 //     and the timestamp within 60 s (reqhmac's Read), else 401
 //     unauthenticated or stale_timestamp, unsigned;
@@ -33,11 +32,12 @@
 //  5. the signature, by the app's current or other secret, direction
 //     to-platform, over the raw request-target, else 401 unauthenticated,
 //     unsigned;
-//  6. the nonce, admitted once in the app's replay cache, else 401 replay,
-//     signed (503 unavailable when the cache is full);
-//  7. no query but on the four feeds, else 400 invalid_request, signed; a
-//     selector GET's own bucket, else 429 rate_limited, signed (SPEC
-//     section 11.18); then the call itself, whose every answer is signed
+//  6. a selector GET's own allowance (SPEC section 11.18), and a redeem's
+//     (SPEC section 11.25), else 429 rate_limited, signed; then the nonce,
+//     admitted once in the app's replay cache, else 401 replay, signed (503
+//     unavailable when the cache is full);
+//  7. no query but on the four feeds, else 400 invalid_request, signed;
+//     then the call itself, whose every answer is signed
 //     (a link check with codes meets its own rate once its body decodes,
 //     SPEC section 11.20, and an address book call the account's rate before
 //     that, SPEC section 11.22).
@@ -194,7 +194,8 @@ type Options struct {
 	// most requests of one app that may wait at once on each feed
 	// (DefaultLongPolls when 0), and SelectorPerSecond the rate of its
 	// selector GETs, a bucket apart from PerSecond
-	// (DefaultSelectorPerSecond when 0).
+	// (DefaultSelectorPerSecond when 0), and past twice it they are refused
+	// before their signature.
 	PerSecond, LongPolls, SelectorPerSecond int
 	// StrictLabels refuses, as invalid_request, a snapshot or an event
 	// whose label CleanLabel would change or whose hint is not one; the
@@ -256,7 +257,6 @@ var (
 type Platform struct {
 	now          func() time.Time
 	perSecond    float64
-	selectorRate float64
 	strictLabels bool
 	usageOnly    bool
 	defaultEnt   func(app, ws string) contract.EntitlementsDoc
@@ -365,7 +365,7 @@ func New(opts Options) (*Platform, error) {
 		opts.Now = time.Now
 	}
 	p := &Platform{
-		now: opts.Now, perSecond: float64(opts.PerSecond), selectorRate: float64(opts.SelectorPerSecond),
+		now: opts.Now, perSecond: float64(opts.PerSecond),
 		strictLabels: opts.StrictLabels, usageOnly: opts.UsageValidateOnly, defaultEnt: opts.DefaultEntitlements,
 		drain: make(chan struct{}),
 		apps:  map[string]*appState{}, accounts: map[string]*account{}, closed: map[string]bool{}, workspaces: map[string]*workspace{},
@@ -391,7 +391,7 @@ func New(opts Options) (*Platform, error) {
 			follows: map[string]bool{}, docs: map[string]contract.AccountDoc{}, named: map[string]bool{},
 			snapshots: map[string]contract.Snapshot{}, kept: map[string]keptEvent{}, wake: make(chan struct{}),
 			refuse: map[string]string{}, corrupt: map[string]Corruption{}, marks: map[string]time.Time{},
-			tokenApp:    newTokenApp(opts.LongPolls, p.selectorRate, p.now()),
+			tokenApp:    newTokenApp(opts.LongPolls, opts.SelectorPerSecond),
 			settingsApp: newSettingsApp(opts.LongPolls),
 
 			entitlementsApp: newEntitlementsApp(opts.LongPolls),
@@ -686,10 +686,18 @@ func (p *Platform) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		unsigned(w, contract.CodeNotFound, "not found")
 		return
 	}
-	// 2: the app's rate, which a selector GET does not spend: its own
-	// bucket is checked once its signature holds, step 7.
+	// 2: the app's rate, or, for a selector GET or a redeem, twice its own.
+	var allowed bool
 	selector, redeem := isSelectorGET(r), isRedeem(r)
-	if redeem && !p.allowRedeem(&app.unsignedRedeems, now) || !selector && !redeem && !p.allow(app, now, false) {
+	switch {
+	case selector:
+		allowed = p.spend(&app.unsignedSelectors, now)
+	case redeem:
+		allowed = p.spend(&app.unsignedRedeems, now)
+	default:
+		allowed = p.allow(app, now)
+	}
+	if !allowed {
 		unsigned(w, contract.CodeRateLimited, "too many requests")
 		return
 	}
@@ -732,11 +740,16 @@ func (p *Platform) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	sign := func(ans answer) {
 		p.signed(w, app, rt.name, current, r.Method, target, got.Nonce, ans)
 	}
-	if redeem && !p.allowRedeem(&app.redeems, now) {
+	// 6: a selector GET's own allowance, or a redeem's, before its nonce
+	// takes a place in the replay cache; then the nonce, once.
+	if selector && !p.spend(&app.selectors, now) {
+		sign(refusal(contract.CodeRateLimited, "too many selector requests"))
+		return
+	}
+	if redeem && !p.spend(&app.redeems, now) {
 		sign(refusal(contract.CodeRateLimited, "too many redeems"))
 		return
 	}
-	// 6: the nonce, once.
 	if err := app.replay.Admit(contract.ToPlatform, app.id, got.Nonce, got.Unix, now); err != nil {
 		if errors.Is(err, contract.ErrReplayFull) {
 			sign(refusal(contract.CodeUnavailable, "try again"))
@@ -745,14 +758,9 @@ func (p *Platform) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		sign(refusal(contract.CodeReplay, "the nonce was used"))
 		return
 	}
-	// 7: no query but the four feeds'; a selector GET's own bucket, a signed
-	// rate_limited; then the call.
+	// 7: no query but the four feeds'; then the call.
 	if !feeds[rt.name] && strings.Contains(target, "?") {
 		sign(refusal(contract.CodeInvalid, "this call takes no query"))
-		return
-	}
-	if selector && !p.allow(app, now, true) {
-		sign(refusal(contract.CodeRateLimited, "too many selector requests"))
 		return
 	}
 	p.mu.Lock()
@@ -804,22 +812,10 @@ func (p *Platform) appOf(r *http.Request) *appState {
 }
 
 // allow spends one of app's tokens: a burst of PerSecond, refilled at
-// PerSecond a second; or, for a selector GET, one of the selector bucket's,
-// SelectorPerSecond.
-func (p *Platform) allow(app *appState, now time.Time, selector bool) bool {
+// PerSecond a second.
+func (p *Platform) allow(app *appState, now time.Time) bool {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	if selector {
-		if elapsed := now.Sub(app.selectorMetered).Seconds(); elapsed > 0 {
-			app.selectorTokens = min(p.selectorRate, app.selectorTokens+elapsed*p.selectorRate)
-		}
-		app.selectorMetered = now
-		if app.selectorTokens < 1 {
-			return false
-		}
-		app.selectorTokens--
-		return true
-	}
 	if elapsed := now.Sub(app.metered).Seconds(); elapsed > 0 {
 		app.tokens = min(p.perSecond, app.tokens+elapsed*p.perSecond)
 	}

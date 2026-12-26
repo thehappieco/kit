@@ -573,6 +573,52 @@ func TestABookOlderThanItsFeedersWaitsUntilItIsDeleted(t *testing.T) {
 	}
 }
 
+// A book that waits after a restore waits for its sources: once the last of
+// them goes, whichever way, there is nothing left to wait for.
+func TestABooksWaitEndsWhenItsLastSourceGoes(t *testing.T) {
+	for name, tc := range map[string]struct {
+		off func(s *bookSetup, item, source string) error
+	}{
+		"switched off in the console": {off: func(s *bookSetup, _, source string) error { return s.p.SwitchBookSourceOff(anaSub, source) }},
+		"their mailboxes deleted": {off: func(s *bookSetup, item, _ string) error {
+			ev := contract.Event{EventID: map[string]string{"m1": eventA, "m2": eventB}[item], Type: contract.EventDeleted, WorkspaceID: s.personal,
+				Item: contract.EventItem{ID: item, Kind: contract.ItemMailbox}, ActorKind: contract.ActorPerson, Actor: ptr(anaSub),
+				OccurredAt: contract.T(s.clock.Now()), Readers: &[]string{}, PurgeAt: tAt(s.clock.Now(), 30*24*time.Hour)}
+			res, err := s.mailie.PostEvents(t.Context(), []contract.Event{ev})
+			if err == nil && res[0].Outcome != contract.OutcomeAccepted {
+				err = errors.New(res[0].Outcome)
+			}
+			return err
+		}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			s := newBook(t)
+			s.allow(t, "mailie", grantM)
+			one, two := s.source(t, "m1"), s.source(t, "m2")
+			s.p.DropAddressBookGrants()
+			waits := func() bool {
+				return errors.Is(s.p.AllowAddressBook("wappie", anaSub, contracttest.BookGrant{BookID: bookID, GrantID: grantNew, ProductKeyID: "wappie:1",
+					Grant: append([]byte{1}, make([]byte, 60)...)}), contracttest.ErrInvalid)
+			}
+			if err := tc.off(s, "m1", one); err != nil {
+				t.Fatal(err)
+			}
+			if !waits() {
+				t.Fatal("the wait ended with a source still there")
+			}
+			if err := tc.off(s, "m2", two); err != nil {
+				t.Fatal(err)
+			}
+			if waits() {
+				t.Fatal("the book still waits, for no source")
+			}
+			if a, err := s.wappie.AddressBook(t.Context(), anaSub); err != nil || a.BookID != bookID || len(a.Sources) != 0 {
+				t.Fatalf("%+v, %v", a, err)
+			}
+		})
+	}
+}
+
 func TestTheAddressBookIsRateLimitedPerAccountAndRefusesWhoItShould(t *testing.T) {
 	s := newBook(t)
 	s.allow(t, "wappie", grantW)

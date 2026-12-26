@@ -52,7 +52,8 @@ type addressBook struct {
 	sources []*bookSource // in the order they were made
 	records map[string]contract.BookRecordItem
 	// due is set by a restore, while the feeder has not said which sources
-	// it still feeds: nothing is served but that call.
+	// it still feeds: nothing is served but that call. It ends too when the
+	// last source goes.
 	due bool
 }
 
@@ -254,7 +255,7 @@ func (b *addressBook) sourcesOf(app string) []string {
 }
 
 // dropSources deletes the sources off names, and every record that rests on
-// one of them.
+// one of them. A book left with no source waits for its feeder no more.
 func (b *addressBook) dropSources(off func(*bookSource) bool) {
 	gone := map[string]bool{}
 	b.sources = slices.DeleteFunc(b.sources, func(s *bookSource) bool {
@@ -265,6 +266,9 @@ func (b *addressBook) dropSources(off func(*bookSource) bool) {
 		if slices.ContainsFunc(r.Sources, func(s string) bool { return gone[s] }) {
 			delete(b.records, id)
 		}
+	}
+	if len(b.sources) == 0 {
+		b.due = false
 	}
 }
 

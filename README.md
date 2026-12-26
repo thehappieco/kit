@@ -50,6 +50,8 @@ What stays in the platform: the id. server (the client registry, the endpoints, 
 
 ## Using it
 
+Read a version's entry in `CHANGELOG.md` before you move an app to it: the move alone may change what the app sends, and the entry says which side goes first. v0.16.0 is such a version for Wappie.
+
 Go, through the module proxy, pinned in `go.sum` and the checksum database:
 
 ```

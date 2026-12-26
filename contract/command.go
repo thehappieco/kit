@@ -208,6 +208,14 @@ var mailieKinds = append([]CommandKind{
 	kind(OpItemFlagsRaise, SectionPermissions, false, onItemPerson, flagsParams(mailboxFlags, raise), CodeGrantNeeded, CodeStateChanged),
 	kind(OpItemFlagsDrop, SectionPermissions, true, onItemPerson, flagsParams(mailboxFlags, drop), CodeLastReader),
 	kind(OpItemAccessRemove, SectionPermissions, true, onItemPerson, flagsParams(mailboxFlags, removeAll), CodeLastReader),
+	// Its mcp section's six (kit v0.16.0). mcp.switch_off turns nothing else
+	// off, so its result has no also_off.
+	kind(OpMCPConnectionRevoke, SectionMCP, true, onRow, noChange),
+	kind(OpMCPConnectionSeen, SectionMCP, false, onRow, noChange),
+	kind(OpMCPSwitchOn, SectionMCP, false, onSwitch, between("set", `false|null`, `true`), CodeOperatorOff, CodeStateChanged),
+	kind(OpMCPSwitchOff, SectionMCP, true, onSwitch, between("set", `true|null`, `false`)),
+	kind(OpMCPSendPause, SectionMCP, true, onRow, between("send_paused", `false`, `true`)),
+	kind(OpMCPSendResume, SectionMCP, false, onRow, between("send_paused", `true`, `false`), CodeStateChanged),
 	kind(OpConsentAgree, SectionPerson, false, onNothing, consentParams(true), CodeNotCurrentText).agreeing(AgreementAlways),
 	kind(OpConsentWithdraw, SectionPerson, true, onNothing, consentParams(false)),
 }, personKinds...)
@@ -464,7 +472,7 @@ func (c Command) checkTarget(k CommandKind) error {
 			return invalid("target.%s", name)
 		case name == TargetPerson && !ValidUUID(v):
 			return invalid("target.person")
-		case name == TargetSwitch && !oneOf(v, mcpSwitches):
+		case name == TargetSwitch && !oneOf(v, mcpSwitchesOf(c.App)):
 			return invalid("target.switch")
 		}
 	}
@@ -924,7 +932,7 @@ type CommandResult struct {
 // ResultDetail is a result's closed detail, one shape per code or kind:
 // Cleaned (or CleanedNull) with label_changed; Holders, HoldersMore and
 // Ends with others_have_access; SessionsEnded for a
-// person.sign_out_everywhere that ran; AlsoOff for an mcp.switch_off that
+// person.sign_out_everywhere that ran; AlsoOff for a Wappie mcp.switch_off that
 // ran; Purged for a Mailie item.remove that ran and purged the link at
 // once. It reads itself as the platform reads what an app sends (every
 // member named exactly, none it does not have, null only where it may be),
@@ -1134,7 +1142,7 @@ func (r CommandResult) Validate() error {
 // state_seq, and a workspace kind's with one; a null cleaned with an
 // item.rename's label_changed only; and a detail its kind's:
 // sessions_ended for a person.sign_out_everywhere that ran, also_off for
-// an mcp.switch_off that ran, purged or none for a Mailie item.remove that
+// a Wappie mcp.switch_off that ran, purged or none for a Mailie item.remove that
 // ran, none for any other.
 func (r CommandResult) ValidateFor(app, kind string) error {
 	if err := r.Validate(); err != nil {

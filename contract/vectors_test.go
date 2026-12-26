@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -304,7 +305,7 @@ func TestEveryBigValueIsWrittenCompact(t *testing.T) {
 		"wire-settings.json", "wire-commands.json", "command-macs.json", "wire-pairing.json", "wire-v011.json",
 		"wire-entitlements.json", "wire-usage.json", "usage-dates.json", "trial-codes.json", "wire-link-check.json",
 		"wire-events-codes.json", "wire-trim.json", "trim-macs.json", "wire-v012.json", "wire-address-book.json", "wire-v013.json",
-		"wire-v014.json"} {
+		"wire-v014.json", "wire-v016.json"} {
 		raw, err := fs.ReadFile(vectors.FS, dir+"/"+file)
 		if err != nil {
 			t.Fatal(err)
@@ -431,7 +432,7 @@ func TestEveryClosedCodeOfTheSettingsPartIsInAValidCase(t *testing.T) {
 		}
 	}
 	sections := map[string]bool{}
-	for _, list := range [][]WireCase{w.Sections, w.Persons, v011.Sections, v013File(t).Persons} {
+	for _, list := range [][]WireCase{w.Sections, w.Persons, v011.Sections, v013File(t).Persons, v016File(t).Sections} {
 		for _, c := range list {
 			if !c.Valid {
 				continue
@@ -447,6 +448,10 @@ func TestEveryClosedCodeOfTheSettingsPartIsInAValidCase(t *testing.T) {
 			section := doc.Section
 			if section == "" {
 				section = doc.App + "-person"
+			}
+			if doc.App == "mailie" && section == contract.SectionMCP {
+				// One name, and two apps' data.
+				section = "mailie-mcp"
 			}
 			sections[doc.App+"/"+doc.Section] = true
 			dec := json.NewDecoder(bytes.NewReader(doc.Data))
@@ -492,6 +497,12 @@ func TestEveryClosedCodeOfTheSettingsPartIsInAValidCase(t *testing.T) {
 		"mcp:.connections[].history_days":                                 {"7", "30", "90"},
 		"mcp:.connections[].budget_hits[].code":                           contract.BudgetHits(),
 		"mcp:.connections[].end_reason":                                   contract.EndReasons(),
+		"mailie-mcp:.server_allows[]":                                     contract.MailieServerAllows(),
+		"mailie-mcp:.switches[].switch":                                   contract.MCPSwitches("mailie"),
+		"mailie-mcp:.switches[].operator":                                 {"allow", "deny"},
+		"mailie-mcp:.connections[].status":                                {"active", "revoked", "expired"},
+		"mailie-mcp:.connections[].consent.send":                          {"off", "confirm", "list"},
+		"mailie-mcp:.connections[].end_reason":                            contract.MailieEndReasons(),
 		"installations:.bindings[].state":                                 {"reserved", "active"},
 		"email-accounts:.availability":                                    {"usable", "withheld", "closed"},
 		"email-accounts:.link_min_role":                                   {"owner", "admin", "member"},
@@ -548,7 +559,7 @@ func commandFiles(t *testing.T) (WireCommands, WirePairing, WireV011) {
 func TestEveryCommandVectorHolds(t *testing.T) {
 	w, pairing, v011 := commandFiles(t)
 	kinds := map[string]bool{}
-	for _, c := range append(append(append([]CommandCase{}, w.Commands...), pairing.Commands...), v011.Commands...) {
+	for _, c := range slices.Concat(w.Commands, pairing.Commands, v011.Commands, v016File(t).Commands) {
 		if commandValid(c.App, c.WorkspaceKind, c.Value) != c.Valid {
 			t.Errorf("command %q: valid should be %v", c.Name, c.Valid)
 		}
@@ -585,7 +596,7 @@ func TestEveryCommandVectorHolds(t *testing.T) {
 			t.Errorf("no command ends in %s", want)
 		}
 	}
-	for _, c := range append(append(append([]ResultCase{}, w.Results...), pairing.Results...), v011.Results...) {
+	for _, c := range slices.Concat(w.Results, pairing.Results, v011.Results, v016File(t).Results) {
 		if resultValid(c.App, c.Kind, c.Value) != c.Valid {
 			t.Errorf("result %q: valid should be %v", c.Name, c.Valid)
 		}

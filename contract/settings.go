@@ -72,6 +72,7 @@ var wappieSections = map[string]sectionDef{
 var mailieSections = map[string]sectionDef{
 	SectionEmailAccounts: {producer: ProducerMailie, ticketActs: true, data: func() sectionData { return new(EmailAccountsSettings) }},
 	SectionPermissions:   {producer: ProducerMailie, data: func() sectionData { return new(PermissionsSettings) }},
+	SectionMCP:           {producer: ProducerMailie, data: func() sectionData { return new(MailieMCPSettings) }},
 	SectionPerson:        {producer: ProducerMailie, data: func() sectionData { return new(MailiePersonSettings) }},
 }
 
@@ -150,7 +151,8 @@ type SettingsDoc struct {
 	TicketActs TicketActNames `json:"ticket_acts,omitzero"`
 	// Data is the section's members (NumbersSettings, IntegrationsSettings,
 	// MCPSettings, InstallationsSettings, EmailAccountsSettings,
-	// PermissionsSettings), decoded strictly by Validate.
+	// PermissionsSettings, MailieMCPSettings), decoded strictly by Validate.
+	// mcp is one section of two apps, and each has its own type.
 	Data json.RawMessage `json:"data"`
 }
 
@@ -289,8 +291,8 @@ func validateData(app string, def sectionDef, raw json.RawMessage) error {
 
 // DecodeData decodes a valid document's data into the section's type: a
 // *NumbersSettings, *IntegrationsSettings, *MCPSettings,
-// *InstallationsSettings, *EmailAccountsSettings or *PermissionsSettings.
-// It validates the document first.
+// *InstallationsSettings, *EmailAccountsSettings, *PermissionsSettings or,
+// for Mailie's mcp, *MailieMCPSettings. It validates the document first.
 func (d SettingsDoc) DecodeData() (any, error) {
 	if err := d.Validate(); err != nil {
 		return nil, err
@@ -423,6 +425,19 @@ func codesOnce(list, set []string) bool {
 		seen[c] = true
 	}
 	return true
+}
+
+// codesInOrder is codesOnce, and the codes in set's order.
+func codesInOrder(list, set []string) bool {
+	last := -1
+	for _, c := range list {
+		i := slices.Index(set, c)
+		if i <= last {
+			return false
+		}
+		last = i
+	}
+	return list != nil
 }
 
 // idsOnce reports whether list holds at most max ids, each once and each

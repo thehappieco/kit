@@ -246,6 +246,17 @@ func vecMailiePerson(mut func(*contract.MailiePersonSettings)) contract.MailiePe
 	return s
 }
 
+// v015EndReasons are Wappie's end reasons as every kit up to v0.15.0 listed
+// them, in its order: wire-settings.json is written from them, so a reason a
+// later kit adds changes no byte of it, and has its cases in a file of its
+// own (wire-v016.json).
+func v015EndReasons() []string {
+	return []string{
+		"console", "reader", "reuse_detected", "relay_failed", "pending_expired", "expired", "service_removed",
+		"service_disabled", "member_removed", "member_disabled", "access_lost", "ai_key_deleted", "replaced", "idle",
+	}
+}
+
 // sectionDoc is app's section document holding data, its header filled as
 // the section's producer writes it, its accepts every kind of the section
 // kit v0.10.1 had (v010Kinds), so wire-settings.json never changes.
@@ -585,7 +596,7 @@ func wireSettings() (any, error) {
 				in.ID, in.Status = fmt.Sprintf("ai_%d", i), status
 				s.Integrations = append(s.Integrations, in)
 			}
-			for i, reason := range contract.EndReasons() {
+			for i, reason := range v015EndReasons() {
 				in := base
 				in.ID, in.Status, in.EndedAt, in.EndReason = fmt.Sprintf("ai_end_%d", i), "ended", ptr(at(-time.Hour)), ptr(reason)
 				s.Integrations = append(s.Integrations, in)
@@ -676,7 +687,7 @@ func wireSettings() (any, error) {
 					})
 				}))
 			}
-			for i, reason := range contract.EndReasons() {
+			for i, reason := range v015EndReasons() {
 				s.Connections = append(s.Connections, vecConnectionRow(func(c *contract.MCPConnection) {
 					c.ID, c.Status, c.EndedAt, c.EndReason = fmt.Sprintf("conn_end_%d", i), "revoked", ptr(at(-time.Hour)), ptr(reason)
 				}))

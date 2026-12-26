@@ -1,0 +1,123 @@
+{
+  "format": "thehappie-contract/vectors",
+  "version": 1,
+  "kind": "tickets",
+  "description": "Tickets (SPEC section 11.25): thc_tk_ and 43 characters of [A-Za-z0-9_-], the one unpadded base64url spelling of 32 bytes, 50 ASCII bytes in all. tickets: valid ones, their bytes and their hash, the lowercase hex SHA-256 of the label, one zero byte and the 32 bytes, never the 43 characters (contract.ParseTicket, contract.TicketHash). refused: texts that are none; one refusal for all of them.",
+  "label": "thehappie-ticket/v1/secret",
+  "tickets": [
+    {
+      "name": "a ticket",
+      "ticket": "thc_tk_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "secret_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "hash": "183cd0fd86b3b8c2f8a62c8a9b2e91013b8e598d92d387a1cb5e1cf011e0b823"
+    },
+    {
+      "name": "32 zero bytes",
+      "ticket": "thc_tk_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "secret_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+      "hash": "ab99165263e7964f34593093b12bcca23cf3253136907fab2b36716e237fce72"
+    },
+    {
+      "name": "32 0xff bytes, all underscores and a last 8",
+      "ticket": "thc_tk___________________________________________8",
+      "secret_hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "hash": "194bb18afb75a5e48de3839da0d98cccb0b8b630ed3b6b526379319512911508"
+    },
+    {
+      "name": "bytes drawn from a hash",
+      "ticket": "thc_tk_9-NBm7JYbWMZSgEKYTDL1MhOlJiqX1-5YZEy0fsXV1A",
+      "secret_hex": "f7e3419bb2586d63194a010a6130cbd4c84e9498aa5f5fb9619132d1fb175750",
+      "hash": "39083a4727f0e93cf9ac5bed9c8ee2846bb316643c031179be4db1dc73d732f0"
+    }
+  ],
+  "refused": [
+    {
+      "name": "empty",
+      "ticket": ""
+    },
+    {
+      "name": "the prefix alone",
+      "ticket": "thc_tk_"
+    },
+    {
+      "name": "49 characters",
+      "ticket": "thc_tk_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh"
+    },
+    {
+      "name": "51 characters",
+      "ticket": "thc_tk_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8A"
+    },
+    {
+      "name": "a leading space",
+      "ticket": " thc_tk_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+    },
+    {
+      "name": "a trailing space",
+      "ticket": "thc_tk_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8 "
+    },
+    {
+      "name": "a trailing newline",
+      "ticket": "thc_tk_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8\n"
+    },
+    {
+      "name": "a newline in place of a character",
+      "ticket": "thc_tk_AAECAwQFBgcIC\noLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+    },
+    {
+      "name": "a carriage return in place of the last character",
+      "ticket": "thc_tk_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh\r"
+    },
+    {
+      "name": "a zero-width space in place of three characters, 50 bytes",
+      "ticket": "thc_tk_AAECAwQFBgcIC​DA0ODxAREhMUFRYXGBkaGxwdHh8"
+    },
+    {
+      "name": "THC_TK_ in capitals",
+      "ticket": "THC_TK_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+    },
+    {
+      "name": "thc-tk- with dashes",
+      "ticket": "thc-tk-AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+    },
+    {
+      "name": "no prefix",
+      "ticket": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+    },
+    {
+      "name": "= padding",
+      "ticket": "thc_tk_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh="
+    },
+    {
+      "name": "a + in the secret, the standard alphabet",
+      "ticket": "thc_tk_+AECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+    },
+    {
+      "name": "a / in the secret, the standard alphabet",
+      "ticket": "thc_tk_/AECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+    },
+    {
+      "name": "a percent-escaped underscore, 50 characters",
+      "ticket": "thc_tk_%5FCAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+    },
+    {
+      "name": "a second spelling of the same bytes, its last character's spare bits set",
+      "ticket": "thc_tk_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHhB"
+    },
+    {
+      "name": "a ticket twice",
+      "ticket": "thc_tk_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8thc_tk_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+    },
+    {
+      "name": "an API token",
+      "ticket": "thc_9f3c0a7be41d2c58.AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+    },
+    {
+      "name": "an API token cut to 50 characters",
+      "ticket": "thc_9f3c0a7be41d2c58.AAECAwQFBgcICQoLDA0ODxAREhMUF"
+    },
+    {
+      "name": "the ticket's hash",
+      "ticket": "183cd0fd86b3b8c2f8a62c8a9b2e91013b8e598d92d387a1cb5e1cf011e0b823"
+    }
+  ]
+}

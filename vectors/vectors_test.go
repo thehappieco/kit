@@ -183,7 +183,15 @@ func TestSpecCitations(t *testing.T) {
 			Runs       []named `json:"runs"`
 			// Kit v0.13.0's.
 			Bodies []named `json:"bodies"`
-			Clean  []struct {
+			// Kit v0.15.0's.
+			Tickets    []named `json:"tickets"`
+			Redeems    []named `json:"redeems"`
+			Statements []named `json:"statements"`
+			Calls      []named `json:"calls"`
+			Reads      []named `json:"reads"`
+			Endings    []named `json:"outcomes"`
+			Words      []named `json:"words"`
+			Clean      []struct {
 				Raw string `json:"raw"`
 			} `json:"clean"`
 			Hints []struct {
@@ -213,6 +221,8 @@ func TestSpecCitations(t *testing.T) {
 			"records": f.Records, "feeds": f.Feeds, "applied": f.Applied, "usage": f.Usage, "actions": f.Actions,
 			"sections": f.Sections, "persons": f.Persons, "commands": f.Commands, "results": f.Results,
 			"batches": f.Batches, "macs": f.MACs, "pairings": f.Pairings, "pages": f.Pages,
+			"tickets": f.Tickets, "redeems": f.Redeems, "statements": f.Statements, "calls": f.Calls, "reads": f.Reads,
+			"outcomes": f.Endings, "words": f.Words,
 			"gets": f.Gets, "sequences": f.Sequences, "versions": f.Versions, "links": f.Links, "resets": f.Resets,
 			"freeze": f.Freeze, "caps": f.Caps, "codes_after": f.CodesAfter, "places": f.Places, "trial_stops": f.TrialStops,
 			"cap_stops": f.CapStops, "placed_at": f.PlacedAt, "link_outcomes": f.Outcomes, "reports": f.Reports, "intake": f.Intake, "dates": f.Dates, "floors": f.Floors,
@@ -870,8 +880,17 @@ func TestPlatformContractVectorFiles(t *testing.T) {
 		Decisions  []named `json:"decisions"`
 		Runs       []named `json:"runs"`
 		// Kit v0.13.0's.
-		Bodies  []named `json:"bodies"`
-		Classes []struct {
+		Bodies []named `json:"bodies"`
+		// Kit v0.15.0's.
+		Tickets    []named `json:"tickets"`
+		Redeems    []named `json:"redeems"`
+		Statements []named `json:"statements"`
+		Acts       []named `json:"acts"`
+		Calls      []named `json:"calls"`
+		Reads      []named `json:"reads"`
+		Endings    []named `json:"outcomes"`
+		Words      []named `json:"words"`
+		Classes    []struct {
 			Code       string `json:"code"`
 			Tightening bool   `json:"tightening"`
 			Class      string `json:"class"`
@@ -959,6 +978,18 @@ func TestPlatformContractVectorFiles(t *testing.T) {
 		// the account document's address_book judged apart.
 		{"wire-v014.json", "wire-v014", "kit v0.14.0", true, "bb4365e85336dec499c67c876168b5ac1c995b1df88ac7cfd5fcce0d7534ed2b",
 			"documents 33 (29 valid), feeds 5 (3 valid)"},
+		// Kit v0.15.0's, from the platform's design of a ticketed act
+		// (everything-in-the-console.md, section 5) at 1d335636.
+		{"tickets.json", "tickets", "kit v0.15.0", false, "6a7ac27726d611a720c5d3b85ccc55cb0355ea041117ca4a2ec6a628ed2e56d5",
+			"refused 22, tickets 4"},
+		{"wire-tickets.json", "wire-tickets", "kit v0.15.0", true, "9670f5c67e7f92cc50f40ed39ffbcb13c17a1d46d31029a4331e978700f6c9c6",
+			"answers 33 (10 valid), redeems 37 (8 valid)"},
+		{"signin-statements.json", "signin-statements", "kit v0.15.0", true, "93b06464a2701bef85aba2fd788b404e2d282245240054cee1f3b0ff209941f6",
+			"statements 61 (claim 30, header 7, malformed 7, ok 10, signature 6, unknown_key 1)"},
+		{"wire-ticket-calls.json", "wire-ticket-calls", "kit v0.15.0", false, "050fdd9c6e68acc33d47c89599ff5fd68da0ddaa256d2998624985356ece22cc",
+			"acts 6, calls 29 (6 valid), reads 8 (1 valid), outcomes 118 (43 valid), words 33"},
+		{"wire-v015.json", "wire-v015", "kit v0.15.0", false, "68aefb9382277aa6431a0c606ff76ad09d9e72e8114199ec6fda55756fb576c9",
+			"sections 19 (5 valid)"},
 	}
 	entries, err := fs.ReadDir(vectors.FS, "platform/contract-v1")
 	if err != nil {
@@ -1021,6 +1052,14 @@ func TestPlatformContractVectorFiles(t *testing.T) {
 					parts = append(parts, fmt.Sprintf("%s %d", a, actions[a]))
 				}
 				counts = append(counts, fmt.Sprintf("%s %d (%s)", name, len(cases), strings.Join(parts, ", ")))
+			case name == "statements":
+				var parts []string
+				for _, r := range slices.Sorted(maps.Keys(results)) {
+					parts = append(parts, fmt.Sprintf("%s %d", r, results[r]))
+				}
+				counts = append(counts, fmt.Sprintf("%s %d (%s)", name, len(cases), strings.Join(parts, ", ")))
+			case name == "refused" && w.kind == "tickets":
+				counts = append(counts, fmt.Sprintf("%s %d", name, len(cases)))
 			case name == "reading_keys":
 				counts = append(counts, fmt.Sprintf("%s %d (ok %d, encoding %d, not_canonical %d, low_order %d, fingerprint %d)", name, len(cases),
 					results["ok"], results["encoding"], results["not_canonical"], results["low_order"], results["fingerprint"]))
@@ -1087,6 +1126,8 @@ func TestPlatformContractVectorFiles(t *testing.T) {
 			{"cap_stops", f.CapStops}, {"placed_at", f.PlacedAt}, {"link_outcomes", f.Outcomes}, {"reports", f.Reports}, {"intake", f.Intake}, {"dates", f.Dates}, {"floors", f.Floors},
 			{"codes", f.Codes}, {"meet", f.Meet}, {"differ", f.Differ}, {"no_code", f.NoCode}, {"orders", f.Orders},
 			{"decisions", f.Decisions}, {"runs", f.Runs}, {"bodies", f.Bodies},
+			{"tickets", f.Tickets}, {"redeems", f.Redeems}, {"statements", f.Statements}, {"acts", f.Acts}, {"calls", f.Calls}, {"reads", f.Reads},
+			{"outcomes", f.Endings}, {"words", f.Words},
 		} {
 			list(l.name, l.cases)
 		}

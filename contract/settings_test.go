@@ -259,3 +259,21 @@ func TestADocumentAtItsCallsLimitIsValidAndOneByteMoreIsNot(t *testing.T) {
 		}
 	}
 }
+
+// null is refused by a plain json.Unmarshal too, which reads it as absent for
+// every other list.
+func TestATicketActsNullIsRefusedByAnyReader(t *testing.T) {
+	with := func(member string) string {
+		return `{"section":"email-accounts"` + member + `}`
+	}
+	var d contract.SettingsDoc
+	if err := json.Unmarshal([]byte(with(`,"ticket_acts":null`)), &d); err == nil {
+		t.Error("null was read")
+	}
+	if err := json.Unmarshal([]byte(with(`,"ticket_acts":[]`)), &d); err != nil || d.TicketActs == nil {
+		t.Errorf("an empty list: %v", err)
+	}
+	if b, err := json.Marshal(contract.SettingsDoc{}); err != nil || strings.Contains(string(b), "ticket_acts") {
+		t.Errorf("absent, written %s, %v", b, err)
+	}
+}

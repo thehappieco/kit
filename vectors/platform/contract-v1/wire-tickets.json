@@ -1,0 +1,943 @@
+{
+  "format": "thehappie-contract/vectors",
+  "version": 1,
+  "kind": "wire-tickets",
+  "description": "The redeem of a ticket (SPEC section 11.25). redeems: bodies of POST /contract/v1/tickets/redeem that app signs, valid when the platform takes them: read strictly (one object, no member twice or unknown, every name exactly as written, every member present, null only for item_id), a ticket, an act of app's, a workspace, and an item exactly where the act names one. answers: the platform's answers as an app reads them: a member it does not know ignored, every member present and exactly named, and an unknown v, type or act refused. Their statement is not judged here (signin-statements.json).",
+  "redeems": [
+    {
+      "name": "mailbox.add",
+      "app": "mailie",
+      "value": {
+        "ticket": "thc_tk_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+        "act": "mailbox.add",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null
+      },
+      "valid": true
+    },
+    {
+      "name": "mailbox.add: an item exactly where it names one",
+      "app": "mailie",
+      "value": {
+        "ticket": "thc_tk_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+        "act": "mailbox.add",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": "acc_7f3a"
+      },
+      "valid": false
+    },
+    {
+      "name": "mailbox.password",
+      "app": "mailie",
+      "value": {
+        "ticket": "thc_tk_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+        "act": "mailbox.password",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": "acc_7f3a"
+      },
+      "valid": true
+    },
+    {
+      "name": "mailbox.password: an item exactly where it names one",
+      "app": "mailie",
+      "value": {
+        "ticket": "thc_tk_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+        "act": "mailbox.password",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null
+      },
+      "valid": false
+    },
+    {
+      "name": "mailbox.link_start",
+      "app": "mailie",
+      "value": {
+        "ticket": "thc_tk_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+        "act": "mailbox.link_start",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null
+      },
+      "valid": true
+    },
+    {
+      "name": "mailbox.link_start: an item exactly where it names one",
+      "app": "mailie",
+      "value": {
+        "ticket": "thc_tk_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+        "act": "mailbox.link_start",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": "acc_7f3a"
+      },
+      "valid": false
+    },
+    {
+      "name": "mailbox.link_finish",
+      "app": "mailie",
+      "value": {
+        "ticket": "thc_tk_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+        "act": "mailbox.link_finish",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": "lnk_9c2e"
+      },
+      "valid": true
+    },
+    {
+      "name": "mailbox.link_finish: an item exactly where it names one",
+      "app": "mailie",
+      "value": {
+        "ticket": "thc_tk_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+        "act": "mailbox.link_finish",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null
+      },
+      "valid": false
+    },
+    {
+      "name": "mailbox.authorize_start",
+      "app": "mailie",
+      "value": {
+        "ticket": "thc_tk_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+        "act": "mailbox.authorize_start",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": "acc_7f3a"
+      },
+      "valid": true
+    },
+    {
+      "name": "mailbox.authorize_start: an item exactly where it names one",
+      "app": "mailie",
+      "value": {
+        "ticket": "thc_tk_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+        "act": "mailbox.authorize_start",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null
+      },
+      "valid": false
+    },
+    {
+      "name": "mailbox.authorize_finish",
+      "app": "mailie",
+      "value": {
+        "ticket": "thc_tk_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+        "act": "mailbox.authorize_finish",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": "acc_7f3a"
+      },
+      "valid": true
+    },
+    {
+      "name": "mailbox.authorize_finish: an item exactly where it names one",
+      "app": "mailie",
+      "value": {
+        "ticket": "thc_tk_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+        "act": "mailbox.authorize_finish",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null
+      },
+      "valid": false
+    },
+    {
+      "name": "the reference app",
+      "app": "fakeproduct",
+      "value": {
+        "ticket": "thc_tk_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+        "act": "mailbox.add",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null
+      },
+      "valid": true
+    },
+    {
+      "name": "an item id of 64 characters",
+      "app": "mailie",
+      "value": {
+        "ticket": "thc_tk_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+        "act": "mailbox.password",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "valid": true
+    },
+    {
+      "name": "another app's act, from wappie",
+      "app": "wappie",
+      "value": {
+        "ticket": "thc_tk_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+        "act": "mailbox.add",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null
+      },
+      "valid": false
+    },
+    {
+      "name": "another app",
+      "app": "otherapp",
+      "value": {
+        "ticket": "thc_tk_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+        "act": "mailbox.add",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null
+      },
+      "valid": false
+    },
+    {
+      "name": "an act nobody has",
+      "app": "mailie",
+      "value": {
+        "ticket": "thc_tk_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+        "act": "mailbox.nothing",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null
+      },
+      "valid": false
+    },
+    {
+      "name": "an act in capitals",
+      "app": "mailie",
+      "value": {
+        "ticket": "thc_tk_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+        "act": "Mailbox.add",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null
+      },
+      "valid": false
+    },
+    {
+      "name": "an act of the numbers' release",
+      "app": "mailie",
+      "value": {
+        "ticket": "thc_tk_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+        "act": "number.add",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null
+      },
+      "valid": false
+    },
+    {
+      "name": "a ticket of 49 characters",
+      "app": "mailie",
+      "value": {
+        "ticket": "thc_tk_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh",
+        "act": "mailbox.add",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null
+      },
+      "valid": false
+    },
+    {
+      "name": "a ticket's second spelling",
+      "app": "mailie",
+      "value": {
+        "ticket": "thc_tk_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHhB",
+        "act": "mailbox.add",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null
+      },
+      "valid": false
+    },
+    {
+      "name": "an API token for the ticket",
+      "app": "mailie",
+      "value": {
+        "ticket": "thc_9f3c0a7be41d2c58.AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+        "act": "mailbox.add",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null
+      },
+      "valid": false
+    },
+    {
+      "name": "a workspace in capitals",
+      "app": "mailie",
+      "value": {
+        "ticket": "thc_tk_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+        "act": "mailbox.add",
+        "workspace_id": "0199C0DE-0000-7000-8000-00000000000A",
+        "item_id": null
+      },
+      "valid": false
+    },
+    {
+      "name": "a workspace that is no UUID",
+      "app": "mailie",
+      "value": {
+        "ticket": "thc_tk_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+        "act": "mailbox.add",
+        "workspace_id": "team",
+        "item_id": null
+      },
+      "valid": false
+    },
+    {
+      "name": "an item id of 65 characters",
+      "app": "mailie",
+      "value": {
+        "ticket": "thc_tk_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+        "act": "mailbox.password",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "valid": false
+    },
+    {
+      "name": "an item id with a slash",
+      "app": "mailie",
+      "value": {
+        "ticket": "thc_tk_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+        "act": "mailbox.password",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": "acc/7"
+      },
+      "valid": false
+    },
+    {
+      "name": "an empty item id",
+      "app": "mailie",
+      "value": {
+        "ticket": "thc_tk_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+        "act": "mailbox.password",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": ""
+      },
+      "valid": false
+    },
+    {
+      "name": "no item_id",
+      "app": "mailie",
+      "value": {
+        "ticket": "thc_tk_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+        "act": "mailbox.add",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a"
+      },
+      "valid": false
+    },
+    {
+      "name": "no ticket",
+      "app": "mailie",
+      "value": {
+        "act": "mailbox.add",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null
+      },
+      "valid": false
+    },
+    {
+      "name": "ticket null",
+      "app": "mailie",
+      "value": {
+        "ticket": null,
+        "act": "mailbox.add",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null
+      },
+      "valid": false
+    },
+    {
+      "name": "act null",
+      "app": "mailie",
+      "value": {
+        "ticket": "thc_tk_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+        "act": null,
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null
+      },
+      "valid": false
+    },
+    {
+      "name": "a member the platform does not know",
+      "app": "mailie",
+      "value": {
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "ticket": "thc_tk_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+        "act": "mailbox.add",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null
+      },
+      "valid": false
+    },
+    {
+      "name": "act twice",
+      "app": "mailie",
+      "value": {
+        "ticket": "thc_tk_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+        "act": "mailbox.password",
+        "act": "mailbox.add",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null
+      },
+      "valid": false
+    },
+    {
+      "name": "Act for act",
+      "app": "mailie",
+      "value": {
+        "ticket": "thc_tk_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+        "Act": "mailbox.add",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null
+      },
+      "valid": false
+    },
+    {
+      "name": "item_id a number",
+      "app": "mailie",
+      "value": {
+        "ticket": "thc_tk_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+        "act": "mailbox.add",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": 7
+      },
+      "valid": false
+    },
+    {
+      "name": "a list",
+      "app": "mailie",
+      "value": [
+        {
+          "ticket": "thc_tk_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+          "act": "mailbox.add",
+          "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+          "item_id": null
+        }
+      ],
+      "valid": false
+    },
+    {
+      "name": "null",
+      "app": "mailie",
+      "value": null,
+      "valid": false
+    }
+  ],
+  "answers": [
+    {
+      "name": "mailbox.add",
+      "value": {
+        "v": 1,
+        "type": "ticket",
+        "app": "mailie",
+        "act": "mailbox.add",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null,
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "doc_version": 7,
+        "statement": "eyJ.e30.AA"
+      },
+      "valid": true
+    },
+    {
+      "name": "mailbox.add: an item exactly where it names one",
+      "value": {
+        "v": 1,
+        "type": "ticket",
+        "app": "mailie",
+        "act": "mailbox.add",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": "acc_7f3a",
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "doc_version": 7,
+        "statement": "eyJ.e30.AA"
+      },
+      "valid": false
+    },
+    {
+      "name": "mailbox.password",
+      "value": {
+        "v": 1,
+        "type": "ticket",
+        "app": "mailie",
+        "act": "mailbox.password",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": "acc_7f3a",
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "doc_version": 7,
+        "statement": "eyJ.e30.AA"
+      },
+      "valid": true
+    },
+    {
+      "name": "mailbox.password: an item exactly where it names one",
+      "value": {
+        "v": 1,
+        "type": "ticket",
+        "app": "mailie",
+        "act": "mailbox.password",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null,
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "doc_version": 7,
+        "statement": "eyJ.e30.AA"
+      },
+      "valid": false
+    },
+    {
+      "name": "mailbox.link_start",
+      "value": {
+        "v": 1,
+        "type": "ticket",
+        "app": "mailie",
+        "act": "mailbox.link_start",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null,
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "doc_version": 7,
+        "statement": "eyJ.e30.AA"
+      },
+      "valid": true
+    },
+    {
+      "name": "mailbox.link_start: an item exactly where it names one",
+      "value": {
+        "v": 1,
+        "type": "ticket",
+        "app": "mailie",
+        "act": "mailbox.link_start",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": "acc_7f3a",
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "doc_version": 7,
+        "statement": "eyJ.e30.AA"
+      },
+      "valid": false
+    },
+    {
+      "name": "mailbox.link_finish",
+      "value": {
+        "v": 1,
+        "type": "ticket",
+        "app": "mailie",
+        "act": "mailbox.link_finish",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": "lnk_9c2e",
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "doc_version": 7,
+        "statement": "eyJ.e30.AA"
+      },
+      "valid": true
+    },
+    {
+      "name": "mailbox.link_finish: an item exactly where it names one",
+      "value": {
+        "v": 1,
+        "type": "ticket",
+        "app": "mailie",
+        "act": "mailbox.link_finish",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null,
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "doc_version": 7,
+        "statement": "eyJ.e30.AA"
+      },
+      "valid": false
+    },
+    {
+      "name": "mailbox.authorize_start",
+      "value": {
+        "v": 1,
+        "type": "ticket",
+        "app": "mailie",
+        "act": "mailbox.authorize_start",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": "acc_7f3a",
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "doc_version": 7,
+        "statement": "eyJ.e30.AA"
+      },
+      "valid": true
+    },
+    {
+      "name": "mailbox.authorize_start: an item exactly where it names one",
+      "value": {
+        "v": 1,
+        "type": "ticket",
+        "app": "mailie",
+        "act": "mailbox.authorize_start",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null,
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "doc_version": 7,
+        "statement": "eyJ.e30.AA"
+      },
+      "valid": false
+    },
+    {
+      "name": "mailbox.authorize_finish",
+      "value": {
+        "v": 1,
+        "type": "ticket",
+        "app": "mailie",
+        "act": "mailbox.authorize_finish",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": "acc_7f3a",
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "doc_version": 7,
+        "statement": "eyJ.e30.AA"
+      },
+      "valid": true
+    },
+    {
+      "name": "mailbox.authorize_finish: an item exactly where it names one",
+      "value": {
+        "v": 1,
+        "type": "ticket",
+        "app": "mailie",
+        "act": "mailbox.authorize_finish",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null,
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "doc_version": 7,
+        "statement": "eyJ.e30.AA"
+      },
+      "valid": false
+    },
+    {
+      "name": "the reference app's",
+      "value": {
+        "v": 1,
+        "type": "ticket",
+        "app": "fakeproduct",
+        "act": "mailbox.add",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null,
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "doc_version": 7,
+        "statement": "eyJ.e30.AA"
+      },
+      "valid": true
+    },
+    {
+      "name": "a member the app does not know, ignored",
+      "value": {
+        "v": 1,
+        "role": "owner",
+        "type": "ticket",
+        "app": "mailie",
+        "act": "mailbox.add",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null,
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "doc_version": 7,
+        "statement": "eyJ.e30.AA"
+      },
+      "valid": true
+    },
+    {
+      "name": "a code the app does not know, ignored",
+      "value": {
+        "v": 1,
+        "code": "x",
+        "type": "ticket",
+        "app": "mailie",
+        "act": "mailbox.add",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null,
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "doc_version": 7,
+        "statement": "eyJ.e30.AA"
+      },
+      "valid": true
+    },
+    {
+      "name": "a statement of 1024 characters",
+      "value": {
+        "v": 1,
+        "type": "ticket",
+        "app": "mailie",
+        "act": "mailbox.add",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null,
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "doc_version": 7,
+        "statement": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "valid": true
+    },
+    {
+      "name": "a statement of 1025 characters",
+      "value": {
+        "v": 1,
+        "type": "ticket",
+        "app": "mailie",
+        "act": "mailbox.add",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null,
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "doc_version": 7,
+        "statement": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "valid": false
+    },
+    {
+      "name": "an empty statement",
+      "value": {
+        "v": 1,
+        "type": "ticket",
+        "app": "mailie",
+        "act": "mailbox.add",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null,
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "doc_version": 7,
+        "statement": ""
+      },
+      "valid": false
+    },
+    {
+      "name": "v 2",
+      "value": {
+        "v": 2,
+        "type": "ticket",
+        "app": "mailie",
+        "act": "mailbox.add",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null,
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "doc_version": 7,
+        "statement": "eyJ.e30.AA"
+      },
+      "valid": false
+    },
+    {
+      "name": "another type",
+      "value": {
+        "v": 1,
+        "type": "account",
+        "app": "mailie",
+        "act": "mailbox.add",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null,
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "doc_version": 7,
+        "statement": "eyJ.e30.AA"
+      },
+      "valid": false
+    },
+    {
+      "name": "an act the app does not know",
+      "value": {
+        "v": 1,
+        "type": "ticket",
+        "app": "mailie",
+        "act": "mailbox.nothing",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null,
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "doc_version": 7,
+        "statement": "eyJ.e30.AA"
+      },
+      "valid": false
+    },
+    {
+      "name": "another app's act, from wappie",
+      "value": {
+        "v": 1,
+        "type": "ticket",
+        "app": "wappie",
+        "act": "mailbox.add",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null,
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "doc_version": 7,
+        "statement": "eyJ.e30.AA"
+      },
+      "valid": false
+    },
+    {
+      "name": "doc_version 0",
+      "value": {
+        "v": 1,
+        "type": "ticket",
+        "app": "mailie",
+        "act": "mailbox.add",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null,
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "doc_version": 0,
+        "statement": "eyJ.e30.AA"
+      },
+      "valid": false
+    },
+    {
+      "name": "doc_version past 2^53-1",
+      "value": {
+        "v": 1,
+        "type": "ticket",
+        "app": "mailie",
+        "act": "mailbox.add",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null,
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "doc_version": 9007199254740992,
+        "statement": "eyJ.e30.AA"
+      },
+      "valid": false
+    },
+    {
+      "name": "doc_version 7.0",
+      "value": {
+        "v": 1,
+        "type": "ticket",
+        "app": "mailie",
+        "act": "mailbox.add",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null,
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "doc_version": 7.0,
+        "statement": "eyJ.e30.AA"
+      },
+      "valid": false
+    },
+    {
+      "name": "a sub that is no UUID",
+      "value": {
+        "v": 1,
+        "type": "ticket",
+        "app": "mailie",
+        "act": "mailbox.add",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null,
+        "sub": "ana",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "doc_version": 7,
+        "statement": "eyJ.e30.AA"
+      },
+      "valid": false
+    },
+    {
+      "name": "a generation in capitals",
+      "value": {
+        "v": 1,
+        "type": "ticket",
+        "app": "mailie",
+        "act": "mailbox.add",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null,
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "generation": "0199B1E0-0000-7000-8000-000000000001",
+        "doc_version": 7,
+        "statement": "eyJ.e30.AA"
+      },
+      "valid": false
+    },
+    {
+      "name": "sub null",
+      "value": {
+        "v": 1,
+        "type": "ticket",
+        "app": "mailie",
+        "act": "mailbox.add",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null,
+        "sub": null,
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "doc_version": 7,
+        "statement": "eyJ.e30.AA"
+      },
+      "valid": false
+    },
+    {
+      "name": "no item_id",
+      "value": {
+        "v": 1,
+        "type": "ticket",
+        "app": "mailie",
+        "act": "mailbox.add",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "doc_version": 7,
+        "statement": "eyJ.e30.AA"
+      },
+      "valid": false
+    },
+    {
+      "name": "no statement",
+      "value": {
+        "v": 1,
+        "type": "ticket",
+        "app": "mailie",
+        "act": "mailbox.add",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null,
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "doc_version": 7
+      },
+      "valid": false
+    },
+    {
+      "name": "no app",
+      "value": {
+        "v": 1,
+        "type": "ticket",
+        "act": "mailbox.add",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null,
+        "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "doc_version": 7,
+        "statement": "eyJ.e30.AA"
+      },
+      "valid": false
+    },
+    {
+      "name": "Sub for sub",
+      "value": {
+        "v": 1,
+        "type": "ticket",
+        "app": "mailie",
+        "act": "mailbox.add",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "item_id": null,
+        "Sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+        "generation": "0199b1e0-0000-7000-8000-000000000001",
+        "doc_version": 7,
+        "statement": "eyJ.e30.AA"
+      },
+      "valid": false
+    },
+    {
+      "name": "a list",
+      "value": [
+        {
+          "v": 1,
+          "type": "ticket",
+          "app": "mailie",
+          "act": "mailbox.add",
+          "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+          "item_id": null,
+          "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+          "generation": "0199b1e0-0000-7000-8000-000000000001",
+          "doc_version": 7,
+          "statement": "eyJ.e30.AA"
+        }
+      ],
+      "valid": false
+    }
+  ]
+}

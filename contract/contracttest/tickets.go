@@ -111,22 +111,22 @@ func (o *ticketOffice) drop() { clear(o.held) }
 type ticketApp struct {
 	// redeems is the app's own rate of redeems, and unsignedRedeems the one,
 	// twice as high, that a redeem meets before its signature.
-	redeems, unsignedRedeems redeemBucket
+	redeems, unsignedRedeems rateBucket
 	statement                StatementFault
 }
 
 func newTicketApp(perSecond int) ticketApp {
-	return ticketApp{redeems: redeemBucket{rate: float64(perSecond), left: float64(perSecond)}, unsignedRedeems: redeemBucket{rate: 2 * float64(perSecond), left: 2 * float64(perSecond)}}
+	return ticketApp{redeems: rateBucket{rate: float64(perSecond), left: float64(perSecond)}, unsignedRedeems: rateBucket{rate: 2 * float64(perSecond), left: 2 * float64(perSecond)}}
 }
 
-// redeemBucket holds a second's worth of requests.
-type redeemBucket struct {
+// rateBucket holds a second's worth of requests of one kind.
+type rateBucket struct {
 	rate, left float64
 	at         time.Time
 }
 
-// allowRedeem spends one of b's, filled at its rate.
-func (p *Platform) allowRedeem(b *redeemBucket, now time.Time) bool {
+// spend spends one of b's, filled at its rate.
+func (p *Platform) spend(b *rateBucket, now time.Time) bool {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	if since := now.Sub(b.at).Seconds(); since > 0 {

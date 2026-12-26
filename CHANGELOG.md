@@ -2,6 +2,32 @@
 
 One version covers both languages. Before 1.0.0 a minor version may change APIs but never bytes; a patch changes neither.
 
+## v0.16.0
+
+The release date is the tag's.
+
+> **Wappie: do not take this kit until the platform's release that reads it is live.** Taking it is by itself enough to break the console's view of Wappie. Wappie sends any stored end reason that `contract.EndReasons` holds, its database already stores `credentials_revoked` after a recovery, and this kit's list now holds it. A platform on an earlier kit refuses the whole `mcp` or `integrations` section that carries the word.
+
+**The order**, each step only once the one before is live:
+
+1. the platform: the pin and the code that reads Mailie's section, in one release (a platform that has the pin alone must not read Mailie's `mcp` as Wappie's type);
+2. Mailie: sends its `mcp` section and lists its kinds;
+3. Wappie: takes this kit.
+
+The platform does not go back below its release while an app sends any of it.
+
+- Mailie's `mcp` settings section (SPEC section 11.19, spec version 16; the platform's decision 0080), Go, package `contract`: `MailieMCPSettings`, `MailieMCPSwitch`, `MailieMCPConnection`, `MailieMCPConsent`, `MailieMCPItem`, `MailieMCPActivity`, whose comments say what each count counts; the lists `MailieServerAllows` (with `MailieAllowRead` and the other five) and `MailieEndReasons`; `SwitchAssistants`, and `MCPSwitches(app)`, each app's switches. `mcp` is now one section name of two apps with a type each: `DecodeData` gives a `*MailieMCPSettings` for Mailie and a `*MCPSettings` for Wappie and the reference app.
+- Its six command kinds, in `CommandKinds("mailie")`: `mcp.connection_revoke`, `mcp.connection_seen`, `mcp.switch_on`, `mcp.switch_off`, `mcp.send_pause` and `mcp.send_resume`. A switch command's target is held to the app's own switches: `assistants` for Mailie, the four for Wappie. Mailie's `mcp.switch_off` has no `also_off`.
+- `credentials_revoked` in `EndReasons`, last: Wappie's connections and AI integrations that a recovery of the account ended. See the warning above.
+- When Mailie's MCP refuses in a pause (SPEC section 11.20), as text and four vectors. It is Mailie's MCP alone: no function, type or rule of any other app or of Mailie's keys changes.
+- `contracttest`, the fake platform, follows the platform's contract in two places where it did not:
+  - an app's `DELETE` of a source it feeds is always taken (SPEC section 11.22): with no grant, while the book waits after a restore, for an account the app does not follow and for a disabled one. `not_found` from `Client.DeleteBookSource` then means only that the app has no such source there. An unsubscribe deletes none, as before.
+  - a selector GET is metered before its nonce is admitted, so one over the rate can be sent again as it was; and past twice its rate it is refused before its signature, unsigned, which `Client.TokenBySelector` gives as `ErrUnverified` and not as a `*Refusal`.
+- One vector file, `platform/contract-v1/wire-v016.json`. No vector file of an earlier release and no byte of any profile changes. The TypeScript is unchanged but for its version.
+- What may break a caller:
+  - **A consumer that draws end reasons by code** needs a case for `credentials_revoked`, and one that reads `Sections("mailie")` or `CommandKinds("mailie")` meets a new section and six new kinds.
+  - A test over `contracttest` that wanted `not_found` for a feeder's `DELETE` in one of the four cases above, or a signed refusal of every selector GET over the rate.
+
 ## v0.15.0
 
 The release date is the tag's.

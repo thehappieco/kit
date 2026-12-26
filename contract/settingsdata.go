@@ -80,14 +80,38 @@ func AIFunctions() []string { return slices.Clone(aiFunctions) }
 
 // Wappie's revoke reasons (connections[].end_reason,
 // integrations[].end_reason).
+//
+// credentials_revoked, a recovery of the person's account, is kit v0.16.0's,
+// here and in Mailie's list. A platform on an earlier kit refuses the whole
+// mcp or integrations section that carries it. An app that sends whatever
+// reason it stored that this list holds begins to send it by taking this kit
+// alone, so it takes this kit only once the platform's release that reads
+// the word is live.
 var endReasons = []string{
 	"console", "reader", "reuse_detected", "relay_failed", "pending_expired", "expired", "service_removed",
 	"service_disabled", "member_removed", "member_disabled", "access_lost", "ai_key_deleted", "replaced", "idle",
+	"credentials_revoked",
 }
 
 // EndReasons are why Wappie ended an MCP connection or an AI integration.
-// It returns a copy.
+// credentials_revoked is new in kit v0.16.0: see the warning in its
+// changelog before Wappie takes this kit. It returns a copy.
 func EndReasons() []string { return slices.Clone(endReasons) }
+
+// Mailie's end reasons (connections[].end_reason of its mcp section), by the
+// status they come with.
+var (
+	mailieRevokedReasons = []string{
+		"console", "app", "replaced", "reuse_detected", "access_lost", "member_disabled", "credentials_revoked", "restored",
+		"member_removed", "service_disabled",
+	}
+	mailieExpiredReasons = []string{"expired", "idle"}
+)
+
+// MailieEndReasons are why Mailie ended a connection's part in a workspace:
+// first those of a revoked one, then expired and idle, an expired one's. It
+// returns a copy.
+func MailieEndReasons() []string { return slices.Concat(mailieRevokedReasons, mailieExpiredReasons) }
 
 // Wappie's budget hits (connections[].budget_hits[].code).
 var budgetHits = []string{"daily_messages", "daily_attachments", "first_hour_messages", "first_hour_attachments", "network"}
@@ -118,15 +142,57 @@ var serverAllows = []string{AllowMetadata, AllowVerifiedReader, AllowUntestedCli
 // keeps them. Absent means not allowed. It returns a copy.
 func ServerAllows() []string { return slices.Clone(serverAllows) }
 
-// The MCP switches (switches[].switch, and a switch command's target).
+// What Mailie's server allows a workspace (server_allows of its mcp
+// section), in this order: the operator's half only.
+const (
+	MailieAllowRead        = "read"
+	MailieAllowDrafts      = "drafts"
+	MailieAllowOrganise    = "organise"
+	MailieAllowNotes       = "notes"
+	MailieAllowConfirmSend = "confirm_send"
+	MailieAllowListSend    = "list_send"
+)
+
+var mailieServerAllows = []string{
+	MailieAllowRead, MailieAllowDrafts, MailieAllowOrganise, MailieAllowNotes, MailieAllowConfirmSend, MailieAllowListSend,
+}
+
+// MailieServerAllows are the codes of server_allows in Mailie's mcp section,
+// in the order a list keeps them. Absent means not allowed. It returns a
+// copy.
+func MailieServerAllows() []string { return slices.Clone(mailieServerAllows) }
+
+// The MCP switches (switches[].switch, and a switch command's target): the
+// first four are Wappie's.
 const (
 	SwitchText        = "text"
 	SwitchAttachments = "attachments"
 	SwitchDrafts      = "drafts"
 	SwitchAI          = "ai"
+	// SwitchAssistants is Mailie's one switch, in a team: whether assistants
+	// reach its mailboxes at all.
+	SwitchAssistants = "assistants"
 )
 
-var mcpSwitches = []string{SwitchText, SwitchAttachments, SwitchDrafts, SwitchAI}
+var (
+	mcpSwitches       = []string{SwitchText, SwitchAttachments, SwitchDrafts, SwitchAI}
+	mailieMCPSwitches = []string{SwitchAssistants}
+)
+
+// mcpSwitchesOf are app's MCP switches, Validate's own list.
+func mcpSwitchesOf(app string) []string {
+	switch app {
+	case "mailie":
+		return mailieMCPSwitches
+	case "wappie", ReferenceApp:
+		return mcpSwitches
+	}
+	return nil
+}
+
+// MCPSwitches are app's MCP switches: Wappie's four (the reference app's
+// too), Mailie's one, and none for another app. It returns a copy.
+func MCPSwitches(app string) []string { return slices.Clone(mcpSwitchesOf(app)) }
 
 // The bounds of the sections' lists.
 const (
@@ -641,8 +707,8 @@ func (s *MCPSettings) validate(string) error {
 	switch {
 	case !timeOrNull(s.SwitchedAt), s.SwitchedBy != nil && (s.SwitchedAt == nil || !ValidUUID(*s.SwitchedBy)):
 		return invalid("switched_at, switched_by")
-	case !codesOnce(s.ServerAllows, serverAllows):
-		return invalid("server_allows")
+	case !codesInOrder(s.ServerAllows, serverAllows):
+		return invalid("server_allows: each code once, in the list's order")
 	case s.Connections == nil || len(s.Connections) > MaxConnections:
 		return invalid("connections")
 	case s.RenewalsWaiting == nil || len(s.RenewalsWaiting) > MaxRenewalsWaiting:
@@ -651,14 +717,6 @@ func (s *MCPSettings) validate(string) error {
 		return invalid("legacy_tokens")
 	case s.Activity == nil || len(s.Activity) > MaxActivity:
 		return invalid("activity")
-	}
-	last := -1
-	for _, code := range s.ServerAllows {
-		i := slices.Index(serverAllows, code)
-		if i <= last {
-			return invalid("server_allows keeps the list's order")
-		}
-		last = i
 	}
 	seen := map[string]bool{}
 	for _, c := range s.Connections {
@@ -1030,6 +1088,226 @@ func (s *PermissionsSettings) validate(string) error {
 			return invalid("members[]")
 		}
 		seen[m.Sub] = true
+	}
+	return nil
+}
+
+// ---------------------------------------------------------------------------
+// Mailie: mcp
+// ---------------------------------------------------------------------------
+
+// MailieMCPSettings is Mailie's mcp section (kit v0.16.0): the assistants
+// connected to its MCP in one workspace. What a person makes is one
+// connection, which may reach mailboxes of several workspaces; a section
+// holds only its own workspace's part of each, and never says that a part
+// has others elsewhere.
+//
+// Validate cannot tell a team from a personal workspace, which the document
+// does not name: a switch in a personal workspace, or none in a team, is the
+// platform's to judge.
+type MailieMCPSettings struct {
+	// ServerAllows is what Mailie's server allows this workspace
+	// (MailieServerAllows), each code once, in the list's order; [] while
+	// assistants are off there for everyone.
+	ServerAllows []string `json:"server_allows"`
+	// Paused: Mailie answers every call in this workspace api_paused now,
+	// by the last entitlements document it applied. It ends no connection.
+	Paused bool `json:"paused"`
+	// Switches are the team's switches, each once: assistants. [] in a
+	// personal workspace.
+	Switches []MailieMCPSwitch `json:"switches"`
+	// SwitchedAt and SwitchedBy are the last change to any switch. Both are
+	// null while nobody chose, a denied switch's too, and with no switch;
+	// SwitchedBy may be null beside a time (after a restore, or once the
+	// person's account closed).
+	SwitchedAt *Time   `json:"switched_at"`
+	SwitchedBy *string `json:"switched_by"`
+	// Connections are the live ones and those ended in the last 90 days.
+	Connections []MailieMCPConnection `json:"connections"`
+	Activity    []MailieMCPActivity   `json:"activity"`
+}
+
+// MailieMCPSwitch is one switch of a team, as computed.
+type MailieMCPSwitch struct {
+	Switch string `json:"switch"`
+	// Set is the workspace's own choice, an owner's, or null until one is
+	// made, while the switch follows its default: the switch commands'
+	// before and after.
+	Set     *bool `json:"set"`
+	Default bool  `json:"default"`
+	// Operator is the operator's half: allow or deny.
+	Operator string `json:"operator"`
+	// Effective is what assistants get: Set, else Default, under the
+	// operator.
+	Effective bool `json:"effective"`
+	// Changeable is false when the operator denies the switch.
+	Changeable bool `json:"changeable"`
+}
+
+// MailieMCPConnection is a connection's part in this workspace.
+type MailieMCPConnection struct {
+	ID string `json:"id"`
+	// Name is the client's, a clean label, and VerifiedHost the host its
+	// sign-in returned to, which Mailie checked. Neither is ever null.
+	Name         string           `json:"name"`
+	VerifiedHost string           `json:"verified_host"`
+	Status       string           `json:"status"` // active, revoked or expired
+	Consent      MailieMCPConsent `json:"consent"`
+	// Items are the mailboxes it reaches, at least one while active. An
+	// ended one may list none, or one the snapshot no longer holds.
+	Items       []MailieMCPItem `json:"items"`
+	CreatedAt   Time            `json:"created_at"`
+	FirstUsedAt *Time           `json:"first_used_at"` // null together with LastUsedAt
+	LastUsedAt  *Time           `json:"last_used_at"`
+	ExpiresAt   Time            `json:"expires_at"`
+	// EndedAt and EndReason (MailieEndReasons) are null exactly while it is
+	// active; expired and idle are an expired one's, every other reason a
+	// revoked one's.
+	EndedAt   *Time   `json:"ended_at"`
+	EndReason *string `json:"end_reason"`
+	// Consenter is the person who connected it, and SeenBy are who marked
+	// it seen (mcp.connection_seen): with switched_by, the only people the
+	// section names.
+	Consenter  string   `json:"consenter"`
+	SeenBy     []string `json:"seen_by"`
+	SendPaused bool     `json:"send_paused"`
+}
+
+// MailieMCPConsent is what the person let the connection send.
+type MailieMCPConsent struct {
+	// Notes: notes to the mailbox's own address, without confirmation.
+	Notes bool `json:"notes"`
+	// Send is off, confirm (the person confirms each message) or list (to
+	// the listed addresses without asking).
+	Send string `json:"send"`
+}
+
+// MailieMCPItem is a mailbox a connection reaches. Being listed is Read.
+type MailieMCPItem struct {
+	ID string `json:"id"`
+	// Drafts: it may leave drafts there. Organise: it may mark, archive and
+	// move there.
+	Drafts   bool `json:"drafts"`
+	Organise bool `json:"organise"`
+}
+
+// MailieMCPActivity counts what one connection did in the workspace on one
+// UTC day, each thing on the day it happened. It never counts reads. A
+// message cancelled, expired or failed is in none of Sent, Refused and
+// Unknown; failed includes the mail server's own refusal, and a message
+// Mailie stops after the person was asked (a limit met, Read lost), which
+// stays in Asked alone.
+type MailieMCPActivity struct {
+	Day        string `json:"day"`
+	Connection string `json:"connection"`
+	// Drafts an assistant saved or replaced. One it deleted does not count.
+	Drafts int64 `json:"drafts"`
+	// Changes are the messages an assistant's call really changed (marked,
+	// archived, moved, sent to trash or junk), each once per call. An undo
+	// counts as a change.
+	Changes int64 `json:"changes"`
+	// Sent are the messages the mail server accepted, whether the person was
+	// asked or not, notes to self included.
+	Sent int64 `json:"sent"`
+	// Asked are the messages put before the person, each once, whatever
+	// became of them: the same message may count later in Sent or Unknown.
+	Asked int64 `json:"asked"`
+	// Refused are the calls to send that Mailie turned down at once: nothing
+	// was put before the person, and nothing was dialled.
+	Refused int64 `json:"refused"`
+	// Unknown are the messages Mailie began to hand to the server without
+	// learning the outcome, never in Sent too.
+	Unknown int64 `json:"unknown"`
+}
+
+var mailieConsentSends = []string{"off", "confirm", "list"}
+
+func (s *MailieMCPSettings) validate(string) error {
+	switch {
+	case !codesInOrder(s.ServerAllows, mailieServerAllows):
+		return invalid("server_allows: each code once, in the list's order")
+	case s.Switches == nil:
+		return invalid("switches")
+	case !timeOrNull(s.SwitchedAt), s.SwitchedBy != nil && (s.SwitchedAt == nil || !ValidUUID(*s.SwitchedBy)):
+		return invalid("switched_at, switched_by")
+	case len(s.Switches) == 0 && s.SwitchedAt != nil:
+		return invalid("switched_at is null with no switch")
+	case s.Connections == nil || len(s.Connections) > MaxConnections:
+		return invalid("connections")
+	case s.Activity == nil || len(s.Activity) > MaxActivity:
+		return invalid("activity")
+	}
+	switches := map[string]bool{}
+	for _, sw := range s.Switches {
+		switch {
+		case !oneOf(sw.Switch, mailieMCPSwitches) || switches[sw.Switch]:
+			return invalid("switches[].switch")
+		case sw.Operator != "allow" && sw.Operator != "deny":
+			return invalid("switches[].operator")
+		case sw.Operator == "deny" && (sw.Effective || sw.Changeable):
+			return invalid("switches[]: a switch the operator denies is neither effective nor changeable")
+		}
+		switches[sw.Switch] = true
+	}
+	seen := map[string]bool{}
+	for _, c := range s.Connections {
+		if err := c.validate(); err != nil {
+			return err
+		}
+		if seen[c.ID] {
+			return invalid("a connection appears twice")
+		}
+		seen[c.ID] = true
+	}
+	days := map[[2]string]bool{}
+	for _, a := range s.Activity {
+		counts := []int64{a.Drafts, a.Changes, a.Sent, a.Asked, a.Refused, a.Unknown}
+		key := [2]string{a.Day, a.Connection}
+		if !ValidDay(a.Day) || !ValidItemID(a.Connection) || slices.Min(counts) < 0 || slices.Max(counts) < 1 || days[key] {
+			return invalid("activity[]: a day with activity, each (day, connection) once")
+		}
+		days[key] = true
+	}
+	return nil
+}
+
+func (c MailieMCPConnection) validate() error {
+	reasons := map[string][]string{"revoked": mailieRevokedReasons, "expired": mailieExpiredReasons}[c.Status]
+	active := c.Status == "active"
+	switch {
+	case !ValidItemID(c.ID):
+		return invalid("connections[].id")
+	case !ValidLabel(c.Name):
+		return invalid("connections[].name")
+	case !ValidHost(c.VerifiedHost):
+		return invalid("connections[].verified_host")
+	case !active && reasons == nil:
+		return invalid("connections[].status")
+	case !oneOf(c.Consent.Send, mailieConsentSends):
+		return invalid("connections[].consent.send")
+	case c.Items == nil || len(c.Items) > MaxSectionItems:
+		return invalid("connections[].items")
+	case active && len(c.Items) == 0:
+		return invalid("connections[]: an active connection reaches a mailbox")
+	case c.CreatedAt.IsZero(), c.ExpiresAt.IsZero(), !timeOrNull(c.FirstUsedAt), !timeOrNull(c.LastUsedAt), !timeOrNull(c.EndedAt):
+		return invalid("connections[]: a time")
+	case (c.FirstUsedAt == nil) != (c.LastUsedAt == nil):
+		return invalid("connections[]: first_used_at and last_used_at are null together")
+	case active != (c.EndedAt == nil), active != (c.EndReason == nil):
+		return invalid("connections[]: ended_at and end_reason are null exactly while it is active")
+	case !active && !oneOf(*c.EndReason, reasons):
+		return invalid("connections[].end_reason is not one of its status")
+	case !ValidUUID(c.Consenter):
+		return invalid("connections[].consenter")
+	case !idsOnce(c.SeenBy, MaxSeenBy, ValidUUID):
+		return invalid("connections[].seen_by")
+	}
+	items := map[string]bool{}
+	for _, it := range c.Items {
+		if !ValidItemID(it.ID) || items[it.ID] {
+			return invalid("connections[].items[]")
+		}
+		items[it.ID] = true
 	}
 	return nil
 }

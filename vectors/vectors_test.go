@@ -191,7 +191,9 @@ func TestSpecCitations(t *testing.T) {
 			Reads      []named `json:"reads"`
 			Endings    []named `json:"outcomes"`
 			Words      []named `json:"words"`
-			Clean      []struct {
+			// Kit v0.16.0's.
+			Pauses []named `json:"mailie_mcp_pauses"`
+			Clean  []struct {
 				Raw string `json:"raw"`
 			} `json:"clean"`
 			Hints []struct {
@@ -222,7 +224,7 @@ func TestSpecCitations(t *testing.T) {
 			"sections": f.Sections, "persons": f.Persons, "commands": f.Commands, "results": f.Results,
 			"batches": f.Batches, "macs": f.MACs, "pairings": f.Pairings, "pages": f.Pages,
 			"tickets": f.Tickets, "redeems": f.Redeems, "statements": f.Statements, "calls": f.Calls, "reads": f.Reads,
-			"outcomes": f.Endings, "words": f.Words,
+			"outcomes": f.Endings, "words": f.Words, "mailie_mcp_pauses": f.Pauses,
 			"gets": f.Gets, "sequences": f.Sequences, "versions": f.Versions, "links": f.Links, "resets": f.Resets,
 			"freeze": f.Freeze, "caps": f.Caps, "codes_after": f.CodesAfter, "places": f.Places, "trial_stops": f.TrialStops,
 			"cap_stops": f.CapStops, "placed_at": f.PlacedAt, "link_outcomes": f.Outcomes, "reports": f.Reports, "intake": f.Intake, "dates": f.Dates, "floors": f.Floors,
@@ -824,6 +826,7 @@ func TestPlatformContractVectorFiles(t *testing.T) {
 		Result string `json:"result"`
 		Step   int    `json:"step"`
 		Action string `json:"action"`
+		Answer string `json:"answer"`
 	}
 	type file struct {
 		Format    string  `json:"format"`
@@ -890,7 +893,9 @@ func TestPlatformContractVectorFiles(t *testing.T) {
 		Reads      []named `json:"reads"`
 		Endings    []named `json:"outcomes"`
 		Words      []named `json:"words"`
-		Classes    []struct {
+		// Kit v0.16.0's.
+		Pauses  []named `json:"mailie_mcp_pauses"`
+		Classes []struct {
 			Code       string `json:"code"`
 			Tightening bool   `json:"tightening"`
 			Class      string `json:"class"`
@@ -990,6 +995,10 @@ func TestPlatformContractVectorFiles(t *testing.T) {
 			"acts 6, calls 29 (6 valid), reads 8 (1 valid), outcomes 118 (43 valid), words 33"},
 		{"wire-v015.json", "wire-v015", "kit v0.15.0", false, "68aefb9382277aa6431a0c606ff76ad09d9e72e8114199ec6fda55756fb576c9",
 			"sections 19 (5 valid)"},
+		// Kit v0.16.0's, from the platform's settled design of Mailie's mcp
+		// section (mailie-mcp-section.md) at 2dea495a.
+		{"wire-v016.json", "wire-v016", "kit v0.16.0", false, "587abc47264d9e9fbcf6c57489e2b9b5d006a0cf58ef200b1ae1a5025e415dc7",
+			"sections 98 (28 valid), commands 23 (10 valid), results 31 (23 valid), mailie_mcp_pauses 4 (refuse 3, serve 1)"},
 	}
 	entries, err := fs.ReadDir(vectors.FS, "platform/contract-v1")
 	if err != nil {
@@ -1058,6 +1067,12 @@ func TestPlatformContractVectorFiles(t *testing.T) {
 					parts = append(parts, fmt.Sprintf("%s %d", r, results[r]))
 				}
 				counts = append(counts, fmt.Sprintf("%s %d (%s)", name, len(cases), strings.Join(parts, ", ")))
+			case name == "mailie_mcp_pauses":
+				answers := map[string]int{}
+				for _, c := range cases {
+					answers[c.Answer]++
+				}
+				counts = append(counts, fmt.Sprintf("%s %d (refuse %d, serve %d)", name, len(cases), answers["refuse"], answers["serve"]))
 			case name == "refused" && w.kind == "tickets":
 				counts = append(counts, fmt.Sprintf("%s %d", name, len(cases)))
 			case name == "reading_keys":
@@ -1127,7 +1142,7 @@ func TestPlatformContractVectorFiles(t *testing.T) {
 			{"codes", f.Codes}, {"meet", f.Meet}, {"differ", f.Differ}, {"no_code", f.NoCode}, {"orders", f.Orders},
 			{"decisions", f.Decisions}, {"runs", f.Runs}, {"bodies", f.Bodies},
 			{"tickets", f.Tickets}, {"redeems", f.Redeems}, {"statements", f.Statements}, {"acts", f.Acts}, {"calls", f.Calls}, {"reads", f.Reads},
-			{"outcomes", f.Endings}, {"words", f.Words},
+			{"outcomes", f.Endings}, {"words", f.Words}, {"mailie_mcp_pauses", f.Pauses},
 		} {
 			list(l.name, l.cases)
 		}

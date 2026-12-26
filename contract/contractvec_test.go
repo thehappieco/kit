@@ -97,6 +97,8 @@ func Generate() ([]File, error) {
 		{"signin-statements.json", signInStatements},
 		{"wire-ticket-calls.json", wireTicketCalls},
 		{"wire-v015.json", wireV015},
+		// Kit v0.16.0: Mailie's mcp section, and what rides its release.
+		{"wire-v016.json", wireV016},
 	} {
 		v, err := gen.make()
 		if err != nil {

@@ -12,7 +12,9 @@ package contracttest
 // account, once its signature holds, else a signed rate_limited. Then it is
 // not_found, signed, unless the app follows the account, the account is
 // active, and the person allowed the app; only the read of the book answers
-// a stopped app, and only the reconciling needs no grant.
+// a stopped app, and only the reconciling needs no grant. The deletion of a
+// source asks for none of it: an app's DELETE of its own source is always
+// taken, and not_found means only that it has no such source there.
 
 import (
 	"bytes"
@@ -388,6 +390,7 @@ const (
 	feederOnly        // the feeder, allowed
 	noGrant           // the feeder, allowed or not
 	orStopped         // an app allowed or stopped
+	ownSource         // any app, whatever the account: serve looks for the app's own source
 )
 
 var bookNotFound = refusal(contract.CodeNotFound, "not found")
@@ -413,6 +416,10 @@ func (p *Platform) inBook(rq *request, who int, body interface{ Validate() error
 		}
 	} else if decodeContract(rq.body, body) != nil || body.Validate() != nil {
 		return refusal(contract.CodeInvalid, "the body is not valid")
+	}
+	if who == ownSource {
+		c.book = p.books[c.sub]
+		return serve(c)
 	}
 	a := p.accounts[c.sub]
 	if a == nil || a.disabled || !rq.app.follows[c.sub] || (who == feederOnly || who == noGrant) && rq.app.id != p.feeder {
@@ -519,9 +526,15 @@ func (p *Platform) addBookSource(rq *request) answer {
 	})
 }
 
-// deleteBookSource answers DELETE {book}/sources/{id}.
+// deleteBookSource answers DELETE {book}/sources/{id}, taken for every
+// source the app feeds: with no grant, while the book waits after a restore,
+// whether or not the app follows the account, and whatever the account's
+// status. A closed account has no book, and so no source.
 func (p *Platform) deleteBookSource(rq *request) answer {
-	return p.inBook(rq, feederOnly, nil, func(c *bookCall) answer {
+	return p.inBook(rq, ownSource, nil, func(c *bookCall) answer {
+		if c.book == nil {
+			return bookNotFound
+		}
 		if s := c.book.source(c.ids[0]); s == nil || s.app != rq.app.id {
 			return bookNotFound
 		}

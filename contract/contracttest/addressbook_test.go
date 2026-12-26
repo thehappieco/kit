@@ -10,6 +10,7 @@ import (
 	"crypto/sha256"
 	"errors"
 	"fmt"
+	"net/http"
 	"slices"
 	"strings"
 	"testing"
@@ -38,6 +39,7 @@ type bookSetup struct {
 	skB, pkB       []byte
 	skW            []byte
 	personal       string
+	fed            []string
 }
 
 func newBook(t *testing.T) *bookSetup {
@@ -580,6 +582,9 @@ func TestABooksWaitEndsWhenItsLastSourceGoes(t *testing.T) {
 		off func(s *bookSetup, item, source string) error
 	}{
 		"switched off in the console": {off: func(s *bookSetup, _, source string) error { return s.p.SwitchBookSourceOff(anaSub, source) }},
+		"deleted by the feeder": {off: func(s *bookSetup, _, source string) error {
+			return s.mailie.DeleteBookSource(t.Context(), anaSub, source)
+		}},
 		"their mailboxes deleted": {off: func(s *bookSetup, item, _ string) error {
 			ev := contract.Event{EventID: map[string]string{"m1": eventA, "m2": eventB}[item], Type: contract.EventDeleted, WorkspaceID: s.personal,
 				Item: contract.EventItem{ID: item, Kind: contract.ItemMailbox}, ActorKind: contract.ActorPerson, Actor: ptr(anaSub),
@@ -616,6 +621,132 @@ func TestABooksWaitEndsWhenItsLastSourceGoes(t *testing.T) {
 				t.Fatalf("%+v, %v", a, err)
 			}
 		})
+	}
+}
+
+// A feeder's DELETE of its own source is always taken (the contract's section
+// 16.4): none of what the other calls ask for holds it back, and it takes the
+// source, its snapshot and what rests on it.
+func TestAFeedersDeleteOfItsOwnSourceIsAlwaysTaken(t *testing.T) {
+	for name, before := range map[string]func(s *bookSetup) error{
+		"the feeder allowed": func(*bookSetup) error { return nil },
+		"no grant, and the book waits after a restore": func(s *bookSetup) error {
+			s.p.DropAddressBookGrants()
+			return nil
+		},
+		"no grant, once the book is reconciled": func(s *bookSetup) error {
+			s.p.DropAddressBookGrants()
+			a, err := s.mailie.ReconcileBookSources(t.Context(), anaSub, bookID, s.fed)
+			if err == nil && len(a) != 2 {
+				err = fmt.Errorf("%d sources kept", len(a))
+			}
+			return err
+		},
+		"an account the feeder does not follow": func(s *bookSetup) error { return s.mailie.Unsubscribe(t.Context(), anaSub) },
+		"a disabled account":                    func(s *bookSetup) error { return s.p.Disable(anaSub, s.clock.Now()) },
+		"all of them": func(s *bookSetup) error {
+			s.p.DropAddressBookGrants()
+			return errors.Join(s.mailie.Unsubscribe(t.Context(), anaSub), s.p.Disable(anaSub, s.clock.Now()))
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			s := newBook(t)
+			s.allow(t, "mailie", grantM)
+			s.allow(t, "wappie", grantW)
+			one, two := s.source(t, "m1"), s.source(t, "m2")
+			s.fed = []string{one, two}
+			for id, src := range map[string]string{recordA: one, recordB: two} {
+				if err := s.write(t, s.wappie, id, 1, edit(src, "x", "Ana"), src); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if err := before(s); err != nil {
+				t.Fatal(err)
+			}
+			refusedWith(t, "another app's source", s.wappie.DeleteBookSource(t.Context(), anaSub, one), contract.CodeNotFound)
+			refusedWith(t, "a source of nobody", s.mailie.DeleteBookSource(t.Context(), anaSub, grantNew), contract.CodeNotFound)
+			refusedWith(t, "another account's", s.mailie.DeleteBookSource(t.Context(), bobSub, one), contract.CodeNotFound)
+			if err := s.mailie.DeleteBookSource(t.Context(), anaSub, one); err != nil {
+				t.Fatal(err)
+			}
+			refusedWith(t, "one gone already", s.mailie.DeleteBookSource(t.Context(), anaSub, one), contract.CodeNotFound)
+
+			// What is left, once the account and the feeder are back: the
+			// other source, and the record that rests on it.
+			_ = s.p.Enable(anaSub)
+			if _, err := s.mailie.Subscribe(t.Context(), anaSub); err != nil {
+				t.Fatal(err)
+			}
+			left, err := s.mailie.ReconcileBookSources(t.Context(), anaSub, bookID, []string{one, two})
+			if err != nil || !slices.Equal(left, []string{two}) {
+				t.Fatalf("%v, %v", left, err)
+			}
+			if a, err := s.wappie.AddressBook(t.Context(), anaSub); err != nil || a.State != contract.BookAllowed {
+				s.allow(t, "wappie", grantNew)
+			}
+			page, err := s.wappie.BookRecords(t.Context(), anaSub, contract.FirstBookRecord)
+			if err != nil || len(page.Records) != 1 || page.Records[0].RecordID != recordB {
+				t.Fatalf("%+v, %v", page, err)
+			}
+		})
+	}
+}
+
+// It still spends the account's rate, takes no body, and finds nothing of a
+// closed account.
+func TestAFeedersDeleteIsStillMeteredAndFindsNothingOfAClosedAccount(t *testing.T) {
+	s := newBook(t)
+	s.allow(t, "mailie", grantM)
+	src := s.source(t, "m1")
+	c := call{method: http.MethodDelete, target: "/contract/v1/accounts/" + anaSub + "/address-book/sources/" + src, app: "mailie", secret: secretB, body: "{}"}
+	a := s.send(t, c)
+	if a.status != http.StatusBadRequest || a.code(t) != contract.CodeInvalid {
+		t.Fatalf("a body: %d %s", a.status, a.body)
+	}
+	for {
+		if err := s.mailie.DeleteBookSource(t.Context(), anaSub, grantNew); err != nil {
+			var r *contract.Refusal
+			if !errors.As(err, &r) {
+				t.Fatal(err)
+			}
+			if r.Code == contract.CodeRateLimited {
+				break
+			}
+		}
+	}
+	refusedWith(t, "its own source, over the rate", s.mailie.DeleteBookSource(t.Context(), anaSub, src), contract.CodeRateLimited)
+	s.clock.Add(time.Minute)
+	if err := s.p.CloseAccount(anaSub); err != nil {
+		t.Fatal(err)
+	}
+	refusedWith(t, "a closed account's", s.mailie.DeleteBookSource(t.Context(), anaSub, src), contract.CodeNotFound)
+}
+
+// An app whose database went back unsubscribes people who are alive in it,
+// and that costs them no source.
+func TestAnUnsubscribeDeletesNoSource(t *testing.T) {
+	s := newBook(t)
+	s.allow(t, "mailie", grantM)
+	s.allow(t, "wappie", grantW)
+	src := s.source(t, "m1")
+	if err := s.write(t, s.wappie, recordA, 1, edit(src, "x", "Ana"), src); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.mailie.Unsubscribe(t.Context(), anaSub); err != nil {
+		t.Fatal(err)
+	}
+	book, err := s.wappie.AddressBook(t.Context(), anaSub)
+	if err != nil || len(book.Sources) != 1 || book.Sources[0].SourceID != src {
+		t.Fatalf("%+v, %v", book, err)
+	}
+	if page, err := s.wappie.BookRecords(t.Context(), anaSub, contract.FirstBookRecord); err != nil || len(page.Records) != 1 {
+		t.Fatalf("%+v, %v", page, err)
+	}
+	if _, err := s.mailie.Subscribe(t.Context(), anaSub); err != nil {
+		t.Fatal(err)
+	}
+	if m := member(t, s.mailie); m == nil || !slices.Equal(m.Sources, []string{src}) {
+		t.Fatalf("%+v", m)
 	}
 }
 

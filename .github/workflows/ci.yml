@@ -111,6 +111,12 @@ jobs:
           go test -run '^$' -fuzz '^FuzzASettingsDocumentThatValidatesReadsAgainTheSame$' -fuzztime 30s ./contract
           go test -run '^$' -fuzz '^FuzzAnAddressBookAnswerThatValidatesReadsAgainTheSame$' -fuzztime 30s ./contract
           go test -run '^$' -fuzz '^FuzzNoAddressBookRefusesItsDocument$' -fuzztime 30s ./contract
+          go test -run '^$' -fuzz '^FuzzATicketHasOneSpelling$' -fuzztime 30s ./contract
+          go test -run '^$' -fuzz '^FuzzATicketedActsBodiesReadAgainTheSame$' -fuzztime 30s ./contract
+          go test -run '^$' -fuzz '^FuzzAStatementIsTakenOnlyForWhatItWasAskedFor$' -fuzztime 30s ./contract
+          go test -run '^$' -fuzz '^FuzzVerify$' -fuzztime 30s ./jose
+          go test -run '^$' -fuzz '^FuzzParseHeader$' -fuzztime 30s ./jose
+          go test -run '^$' -fuzz '^FuzzParseJWKS$' -fuzztime 30s ./jose
 
   # What only the toolchain that wrote the vectors can check. The seeded
   # replays of Wappie's Go vectors run only on the toolchain a file records,
@@ -193,6 +199,12 @@ jobs:
           go test -run '^$' -fuzz '^FuzzASettingsDocumentThatValidatesReadsAgainTheSame$' -fuzztime 30s ./contract
           go test -run '^$' -fuzz '^FuzzAnAddressBookAnswerThatValidatesReadsAgainTheSame$' -fuzztime 30s ./contract
           go test -run '^$' -fuzz '^FuzzNoAddressBookRefusesItsDocument$' -fuzztime 30s ./contract
+          go test -run '^$' -fuzz '^FuzzATicketHasOneSpelling$' -fuzztime 30s ./contract
+          go test -run '^$' -fuzz '^FuzzATicketedActsBodiesReadAgainTheSame$' -fuzztime 30s ./contract
+          go test -run '^$' -fuzz '^FuzzAStatementIsTakenOnlyForWhatItWasAskedFor$' -fuzztime 30s ./contract
+          go test -run '^$' -fuzz '^FuzzVerify$' -fuzztime 30s ./jose
+          go test -run '^$' -fuzz '^FuzzParseHeader$' -fuzztime 30s ./jose
+          go test -run '^$' -fuzz '^FuzzParseJWKS$' -fuzztime 30s ./jose
 
   # On 1.26.12, the first 1.26 release without GO-2026-7049, GO-2026-7051 and
   # GO-2026-7052 (net/http), which govulncheck reports for 1.26.11 since the

@@ -1,0 +1,1354 @@
+{
+  "format": "thehappie-contract/vectors",
+  "version": 1,
+  "kind": "wire-v015",
+  "description": "A section's ticket_acts (SPEC section 11.25): the ticket acts the app runs now, on Mailie's email-accounts and the reference app's numbers alone; an app that runs none leaves the member out. sections: settings documents (PUT /contract/v1/workspaces/{id}/settings/{section}), valid as wire-settings.json's are, and ticket_acts then the acts listed, null when the member is absent, which a platform reads as none.",
+  "sections": [
+    {
+      "name": "mailie's email-accounts, absent",
+      "value": {
+        "v": 1,
+        "type": "settings",
+        "app": "mailie",
+        "section": "email-accounts",
+        "producer": "mailie",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "state_seq": 1791892800000,
+        "snapshot_seq": 1791892800000,
+        "measured_at": "2026-10-13T12:00:00Z",
+        "truncated": false,
+        "accepts": [
+          "item.sync_now",
+          "item.sync_stop",
+          "item.sync_resume",
+          "item.lift_hold",
+          "item.team_sync_on",
+          "item.team_sync_off",
+          "item.remove",
+          "item.recover",
+          "item.purge",
+          "item.removed_index_off"
+        ],
+        "data": {
+          "availability": "usable",
+          "link_min_role": "admin",
+          "texts": {
+            "team_sync": "2026-10-sync-3"
+          },
+          "items": [
+            {
+              "id": "acc_7f3a",
+              "provider": "google",
+              "sign_in": "oauth",
+              "status": "connected",
+              "reason": null,
+              "connected_at": "2026-10-12T12:00:00Z",
+              "linked_by": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+              "key_epoch": 1,
+              "copy_of_sent": false,
+              "no_reader": false,
+              "sync": {
+                "mode": "team",
+                "on": true,
+                "agreement": {
+                  "by": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+                  "at": "2026-10-12T12:00:00Z",
+                  "revision": "2026-10-sync-3",
+                  "bound": false
+                },
+                "paused": null,
+                "held": false,
+                "indexed": "complete",
+                "last_sync_at": "2026-10-13T11:59:00Z"
+              },
+              "removed": null
+            }
+          ]
+        }
+      },
+      "valid": true,
+      "ticket_acts": null
+    },
+    {
+      "name": "mailie's email-accounts, none now",
+      "value": {
+        "v": 1,
+        "type": "settings",
+        "app": "mailie",
+        "section": "email-accounts",
+        "producer": "mailie",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "state_seq": 1791892800000,
+        "snapshot_seq": 1791892800000,
+        "measured_at": "2026-10-13T12:00:00Z",
+        "truncated": false,
+        "accepts": [
+          "item.sync_now",
+          "item.sync_stop",
+          "item.sync_resume",
+          "item.lift_hold",
+          "item.team_sync_on",
+          "item.team_sync_off",
+          "item.remove",
+          "item.recover",
+          "item.purge",
+          "item.removed_index_off"
+        ],
+        "ticket_acts": [],
+        "data": {
+          "availability": "usable",
+          "link_min_role": "admin",
+          "texts": {
+            "team_sync": "2026-10-sync-3"
+          },
+          "items": [
+            {
+              "id": "acc_7f3a",
+              "provider": "google",
+              "sign_in": "oauth",
+              "status": "connected",
+              "reason": null,
+              "connected_at": "2026-10-12T12:00:00Z",
+              "linked_by": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+              "key_epoch": 1,
+              "copy_of_sent": false,
+              "no_reader": false,
+              "sync": {
+                "mode": "team",
+                "on": true,
+                "agreement": {
+                  "by": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+                  "at": "2026-10-12T12:00:00Z",
+                  "revision": "2026-10-sync-3",
+                  "bound": false
+                },
+                "paused": null,
+                "held": false,
+                "indexed": "complete",
+                "last_sync_at": "2026-10-13T11:59:00Z"
+              },
+              "removed": null
+            }
+          ]
+        }
+      },
+      "valid": true,
+      "ticket_acts": []
+    },
+    {
+      "name": "mailie's email-accounts, all six",
+      "value": {
+        "v": 1,
+        "type": "settings",
+        "app": "mailie",
+        "section": "email-accounts",
+        "producer": "mailie",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "state_seq": 1791892800000,
+        "snapshot_seq": 1791892800000,
+        "measured_at": "2026-10-13T12:00:00Z",
+        "truncated": false,
+        "accepts": [
+          "item.sync_now",
+          "item.sync_stop",
+          "item.sync_resume",
+          "item.lift_hold",
+          "item.team_sync_on",
+          "item.team_sync_off",
+          "item.remove",
+          "item.recover",
+          "item.purge",
+          "item.removed_index_off"
+        ],
+        "ticket_acts": [
+          "mailbox.add",
+          "mailbox.password",
+          "mailbox.link_start",
+          "mailbox.link_finish",
+          "mailbox.authorize_start",
+          "mailbox.authorize_finish"
+        ],
+        "data": {
+          "availability": "usable",
+          "link_min_role": "admin",
+          "texts": {
+            "team_sync": "2026-10-sync-3"
+          },
+          "items": [
+            {
+              "id": "acc_7f3a",
+              "provider": "google",
+              "sign_in": "oauth",
+              "status": "connected",
+              "reason": null,
+              "connected_at": "2026-10-12T12:00:00Z",
+              "linked_by": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+              "key_epoch": 1,
+              "copy_of_sent": false,
+              "no_reader": false,
+              "sync": {
+                "mode": "team",
+                "on": true,
+                "agreement": {
+                  "by": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+                  "at": "2026-10-12T12:00:00Z",
+                  "revision": "2026-10-sync-3",
+                  "bound": false
+                },
+                "paused": null,
+                "held": false,
+                "indexed": "complete",
+                "last_sync_at": "2026-10-13T11:59:00Z"
+              },
+              "removed": null
+            }
+          ]
+        }
+      },
+      "valid": true,
+      "ticket_acts": [
+        "mailbox.add",
+        "mailbox.password",
+        "mailbox.link_start",
+        "mailbox.link_finish",
+        "mailbox.authorize_start",
+        "mailbox.authorize_finish"
+      ]
+    },
+    {
+      "name": "mailie's email-accounts, some of the six, in another order",
+      "value": {
+        "v": 1,
+        "type": "settings",
+        "app": "mailie",
+        "section": "email-accounts",
+        "producer": "mailie",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "state_seq": 1791892800000,
+        "snapshot_seq": 1791892800000,
+        "measured_at": "2026-10-13T12:00:00Z",
+        "truncated": false,
+        "accepts": [
+          "item.sync_now",
+          "item.sync_stop",
+          "item.sync_resume",
+          "item.lift_hold",
+          "item.team_sync_on",
+          "item.team_sync_off",
+          "item.remove",
+          "item.recover",
+          "item.purge",
+          "item.removed_index_off"
+        ],
+        "ticket_acts": [
+          "mailbox.password",
+          "mailbox.add"
+        ],
+        "data": {
+          "availability": "usable",
+          "link_min_role": "admin",
+          "texts": {
+            "team_sync": "2026-10-sync-3"
+          },
+          "items": [
+            {
+              "id": "acc_7f3a",
+              "provider": "google",
+              "sign_in": "oauth",
+              "status": "connected",
+              "reason": null,
+              "connected_at": "2026-10-12T12:00:00Z",
+              "linked_by": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+              "key_epoch": 1,
+              "copy_of_sent": false,
+              "no_reader": false,
+              "sync": {
+                "mode": "team",
+                "on": true,
+                "agreement": {
+                  "by": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+                  "at": "2026-10-12T12:00:00Z",
+                  "revision": "2026-10-sync-3",
+                  "bound": false
+                },
+                "paused": null,
+                "held": false,
+                "indexed": "complete",
+                "last_sync_at": "2026-10-13T11:59:00Z"
+              },
+              "removed": null
+            }
+          ]
+        }
+      },
+      "valid": true,
+      "ticket_acts": [
+        "mailbox.password",
+        "mailbox.add"
+      ]
+    },
+    {
+      "name": "the reference app's numbers, all six",
+      "value": {
+        "v": 1,
+        "type": "settings",
+        "app": "fakeproduct",
+        "section": "numbers",
+        "producer": "fakeproduct",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "state_seq": 1791892800000,
+        "snapshot_seq": 1791892800000,
+        "measured_at": "2026-10-13T12:00:00Z",
+        "truncated": false,
+        "accepts": [
+          "item.rename",
+          "item.sync_stop",
+          "item.sync_resume",
+          "item.sync_now",
+          "item.flags_raise",
+          "item.flags_drop",
+          "item.access_remove",
+          "item.registration_delete",
+          "item.move_out"
+        ],
+        "ticket_acts": [
+          "mailbox.add",
+          "mailbox.password",
+          "mailbox.link_start",
+          "mailbox.link_finish",
+          "mailbox.authorize_start",
+          "mailbox.authorize_finish"
+        ],
+        "data": {
+          "can_link": true,
+          "places_free": 2,
+          "storage_paused": false,
+          "pending": [
+            {
+              "id": "reg_1",
+              "created_at": "2026-10-13T11:00:00Z",
+              "pairing": true,
+              "can_retry": false
+            }
+          ],
+          "items": [
+            {
+              "id": "0199e000-0000-7000-8000-000000000004",
+              "connection": "online",
+              "last_connected_at": "2026-10-13T11:59:00Z",
+              "capture": "paused",
+              "paused_by": {
+                "kind": "person",
+                "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+                "at": "2026-10-13T11:00:00Z"
+              },
+              "can_resume": true,
+              "read_only": false,
+              "key_epoch": 3,
+              "move_out": {
+                "holders": [
+                  {
+                    "kind": "person",
+                    "sub": "0199c3d4-0000-7000-8000-000000000002",
+                    "row": "usr_42"
+                  },
+                  {
+                    "kind": "token",
+                    "sub": null,
+                    "row": "0199f2a1-0000-7000-8000-000000000011"
+                  }
+                ],
+                "holders_more": 0,
+                "ends": [
+                  "conn_7"
+                ]
+              },
+              "recovery_open": false,
+              "bytes": null
+            }
+          ]
+        }
+      },
+      "valid": true,
+      "ticket_acts": [
+        "mailbox.add",
+        "mailbox.password",
+        "mailbox.link_start",
+        "mailbox.link_finish",
+        "mailbox.authorize_start",
+        "mailbox.authorize_finish"
+      ]
+    },
+    {
+      "name": "null",
+      "value": {
+        "v": 1,
+        "type": "settings",
+        "app": "mailie",
+        "section": "email-accounts",
+        "producer": "mailie",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "state_seq": 1791892800000,
+        "snapshot_seq": 1791892800000,
+        "measured_at": "2026-10-13T12:00:00Z",
+        "truncated": false,
+        "accepts": [
+          "item.sync_now",
+          "item.sync_stop",
+          "item.sync_resume",
+          "item.lift_hold",
+          "item.team_sync_on",
+          "item.team_sync_off",
+          "item.remove",
+          "item.recover",
+          "item.purge",
+          "item.removed_index_off"
+        ],
+        "ticket_acts": null,
+        "data": {
+          "availability": "usable",
+          "link_min_role": "admin",
+          "texts": {
+            "team_sync": "2026-10-sync-3"
+          },
+          "items": [
+            {
+              "id": "acc_7f3a",
+              "provider": "google",
+              "sign_in": "oauth",
+              "status": "connected",
+              "reason": null,
+              "connected_at": "2026-10-12T12:00:00Z",
+              "linked_by": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+              "key_epoch": 1,
+              "copy_of_sent": false,
+              "no_reader": false,
+              "sync": {
+                "mode": "team",
+                "on": true,
+                "agreement": {
+                  "by": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+                  "at": "2026-10-12T12:00:00Z",
+                  "revision": "2026-10-sync-3",
+                  "bound": false
+                },
+                "paused": null,
+                "held": false,
+                "indexed": "complete",
+                "last_sync_at": "2026-10-13T11:59:00Z"
+              },
+              "removed": null
+            }
+          ]
+        }
+      },
+      "valid": false,
+      "ticket_acts": null
+    },
+    {
+      "name": "a string",
+      "value": {
+        "v": 1,
+        "type": "settings",
+        "app": "mailie",
+        "section": "email-accounts",
+        "producer": "mailie",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "state_seq": 1791892800000,
+        "snapshot_seq": 1791892800000,
+        "measured_at": "2026-10-13T12:00:00Z",
+        "truncated": false,
+        "accepts": [
+          "item.sync_now",
+          "item.sync_stop",
+          "item.sync_resume",
+          "item.lift_hold",
+          "item.team_sync_on",
+          "item.team_sync_off",
+          "item.remove",
+          "item.recover",
+          "item.purge",
+          "item.removed_index_off"
+        ],
+        "ticket_acts": "mailbox.add",
+        "data": {
+          "availability": "usable",
+          "link_min_role": "admin",
+          "texts": {
+            "team_sync": "2026-10-sync-3"
+          },
+          "items": [
+            {
+              "id": "acc_7f3a",
+              "provider": "google",
+              "sign_in": "oauth",
+              "status": "connected",
+              "reason": null,
+              "connected_at": "2026-10-12T12:00:00Z",
+              "linked_by": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+              "key_epoch": 1,
+              "copy_of_sent": false,
+              "no_reader": false,
+              "sync": {
+                "mode": "team",
+                "on": true,
+                "agreement": {
+                  "by": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+                  "at": "2026-10-12T12:00:00Z",
+                  "revision": "2026-10-sync-3",
+                  "bound": false
+                },
+                "paused": null,
+                "held": false,
+                "indexed": "complete",
+                "last_sync_at": "2026-10-13T11:59:00Z"
+              },
+              "removed": null
+            }
+          ]
+        }
+      },
+      "valid": false,
+      "ticket_acts": null
+    },
+    {
+      "name": "null in the list",
+      "value": {
+        "v": 1,
+        "type": "settings",
+        "app": "mailie",
+        "section": "email-accounts",
+        "producer": "mailie",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "state_seq": 1791892800000,
+        "snapshot_seq": 1791892800000,
+        "measured_at": "2026-10-13T12:00:00Z",
+        "truncated": false,
+        "accepts": [
+          "item.sync_now",
+          "item.sync_stop",
+          "item.sync_resume",
+          "item.lift_hold",
+          "item.team_sync_on",
+          "item.team_sync_off",
+          "item.remove",
+          "item.recover",
+          "item.purge",
+          "item.removed_index_off"
+        ],
+        "ticket_acts": [
+          "mailbox.add",
+          null
+        ],
+        "data": {
+          "availability": "usable",
+          "link_min_role": "admin",
+          "texts": {
+            "team_sync": "2026-10-sync-3"
+          },
+          "items": [
+            {
+              "id": "acc_7f3a",
+              "provider": "google",
+              "sign_in": "oauth",
+              "status": "connected",
+              "reason": null,
+              "connected_at": "2026-10-12T12:00:00Z",
+              "linked_by": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+              "key_epoch": 1,
+              "copy_of_sent": false,
+              "no_reader": false,
+              "sync": {
+                "mode": "team",
+                "on": true,
+                "agreement": {
+                  "by": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+                  "at": "2026-10-12T12:00:00Z",
+                  "revision": "2026-10-sync-3",
+                  "bound": false
+                },
+                "paused": null,
+                "held": false,
+                "indexed": "complete",
+                "last_sync_at": "2026-10-13T11:59:00Z"
+              },
+              "removed": null
+            }
+          ]
+        }
+      },
+      "valid": false,
+      "ticket_acts": null
+    },
+    {
+      "name": "an act twice",
+      "value": {
+        "v": 1,
+        "type": "settings",
+        "app": "mailie",
+        "section": "email-accounts",
+        "producer": "mailie",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "state_seq": 1791892800000,
+        "snapshot_seq": 1791892800000,
+        "measured_at": "2026-10-13T12:00:00Z",
+        "truncated": false,
+        "accepts": [
+          "item.sync_now",
+          "item.sync_stop",
+          "item.sync_resume",
+          "item.lift_hold",
+          "item.team_sync_on",
+          "item.team_sync_off",
+          "item.remove",
+          "item.recover",
+          "item.purge",
+          "item.removed_index_off"
+        ],
+        "ticket_acts": [
+          "mailbox.add",
+          "mailbox.add"
+        ],
+        "data": {
+          "availability": "usable",
+          "link_min_role": "admin",
+          "texts": {
+            "team_sync": "2026-10-sync-3"
+          },
+          "items": [
+            {
+              "id": "acc_7f3a",
+              "provider": "google",
+              "sign_in": "oauth",
+              "status": "connected",
+              "reason": null,
+              "connected_at": "2026-10-12T12:00:00Z",
+              "linked_by": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+              "key_epoch": 1,
+              "copy_of_sent": false,
+              "no_reader": false,
+              "sync": {
+                "mode": "team",
+                "on": true,
+                "agreement": {
+                  "by": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+                  "at": "2026-10-12T12:00:00Z",
+                  "revision": "2026-10-sync-3",
+                  "bound": false
+                },
+                "paused": null,
+                "held": false,
+                "indexed": "complete",
+                "last_sync_at": "2026-10-13T11:59:00Z"
+              },
+              "removed": null
+            }
+          ]
+        }
+      },
+      "valid": false,
+      "ticket_acts": null
+    },
+    {
+      "name": "an act nobody has",
+      "value": {
+        "v": 1,
+        "type": "settings",
+        "app": "mailie",
+        "section": "email-accounts",
+        "producer": "mailie",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "state_seq": 1791892800000,
+        "snapshot_seq": 1791892800000,
+        "measured_at": "2026-10-13T12:00:00Z",
+        "truncated": false,
+        "accepts": [
+          "item.sync_now",
+          "item.sync_stop",
+          "item.sync_resume",
+          "item.lift_hold",
+          "item.team_sync_on",
+          "item.team_sync_off",
+          "item.remove",
+          "item.recover",
+          "item.purge",
+          "item.removed_index_off"
+        ],
+        "ticket_acts": [
+          "mailbox.nothing"
+        ],
+        "data": {
+          "availability": "usable",
+          "link_min_role": "admin",
+          "texts": {
+            "team_sync": "2026-10-sync-3"
+          },
+          "items": [
+            {
+              "id": "acc_7f3a",
+              "provider": "google",
+              "sign_in": "oauth",
+              "status": "connected",
+              "reason": null,
+              "connected_at": "2026-10-12T12:00:00Z",
+              "linked_by": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+              "key_epoch": 1,
+              "copy_of_sent": false,
+              "no_reader": false,
+              "sync": {
+                "mode": "team",
+                "on": true,
+                "agreement": {
+                  "by": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+                  "at": "2026-10-12T12:00:00Z",
+                  "revision": "2026-10-sync-3",
+                  "bound": false
+                },
+                "paused": null,
+                "held": false,
+                "indexed": "complete",
+                "last_sync_at": "2026-10-13T11:59:00Z"
+              },
+              "removed": null
+            }
+          ]
+        }
+      },
+      "valid": false,
+      "ticket_acts": null
+    },
+    {
+      "name": "a command's kind",
+      "value": {
+        "v": 1,
+        "type": "settings",
+        "app": "mailie",
+        "section": "email-accounts",
+        "producer": "mailie",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "state_seq": 1791892800000,
+        "snapshot_seq": 1791892800000,
+        "measured_at": "2026-10-13T12:00:00Z",
+        "truncated": false,
+        "accepts": [
+          "item.sync_now",
+          "item.sync_stop",
+          "item.sync_resume",
+          "item.lift_hold",
+          "item.team_sync_on",
+          "item.team_sync_off",
+          "item.remove",
+          "item.recover",
+          "item.purge",
+          "item.removed_index_off"
+        ],
+        "ticket_acts": [
+          "item.rename"
+        ],
+        "data": {
+          "availability": "usable",
+          "link_min_role": "admin",
+          "texts": {
+            "team_sync": "2026-10-sync-3"
+          },
+          "items": [
+            {
+              "id": "acc_7f3a",
+              "provider": "google",
+              "sign_in": "oauth",
+              "status": "connected",
+              "reason": null,
+              "connected_at": "2026-10-12T12:00:00Z",
+              "linked_by": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+              "key_epoch": 1,
+              "copy_of_sent": false,
+              "no_reader": false,
+              "sync": {
+                "mode": "team",
+                "on": true,
+                "agreement": {
+                  "by": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+                  "at": "2026-10-12T12:00:00Z",
+                  "revision": "2026-10-sync-3",
+                  "bound": false
+                },
+                "paused": null,
+                "held": false,
+                "indexed": "complete",
+                "last_sync_at": "2026-10-13T11:59:00Z"
+              },
+              "removed": null
+            }
+          ]
+        }
+      },
+      "valid": false,
+      "ticket_acts": null
+    },
+    {
+      "name": "an empty name",
+      "value": {
+        "v": 1,
+        "type": "settings",
+        "app": "mailie",
+        "section": "email-accounts",
+        "producer": "mailie",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "state_seq": 1791892800000,
+        "snapshot_seq": 1791892800000,
+        "measured_at": "2026-10-13T12:00:00Z",
+        "truncated": false,
+        "accepts": [
+          "item.sync_now",
+          "item.sync_stop",
+          "item.sync_resume",
+          "item.lift_hold",
+          "item.team_sync_on",
+          "item.team_sync_off",
+          "item.remove",
+          "item.recover",
+          "item.purge",
+          "item.removed_index_off"
+        ],
+        "ticket_acts": [
+          ""
+        ],
+        "data": {
+          "availability": "usable",
+          "link_min_role": "admin",
+          "texts": {
+            "team_sync": "2026-10-sync-3"
+          },
+          "items": [
+            {
+              "id": "acc_7f3a",
+              "provider": "google",
+              "sign_in": "oauth",
+              "status": "connected",
+              "reason": null,
+              "connected_at": "2026-10-12T12:00:00Z",
+              "linked_by": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+              "key_epoch": 1,
+              "copy_of_sent": false,
+              "no_reader": false,
+              "sync": {
+                "mode": "team",
+                "on": true,
+                "agreement": {
+                  "by": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+                  "at": "2026-10-12T12:00:00Z",
+                  "revision": "2026-10-sync-3",
+                  "bound": false
+                },
+                "paused": null,
+                "held": false,
+                "indexed": "complete",
+                "last_sync_at": "2026-10-13T11:59:00Z"
+              },
+              "removed": null
+            }
+          ]
+        }
+      },
+      "valid": false,
+      "ticket_acts": null
+    },
+    {
+      "name": "the member twice",
+      "value": {
+        "v": 1,
+        "type": "settings",
+        "app": "mailie",
+        "section": "email-accounts",
+        "producer": "mailie",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "state_seq": 1791892800000,
+        "snapshot_seq": 1791892800000,
+        "measured_at": "2026-10-13T12:00:00Z",
+        "truncated": false,
+        "accepts": [
+          "item.sync_now",
+          "item.sync_stop",
+          "item.sync_resume",
+          "item.lift_hold",
+          "item.team_sync_on",
+          "item.team_sync_off",
+          "item.remove",
+          "item.recover",
+          "item.purge",
+          "item.removed_index_off"
+        ],
+        "ticket_acts": [],
+        "ticket_acts": [],
+        "data": {
+          "availability": "usable",
+          "link_min_role": "admin",
+          "texts": {
+            "team_sync": "2026-10-sync-3"
+          },
+          "items": [
+            {
+              "id": "acc_7f3a",
+              "provider": "google",
+              "sign_in": "oauth",
+              "status": "connected",
+              "reason": null,
+              "connected_at": "2026-10-12T12:00:00Z",
+              "linked_by": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+              "key_epoch": 1,
+              "copy_of_sent": false,
+              "no_reader": false,
+              "sync": {
+                "mode": "team",
+                "on": true,
+                "agreement": {
+                  "by": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+                  "at": "2026-10-12T12:00:00Z",
+                  "revision": "2026-10-sync-3",
+                  "bound": false
+                },
+                "paused": null,
+                "held": false,
+                "indexed": "complete",
+                "last_sync_at": "2026-10-13T11:59:00Z"
+              },
+              "removed": null
+            }
+          ]
+        }
+      },
+      "valid": false,
+      "ticket_acts": null
+    },
+    {
+      "name": "Ticket_Acts",
+      "value": {
+        "v": 1,
+        "type": "settings",
+        "app": "mailie",
+        "section": "email-accounts",
+        "producer": "mailie",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "state_seq": 1791892800000,
+        "snapshot_seq": 1791892800000,
+        "measured_at": "2026-10-13T12:00:00Z",
+        "truncated": false,
+        "accepts": [
+          "item.sync_now",
+          "item.sync_stop",
+          "item.sync_resume",
+          "item.lift_hold",
+          "item.team_sync_on",
+          "item.team_sync_off",
+          "item.remove",
+          "item.recover",
+          "item.purge",
+          "item.removed_index_off"
+        ],
+        "Ticket_Acts": [],
+        "data": {
+          "availability": "usable",
+          "link_min_role": "admin",
+          "texts": {
+            "team_sync": "2026-10-sync-3"
+          },
+          "items": [
+            {
+              "id": "acc_7f3a",
+              "provider": "google",
+              "sign_in": "oauth",
+              "status": "connected",
+              "reason": null,
+              "connected_at": "2026-10-12T12:00:00Z",
+              "linked_by": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+              "key_epoch": 1,
+              "copy_of_sent": false,
+              "no_reader": false,
+              "sync": {
+                "mode": "team",
+                "on": true,
+                "agreement": {
+                  "by": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+                  "at": "2026-10-12T12:00:00Z",
+                  "revision": "2026-10-sync-3",
+                  "bound": false
+                },
+                "paused": null,
+                "held": false,
+                "indexed": "complete",
+                "last_sync_at": "2026-10-13T11:59:00Z"
+              },
+              "removed": null
+            }
+          ]
+        }
+      },
+      "valid": false,
+      "ticket_acts": null
+    },
+    {
+      "name": "mailie's permissions, none now",
+      "value": {
+        "v": 1,
+        "type": "settings",
+        "app": "mailie",
+        "section": "permissions",
+        "producer": "mailie",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "state_seq": 1791892800000,
+        "snapshot_seq": 1791892800000,
+        "measured_at": "2026-10-13T12:00:00Z",
+        "truncated": false,
+        "accepts": [
+          "item.flags_raise",
+          "item.flags_drop",
+          "item.access_remove"
+        ],
+        "ticket_acts": [],
+        "data": {
+          "members": [
+            {
+              "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+              "status": "active",
+              "enrolled": true
+            },
+            {
+              "sub": "0199c3d4-0000-7000-8000-000000000002",
+              "status": "held",
+              "enrolled": false
+            }
+          ]
+        }
+      },
+      "valid": false,
+      "ticket_acts": null
+    },
+    {
+      "name": "mailie's permissions, all six",
+      "value": {
+        "v": 1,
+        "type": "settings",
+        "app": "mailie",
+        "section": "permissions",
+        "producer": "mailie",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "state_seq": 1791892800000,
+        "snapshot_seq": 1791892800000,
+        "measured_at": "2026-10-13T12:00:00Z",
+        "truncated": false,
+        "accepts": [
+          "item.flags_raise",
+          "item.flags_drop",
+          "item.access_remove"
+        ],
+        "ticket_acts": [
+          "mailbox.add",
+          "mailbox.password",
+          "mailbox.link_start",
+          "mailbox.link_finish",
+          "mailbox.authorize_start",
+          "mailbox.authorize_finish"
+        ],
+        "data": {
+          "members": [
+            {
+              "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+              "status": "active",
+              "enrolled": true
+            },
+            {
+              "sub": "0199c3d4-0000-7000-8000-000000000002",
+              "status": "held",
+              "enrolled": false
+            }
+          ]
+        }
+      },
+      "valid": false,
+      "ticket_acts": null
+    },
+    {
+      "name": "wappie's mcp, none now",
+      "value": {
+        "v": 1,
+        "type": "settings",
+        "app": "wappie",
+        "section": "mcp",
+        "producer": "wappie",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "state_seq": 1791892800000,
+        "snapshot_seq": 1791892800000,
+        "measured_at": "2026-10-13T12:00:00Z",
+        "truncated": false,
+        "accepts": [
+          "mcp.connection_revoke",
+          "mcp.connection_seen",
+          "mcp.send_pause",
+          "mcp.send_resume",
+          "mcp.switch_on",
+          "mcp.switch_off",
+          "mcp.legacy_token_revoke"
+        ],
+        "ticket_acts": [],
+        "data": {
+          "switches": [
+            {
+              "switch": "text",
+              "set": true,
+              "default": false,
+              "operator": "allow",
+              "effective": true,
+              "token_effective": true,
+              "changeable": true
+            },
+            {
+              "switch": "attachments",
+              "set": null,
+              "default": true,
+              "operator": "allow",
+              "effective": true,
+              "token_effective": true,
+              "changeable": true
+            },
+            {
+              "switch": "drafts",
+              "set": null,
+              "default": false,
+              "operator": "allow",
+              "effective": false,
+              "token_effective": null,
+              "changeable": true
+            },
+            {
+              "switch": "ai",
+              "set": false,
+              "default": false,
+              "operator": "deny",
+              "effective": false,
+              "token_effective": null,
+              "changeable": false
+            }
+          ],
+          "switched_at": "2026-10-12T12:00:00Z",
+          "switched_by": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+          "server_allows": [
+            "metadata",
+            "verified_reader"
+          ],
+          "connections": [
+            {
+              "id": "conn_7",
+              "name": "Claude",
+              "kind": "content",
+              "status": "active",
+              "tier": "web_tested",
+              "verified_host": "claude.ai",
+              "main_domain": "anthropic.com",
+              "calls_itself": "Claude",
+              "consent": {
+                "text": true,
+                "attachments": false,
+                "send": "draft",
+                "own_chat": false,
+                "groups": false
+              },
+              "history_days": null,
+              "items": [
+                "0199e000-0000-7000-8000-000000000004"
+              ],
+              "created_at": "2026-10-10T12:00:00Z",
+              "activated_at": "2026-10-10T13:00:00Z",
+              "first_used_at": "2026-10-10T14:00:00Z",
+              "last_used_at": "2026-10-13T11:00:00Z",
+              "expires_at": "2026-11-12T12:00:00Z",
+              "ended_at": null,
+              "end_reason": null,
+              "budget_hits": [
+                {
+                  "code": "daily_messages",
+                  "at": "2026-10-13T10:00:00Z"
+                }
+              ],
+              "consenter": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+              "seen_by": [
+                "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20"
+              ],
+              "send_paused": false
+            }
+          ],
+          "renewals_waiting": [
+            {
+              "consenter": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+              "count": 2
+            }
+          ],
+          "legacy_tokens": [
+            {
+              "id": "key_9",
+              "name": "Exportação antiga",
+              "created_at": "2026-07-15T12:00:00Z",
+              "created_by": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20"
+            }
+          ],
+          "activity": [
+            {
+              "day": "2026-10-12",
+              "connection": "conn_7",
+              "drafts": 3,
+              "sends": 1
+            }
+          ]
+        }
+      },
+      "valid": false,
+      "ticket_acts": null
+    },
+    {
+      "name": "wappie's numbers, a mailbox's act",
+      "value": {
+        "v": 1,
+        "type": "settings",
+        "app": "wappie",
+        "section": "numbers",
+        "producer": "wappie",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "state_seq": 1791892800000,
+        "snapshot_seq": 1791892800000,
+        "measured_at": "2026-10-13T12:00:00Z",
+        "truncated": false,
+        "accepts": [
+          "item.rename",
+          "item.sync_stop",
+          "item.sync_resume",
+          "item.sync_now",
+          "item.flags_raise",
+          "item.flags_drop",
+          "item.access_remove",
+          "item.registration_delete",
+          "item.move_out"
+        ],
+        "ticket_acts": [
+          "mailbox.add"
+        ],
+        "data": {
+          "can_link": true,
+          "places_free": 2,
+          "storage_paused": false,
+          "pending": [
+            {
+              "id": "reg_1",
+              "created_at": "2026-10-13T11:00:00Z",
+              "pairing": true,
+              "can_retry": false
+            }
+          ],
+          "items": [
+            {
+              "id": "0199e000-0000-7000-8000-000000000004",
+              "connection": "online",
+              "last_connected_at": "2026-10-13T11:59:00Z",
+              "capture": "paused",
+              "paused_by": {
+                "kind": "person",
+                "sub": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+                "at": "2026-10-13T11:00:00Z"
+              },
+              "can_resume": true,
+              "read_only": false,
+              "key_epoch": 3,
+              "move_out": {
+                "holders": [
+                  {
+                    "kind": "person",
+                    "sub": "0199c3d4-0000-7000-8000-000000000002",
+                    "row": "usr_42"
+                  },
+                  {
+                    "kind": "token",
+                    "sub": null,
+                    "row": "0199f2a1-0000-7000-8000-000000000011"
+                  }
+                ],
+                "holders_more": 0,
+                "ends": [
+                  "conn_7"
+                ]
+              },
+              "recovery_open": false,
+              "bytes": null
+            }
+          ]
+        }
+      },
+      "valid": false,
+      "ticket_acts": null
+    },
+    {
+      "name": "the reference app's integrations, none now",
+      "value": {
+        "v": 1,
+        "type": "settings",
+        "app": "fakeproduct",
+        "section": "integrations",
+        "producer": "fakeproduct",
+        "workspace_id": "0199c0de-0000-7000-8000-00000000000a",
+        "state_seq": 1791892800000,
+        "snapshot_seq": 1791892800000,
+        "measured_at": "2026-10-13T12:00:00Z",
+        "truncated": false,
+        "accepts": [
+          "ai.provider_key_delete",
+          "ai.integration_narrow",
+          "ai.integration_revoke"
+        ],
+        "ticket_acts": [],
+        "data": {
+          "ai_enabled": true,
+          "server_off": {
+            "functions": [],
+            "providers": []
+          },
+          "provider_keys": [
+            {
+              "id": "pk_1",
+              "provider": "openai",
+              "label": "Equipe",
+              "owner": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+              "created_at": "2026-10-11T12:00:00Z"
+            }
+          ],
+          "integrations": [
+            {
+              "id": "ai_1",
+              "name": "Transcrições",
+              "created_by": "0199a0c2-7d3e-7b51-9f0a-2c4e6b8d1f20",
+              "status": "active",
+              "functions": [
+                {
+                  "id": "audio",
+                  "on": true,
+                  "provider": "openai"
+                }
+              ],
+              "cap": {
+                "limit": 500,
+                "used": 12,
+                "period": "month"
+              },
+              "items": [
+                "0199e000-0000-7000-8000-000000000004"
+              ],
+              "alerts": [],
+              "created_at": "2026-10-12T12:00:00Z",
+              "expires_at": "2027-01-11T12:00:00Z",
+              "ended_at": null,
+              "end_reason": null
+            }
+          ]
+        }
+      },
+      "valid": false,
+      "ticket_acts": null
+    }
+  ]
+}

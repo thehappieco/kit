@@ -3,8 +3,9 @@
 // token part (SPEC section 11.18, tokens.go) and the five of its settings
 // part (SPEC section 11.19: settings.go, and the relink's pairing in
 // pairing.go), the six of its entitlements part (SPEC section 11.20,
-// entitlements.go) and the ten of the address book (SPEC section 11.22,
-// addressbook.go) over loopback HTTP, each request
+// entitlements.go), the ten of the address book (SPEC section 11.22,
+// addressbook.go) and the redeem of a ticket (SPEC section 11.25,
+// tickets.go) over loopback HTTP, each request
 // checked in the order the platform's transport checks it, and every
 // answer to a request whose signature held signed with contract.SignAnswer,
 // refusals included. An app's own client, or a contract.Client from Client,
@@ -20,7 +21,10 @@
 //     runs against the platform itself;
 //  2. the app's rate, PerSecond requests a second, else 429 rate_limited,
 //     unsigned; a selector GET, told by its method and path, spends none
-//     of it, and its own bucket, SelectorPerSecond, comes at step 7;
+//     of it, and its own bucket, SelectorPerSecond, comes at step 7; a
+//     redeem, told so too, spends none of it either: here a bucket of twice
+//     its own rate, unsigned, and its own, TicketRedeemsPerSecond, a signed
+//     rate_limited, between steps 5 and 6 (SPEC section 11.25);
 //  3. the timestamp, nonce and signature headers once each, well formed,
 //     and the timestamp within 60 s (reqhmac's Read), else 401
 //     unauthenticated or stale_timestamp, unsigned;
@@ -61,7 +65,8 @@
 // contract.MaxAnswer, counted as the platform's are, by the text Postgres
 // returns for them, and a long-poll answers early only for a new document.
 // Refuse and Corrupt make the next answer to a call a refusal, signed as
-// the platform signs it, or one an app must ignore.
+// the platform signs it, or one an app must ignore, both together an
+// unsigned refusal; Hold makes it late, and Lose loses it.
 //
 // What it does not do: read a peer's uid, apply NFC to a label before
 // cleaning it (the platform does; an app applies NFC itself, SPEC section
@@ -212,6 +217,9 @@ type Options struct {
 	// AddressBookFeeder is the app that feeds the address books
 	// (DefaultAddressBookFeeder when empty).
 	AddressBookFeeder string
+	// TicketRedeemsPerSecond is the rate of an app's redeems, a bucket apart
+	// from PerSecond (contract.TicketRedeemsPerSecond when 0).
+	TicketRedeemsPerSecond int
 }
 
 // Corruption is how Corrupt spoils an answer.
@@ -273,6 +281,7 @@ type Platform struct {
 	// trialClocks are the trial clocks a test set, each's end by the trial
 	// code that matches it (entitlements.go).
 	trialClocks map[string]time.Time
+	tickets     ticketOffice
 }
 
 type appState struct {
@@ -304,6 +313,11 @@ type appState struct {
 	settingsApp
 	entitlementsApp
 	addressBookApp
+	ticketApp
+
+	// hold and lose are the next answers to delay and to lose, by call.
+	hold map[string]<-chan struct{}
+	lose map[string]bool
 }
 
 type keptEvent struct {
@@ -341,7 +355,10 @@ func New(opts Options) (*Platform, error) {
 	if opts.SelectorPerSecond == 0 {
 		opts.SelectorPerSecond = DefaultSelectorPerSecond
 	}
-	if opts.PerSecond < 1 || opts.LongPolls < 1 || opts.SelectorPerSecond < 1 {
+	if opts.TicketRedeemsPerSecond == 0 {
+		opts.TicketRedeemsPerSecond = contract.TicketRedeemsPerSecond
+	}
+	if opts.PerSecond < 1 || opts.LongPolls < 1 || opts.SelectorPerSecond < 1 || opts.TicketRedeemsPerSecond < 1 {
 		return nil, fmt.Errorf("%w: the limits must be positive", ErrOptions)
 	}
 	if opts.Now == nil {
@@ -354,6 +371,9 @@ func New(opts Options) (*Platform, error) {
 		apps:  map[string]*appState{}, accounts: map[string]*account{}, closed: map[string]bool{}, workspaces: map[string]*workspace{},
 		generation: newUUID(), confirmed: true, tokens: map[string]*token{}, selectors: map[string]string{},
 		trialClocks: map[string]time.Time{}, books: map[string]*addressBook{}, feeder: cmp.Or(opts.AddressBookFeeder, DefaultAddressBookFeeder),
+	}
+	if err := p.tickets.open(); err != nil {
+		return nil, err
 	}
 	for _, a := range opts.Apps {
 		switch {
@@ -376,6 +396,9 @@ func New(opts Options) (*Platform, error) {
 
 			entitlementsApp: newEntitlementsApp(opts.LongPolls),
 			addressBookApp:  newAddressBookApp(),
+			ticketApp:       newTicketApp(opts.TicketRedeemsPerSecond),
+
+			hold: map[string]<-chan struct{}{}, lose: map[string]bool{},
 		}
 	}
 	return p, nil
@@ -450,10 +473,12 @@ func (p *Platform) SetSecrets(app, current, other string) error {
 
 // Refuse makes the next request of app to call (CallFeed, ...) that passes
 // the transport's checks get the refusal code (contract.CodeGone, ...),
-// with the status the contract sends it with, instead of its answer:
-// signed, except the codes the platform only ever sends before a signature
-// holds (contract.CodeUnauthenticated, CodeStale and CodeTooLarge), which
-// go unsigned, as the platform sends them, so the client sees
+// with the status the contract sends it with, instead of its answer, the
+// request read no further (but a redeem's ticket is spent by a signed
+// not_found or unavailable, and by no other code): signed, except the codes
+// the platform only ever sends before a signature holds
+// (contract.CodeUnauthenticated, CodeStale and CodeTooLarge), which go
+// unsigned, as the platform sends them, so the client sees
 // contract.ErrUnverified, never a *contract.Refusal.
 func (p *Platform) Refuse(app, call, code string) error {
 	if _, ok := statusOf[code]; !ok || !calls[call] {
@@ -484,6 +509,35 @@ func (p *Platform) Corrupt(app, call string, how Corruption) error {
 	return nil
 }
 
+// Hold keeps the next signed answer to app's call back until until is
+// closed: the call has run by then, so an answer an app waits for no longer
+// has spent its ticket all the same. The answer is dropped if the app goes
+// away first, and sent at once when the platform closes.
+func (p *Platform) Hold(app, call string, until <-chan struct{}) error {
+	return p.nextAnswer(app, call, func(st *appState) { st.hold[call] = until })
+}
+
+// Lose loses the next signed answer to app's call: the call runs, and the
+// connection ends with no answer (panicking with http.ErrAbortHandler, which
+// net/http's server reads so).
+func (p *Platform) Lose(app, call string) error {
+	return p.nextAnswer(app, call, func(st *appState) { st.lose[call] = true })
+}
+
+func (p *Platform) nextAnswer(app, call string, f func(*appState)) error {
+	if !calls[call] {
+		return ErrInvalid
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	st := p.apps[app]
+	if st == nil {
+		return ErrUnknown
+	}
+	f(st)
+	return nil
+}
+
 var calls = map[string]bool{
 	CallSubscribe: true, CallAccount: true, CallUnsubscribe: true, CallFeed: true, CallAccess: true, CallEvents: true,
 	CallTokens: true, CallToken: true, CallTokenBySelector: true, CallTokensApplied: true, CallTokenUsage: true,
@@ -492,6 +546,7 @@ var calls = map[string]bool{
 	CallTrimResults: true,
 	CallBook:        true, CallAddBookSource: true, CallDeleteBookSource: true, CallReconcileBook: true, CallPutBookChunk: true, CallCommitSnapshot: true,
 	CallBookChunk: true, CallBookRecords: true, CallPutBookRecord: true, CallDeleteBookRecord: true,
+	CallTicketRedeem: true,
 }
 
 // feeds are the calls that take a query.
@@ -561,6 +616,9 @@ func match(method, path string) (route, string, bool) {
 	if rt, arg, ok := matchAddressBook(method, rest); ok {
 		return rt, arg, true
 	}
+	if method == http.MethodPost && rest == ticketsRedeem {
+		return route{CallTicketRedeem, contract.TicketRedeemBodyLimit, (*Platform).redeemTicket}, "", true
+	}
 	switch {
 	case rest == "feed":
 		if method == http.MethodGet {
@@ -615,8 +673,12 @@ func match(method, path string) (route, string, bool) {
 }
 
 // ServeHTTP takes a request through the steps of the package's comment,
-// then its call.
+// then its call. A GET of KeySetPath is id.'s, not the contract's.
 func (p *Platform) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if r.RequestURI == KeySetPath {
+		p.serveKeySet(w, r)
+		return
+	}
 	now := p.now()
 	// 1: the app.
 	app := p.appOf(r)
@@ -626,8 +688,8 @@ func (p *Platform) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	// 2: the app's rate, which a selector GET does not spend: its own
 	// bucket is checked once its signature holds, step 7.
-	selector := isSelectorGET(r)
-	if !selector && !p.allow(app, now, false) {
+	selector, redeem := isSelectorGET(r), isRedeem(r)
+	if redeem && !p.allowRedeem(&app.unsignedRedeems, now) || !selector && !redeem && !p.allow(app, now, false) {
 		unsigned(w, contract.CodeRateLimited, "too many requests")
 		return
 	}
@@ -670,6 +732,10 @@ func (p *Platform) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	sign := func(ans answer) {
 		p.signed(w, app, rt.name, current, r.Method, target, got.Nonce, ans)
 	}
+	if redeem && !p.allowRedeem(&app.redeems, now) {
+		sign(refusal(contract.CodeRateLimited, "too many redeems"))
+		return
+	}
 	// 6: the nonce, once.
 	if err := app.replay.Admit(contract.ToPlatform, app.id, got.Nonce, got.Unix, now); err != nil {
 		if errors.Is(err, contract.ErrReplayFull) {
@@ -698,10 +764,28 @@ func (p *Platform) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			unsigned(w, code, "refused by the test")
 			return
 		}
+		if redeem {
+			p.spendRefused(app, code, body)
+		}
 		sign(refusal(code, "refused by the test"))
 		return
 	}
 	ans := rt.serve(p, &request{ctx: r.Context(), app: app, query: query, arg: arg, body: body, secret: current, secretNo: secretNo})
+	p.mu.Lock()
+	until, lost := app.hold[rt.name], app.lose[rt.name]
+	delete(app.hold, rt.name)
+	delete(app.lose, rt.name)
+	p.mu.Unlock()
+	if lost {
+		panic(http.ErrAbortHandler)
+	}
+	if until != nil {
+		select {
+		case <-until:
+		case <-p.drain:
+		case <-r.Context().Done():
+		}
+	}
 	if r.Context().Err() != nil {
 		return // the app went away; nothing reaches it
 	}
@@ -1784,7 +1868,8 @@ func (p *Platform) Generation() (id string, confirmed bool) {
 // lost, or the app stopped before its reset), or a second request waiting
 // with it answered after the first (readCommandFeed). The pairings go, as
 // the platform's memory of them does at a restart, so the next QR of a
-// relink still running counts as its first. Every entitlements document
+// relink still running counts as its first, and so do the tickets not yet
+// redeemed. Every entitlements document
 // is published again under the new generation, without the trim order it
 // carried (whose result is still judged), and the entitlements
 // acknowledgements kept go.
@@ -1794,6 +1879,7 @@ func (p *Platform) NewGeneration() string {
 	for _, app := range p.apps {
 		app.pairings = map[string]*pairing{}
 	}
+	p.tickets.drop()
 	p.generation, p.confirmed = newUUID(), false
 	for _, app := range p.apps {
 		p.newGenerationEntitlementsLocked(app)
@@ -1818,7 +1904,8 @@ func (p *Platform) ConfirmGeneration() {
 // snapshot, an event or a settings document of a workspace not named to it
 // again is not_found. Its commands without a final result stay, numbered
 // again from 1 in their order, so the command feed from 0 holds them; those
-// with one go, so a result for one is not_found. The pairings go too. The
+// with one go, so a result for one is not_found. The pairings and the
+// tickets go too. The
 // entitlements feed starts again from 0, and its acknowledgements, the
 // usage reports, the link checks' counts, the trim orders and their
 // results go; the documents the test set stay, without their orders, and
@@ -1837,6 +1924,7 @@ func (p *Platform) Restore() string {
 		app.resetEntitlements()
 	}
 	p.dropBookGrantsLocked()
+	p.tickets.drop()
 	p.generation, p.confirmed = newUUID(), false
 	return p.generation
 }

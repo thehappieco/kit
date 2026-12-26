@@ -2,6 +2,24 @@
 
 One version covers both languages. Before 1.0.0 a minor version may change APIs but never bytes; a patch changes neither.
 
+## v0.15.0
+
+The release date is the tag's.
+
+- A ticketed act of the platform's product contract (SPEC section 11.25, spec version 15; the platform's decision 0081), Go: the console's page calls an app directly, and a ticket, good once and for two minutes, tells the app who the person is. Mailie's six acts, the reference app's the same, and none for Wappie, whose come in a release of their own.
+  - The ticket: `ParseTicket`, whose `ParsedTicket` gives the hash and no byte of the ticket, `TicketHash`, `ErrTicket`, `TicketPrefix`, `TicketLen`, `TicketHashLabel`. The acts: `TicketActs`, `TicketActOf`, `TicketAct`.
+  - The redeem: `TicketRedeem`, `TicketAnswer`, and `Client.RedeemTicket`, which waits 3 seconds, sends the ticket once, follows no redirect and refuses, as `ErrUnverified`, an answer to another app, act, workspace or item than the ones sent. A signed `*Refusal` `not_found` is the only answer about the ticket itself.
+  - id.'s statement of the person's sign-in: `SignInStatement`, `SignInStatementType`, and `ReadSignInStatement`, held to a `SignInCheck` (`ErrSignInStatement` for a claim, package `jose`'s errors for the rest).
+  - Between the page and the app: `ReadTicketCall`, `TicketCall` with `Ticket()` and `Form()`, `TicketRead`, `TicketOutcome` with `Validate`, `ValidateFor` and `ValidateRead`, `TicketStart`, `TicketStates`, `TicketCodes`, `TicketCodeStatus`, `TicketCodeResends`. No code for the browser ships.
+  - `SettingsDoc.TicketActs`, the optional `ticket_acts` of Mailie's `email-accounts` and the reference app's `numbers`: the acts the app runs now, left out by an app that runs none. **A platform on an earlier kit refuses the whole section that carries it, so the platform's release that reads it goes first.**
+  - None of these types prints or logs a ticket, its hash, a statement, a form or a provider's address, in any verb of `fmt` or as the value `slog` is given. `ParsedTicket` and `TicketCall`, whose form may hold a password, keep it behind pointers, so that a struct that holds one prints none of it either. The others print whole when a struct holds one by value in an unexported field, where `fmt` calls no method: hold a pointer there, as with a `Client`, and print such a struct with `%v` or not at all, since a verb a pointer does not take, such as `%s`, still prints what it points to.
+- Package `jose`: the platform's ES256 JWS and JWKS, moved here with its tests. The token's type is a parameter (`Sign`, `Verify`, `Payload`, `TypeJWT`), so an ID token and a statement never pass for each other. `KeyCache` keeps an issuer's key set for an hour, then goes on using it while a new one is read, and reads it again for an unknown key too, at most every 30 seconds; a call waits only for a key the set lacks, and the last good set is kept while the issuer does not answer. `KeyCache.Ready` reads a first set before an app needs it. `FetchKeySet` reads one. Package `contract` now links it, and it links the standard library alone.
+- `contracttest` plays the platform's side: `GiveTicket`, `TicketHeld`, `DropTickets`, `EndSession`, the redeem in the platform's order with its own rate, an id. that signs under a key of its own, published at `KeySetPath` (`KeyCache`, `RotateSigningKey`, `RetireSigningKeys`, `KeysDown`), and `CorruptStatement` for each way a statement is refused. For every call, `Hold` makes the next answer late and `Lose` loses it, and `Refuse` with `Corrupt(..., Unsigned)` is an unsigned refusal. A redeem refused with a signed `not_found` or `unavailable` has spent its ticket. A struct literal of `Options` by position misses `TicketRedeemsPerSecond`.
+- Fixed in `contracttest`: a book that waits after a restore waits no more once its last source goes, as SPEC section 11.22 says and the platform does.
+- Five vector files under `platform/contract-v1`: `tickets.json`, `wire-tickets.json`, `signin-statements.json`, `wire-ticket-calls.json` and `wire-v015.json`. No vector file of an earlier release and no byte of any profile changes.
+- What may break a caller: a struct literal of `SettingsDoc` by position misses `TicketActs`.
+- What each app bumps: the platform, to give and redeem tickets and to read `ticket_acts`; Mailie, once the platform's release is live. Wappie bumps nothing for this release.
+
 ## v0.14.0
 
 The release date is the tag's.

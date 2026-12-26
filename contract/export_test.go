@@ -17,3 +17,11 @@ func LowerTrimResultBodyLimit(n int) (restore func()) {
 	trimResultBodyLimit = n
 	return func() { trimResultBodyLimit = old }
 }
+
+// ShortenTicketRedeem sets the bound RedeemTicket applies, and returns what
+// puts it back.
+func ShortenTicketRedeem(d time.Duration) (restore func()) {
+	old := ticketRedeemTimeout
+	ticketRedeemTimeout = d
+	return func() { ticketRedeemTimeout = old }
+}

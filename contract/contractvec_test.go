@@ -90,6 +90,13 @@ func Generate() ([]File, error) {
 		{"wire-v013.json", wireV013},
 		// Kit v0.14.0: the account document's address_book judged apart.
 		{"wire-v014.json", wireV014},
+		// Kit v0.15.0: the ticket, its redeem, id.'s statement and what goes
+		// between the console's page and an app.
+		{"tickets.json", ticketsFile},
+		{"wire-tickets.json", wireTickets},
+		{"signin-statements.json", signInStatements},
+		{"wire-ticket-calls.json", wireTicketCalls},
+		{"wire-v015.json", wireV015},
 	} {
 		v, err := gen.make()
 		if err != nil {

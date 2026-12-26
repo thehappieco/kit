@@ -51,6 +51,8 @@ type sectionDef struct {
 	// noSnapshot: the producer sends no access snapshot, so its sections'
 	// snapshot_seq is null (wappie-cloud).
 	noSnapshot bool
+	// ticketActs: the section may carry ticket_acts.
+	ticketActs bool
 	data       func() sectionData
 }
 
@@ -68,14 +70,15 @@ var wappieSections = map[string]sectionDef{
 }
 
 var mailieSections = map[string]sectionDef{
-	SectionEmailAccounts: {producer: ProducerMailie, data: func() sectionData { return new(EmailAccountsSettings) }},
+	SectionEmailAccounts: {producer: ProducerMailie, ticketActs: true, data: func() sectionData { return new(EmailAccountsSettings) }},
 	SectionPermissions:   {producer: ProducerMailie, data: func() sectionData { return new(PermissionsSettings) }},
 	SectionPerson:        {producer: ProducerMailie, data: func() sectionData { return new(MailiePersonSettings) }},
 }
 
 // ReferenceApp is the platform's reference app, in development
 // (tools/fakeproduct). It has Wappie's sections, kinds and codes, each
-// produced by the app itself under its own id, with snapshots. An app id
+// produced by the app itself under its own id, with snapshots, and Mailie's
+// ticket acts, on its numbers section (TicketActs). An app id
 // other than wappie, mailie and this one has none.
 const ReferenceApp = "fakeproduct"
 
@@ -92,7 +95,7 @@ func sectionsOf(app string) map[string]sectionDef {
 	}
 	own := map[string]sectionDef{}
 	for name, def := range wappieSections {
-		own[name] = sectionDef{producer: app, data: def.data}
+		own[name] = sectionDef{producer: app, ticketActs: name == SectionNumbers, data: def.data}
 	}
 	return own
 }
@@ -137,10 +140,32 @@ type SettingsDoc struct {
 	// Accepts are the command kinds this producer runs now for this
 	// section, a subset of the section's (CommandKinds).
 	Accepts []string `json:"accepts"`
+	// TicketActs are the ticket acts the app runs now in this workspace
+	// (TicketActs), each once, in any order. Only Mailie's email-accounts and
+	// the reference app's numbers carry it. Absent (nil) reads as none, and
+	// so does []: an app that runs none leaves it out, so that a platform
+	// gone back to a kit before v0.15.0, which refuses the whole section that
+	// carries it, still takes the section. Whether an act is offered is said
+	// elsewhere, as for a command.
+	TicketActs TicketActNames `json:"ticket_acts,omitzero"`
 	// Data is the section's members (NumbersSettings, IntegrationsSettings,
 	// MCPSettings, InstallationsSettings, EmailAccountsSettings,
 	// PermissionsSettings), decoded strictly by Validate.
 	Data json.RawMessage `json:"data"`
+}
+
+// TicketActNames is a section's list of ticket acts, absent (nil) or present,
+// [] included.
+type TicketActNames []string
+
+// UnmarshalJSON reads the list, refusing null, which would read as absent.
+func (n *TicketActNames) UnmarshalJSON(b []byte) error {
+	var names []string
+	if json.Unmarshal(b, &names) != nil || names == nil {
+		return invalid("ticket_acts is a list, absent and never null")
+	}
+	*n = names
+	return nil
 }
 
 // PersonSettingsDoc is one person's own settings in an app, across
@@ -193,6 +218,18 @@ func (d SettingsDoc) Validate() error {
 	}
 	if err := checkAccepts(d.App, d.Section, d.Accepts); err != nil {
 		return err
+	}
+	if d.TicketActs != nil {
+		if !def.ticketActs {
+			return invalid("ticket_acts is not the section's")
+		}
+		seen := map[string]bool{}
+		for _, act := range d.TicketActs {
+			if _, ok := TicketActOf(d.App, act); !ok || seen[act] {
+				return invalid("ticket_acts names an act twice, or one that is not the app's")
+			}
+			seen[act] = true
+		}
 	}
 	return validateData(d.App, def, d.Data)
 }

@@ -171,6 +171,12 @@ signin-statements.json, wire-ticket-calls.json and wire-v015.json under
 vectors/platform/contract-v1, were produced by their code
 (contract/contractvec_v015_test.go).
 
+Kit v0.16.0's additions are the kit's: Mailie's mcp section and its command
+kinds, written from the platform's docs/design/2026-12-26/mailie-mcp-section.md
+and sections 4, 15.5 and 16.4 of its docs/contract/v1/README.md at commit
+2dea495a, with their vector file, vectors/platform/contract-v1/wire-v016.json,
+produced by their code (contract/contractvec_v016_test.go).
+
 This project includes dependencies distributed under their own licenses. Go
 dependencies and versions are recorded in go.mod/go.sum (golang.org/x/crypto,
 golang.org/x/text and github.com/google/uuid, all BSD-3-Clause; and

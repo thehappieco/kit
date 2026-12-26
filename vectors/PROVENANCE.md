@@ -452,6 +452,17 @@ sha256 at `ee45e3a`. The kit's `contract` is the platform's `internal/contract` 
 | `platform/contract-v1/wire-ticket-calls.json` | wire-ticket-calls | 6 acts, 29 calls (6 valid), 8 reads (1 valid), 118 outcomes (43 valid), 33 words | `050fdd9c6e68acc33d47c89599ff5fd68da0ddaa256d2998624985356ece22cc` |
 | `platform/contract-v1/wire-v015.json` | wire-v015 | 19 sections (5 valid) | `68aefb9382277aa6431a0c606ff76ad09d9e72e8114199ec6fda55756fb576c9` |
 
+## The platform's product contract: Mailie's `mcp` section, written by the kit
+
+- **Source:** the platform's `docs/design/2026-12-26/mailie-mcp-section.md`, its "Settled" part winning over the rest, and section 15.5 of its `docs/contract/v1/README.md` ("The exception: Mailie's MCP"), both at platform commit `2dea495a` (its decision 0080). The platform's repository was only read.
+- **Written:** by the kit, ahead of the platform, as test code over its own `contract` (`contract/contractvec_v016_test.go`). Nothing random: every moment from `2026-10-13T12:00:00Z`, every command signed with `SecretA` of `signatures.json`, and every id made up, in one block of its own (`0199c0de-0000-7000-8000-…`), which a test holds the file to. What Mailie's MCP does in a pause is a small model of the contract's text in the generator. Every case states the outcome asked of it, and the generator fails rather than write one the code or the model does not give. Every test run writes the file again byte for byte.
+- **What it leaves out on purpose:** what today's kit refuses and Mailie's sending may later allow (a `sends` member, a second switch by its name or its count, `also_off`, `ticket_acts` on this section). Go tests hold those, so that a later kit can change them; an unknown member or switch here has a made-up name.
+- **No earlier file changes:** the earlier files of the directory are unchanged, byte for byte. `wire-settings.json`'s generator names kit v0.15.0's end reasons literally.
+
+| File | Kind | Cases | sha256 |
+|---|---|---|---|
+| `platform/contract-v1/wire-v016.json` | wire-v016 | 98 sections (28 valid), 23 commands (10 valid), 31 results (23 valid), 4 pauses of Mailie's MCP (3 refuse, 1 serve) | `587abc47264d9e9fbcf6c57489e2b9b5d006a0cf58ef200b1ae1a5025e415dc7` |
+
 ## Mailie's feed challenge, written by the kit
 
 - **Source:** the kit itself, v0.14.0: `profiles/mailie/feedchallenge.go`, from the text Mailie and the platform agreed on 2026-12-25 (SPEC Appendix D). Mailie's own code is not their source.
